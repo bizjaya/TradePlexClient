@@ -2645,6 +2645,8 @@ export interface components {
             Server?: string | null;
             /** Format: double */
             RssLevel?: number | null;
+            /** Format: int32 */
+            RssVersion?: number | null;
             /** Format: double */
             TradingLevel?: number;
             RssSetBy?: string | null;
@@ -3042,6 +3044,8 @@ export interface components {
         DtoFxsAcct: {
             /** Format: double */
             RssLevel?: number | null;
+            /** Format: int32 */
+            RssVersion?: number | null;
             /** Format: double */
             TradingLevel?: number;
             RssSetBy?: string | null;
@@ -5056,6 +5060,9 @@ export interface components {
         FrameVerdict: "WITH" | "AGAINST" | "MIXED";
         /** @description Immutable sizing evidence on the opening trade, never a second outstanding balance. */
         FtrdInstallment: {
+            /** Format: double */
+            StopDistance?: number;
+            StopSource?: string | null;
             /** Format: double */
             Debt?: number;
             /** Format: double */

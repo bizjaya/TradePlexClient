@@ -13070,6 +13070,11 @@
             "format": "double",
             "nullable": true
           },
+          "RssVersion": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
           "TradingLevel": {
             "type": "number",
             "format": "double"
@@ -14130,6 +14135,11 @@
           "RssLevel": {
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "RssVersion": {
+            "type": "integer",
+            "format": "int32",
             "nullable": true
           },
           "TradingLevel": {
@@ -19832,6 +19842,14 @@
       "FtrdInstallment": {
         "type": "object",
         "properties": {
+          "StopDistance": {
+            "type": "number",
+            "format": "double"
+          },
+          "StopSource": {
+            "type": "string",
+            "nullable": true
+          },
           "Debt": {
             "type": "number",
             "format": "double"

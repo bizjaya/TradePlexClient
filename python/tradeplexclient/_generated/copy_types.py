@@ -1004,6 +1004,7 @@ class DtoFtrdAuto(TypedDict, total=False):
     AccountName: Optional[str]
     Server: Optional[str]
     RssLevel: Optional[float]
+    RssVersion: Optional[int]
     TradingLevel: float
     RssSetBy: Optional[str]
     RssSetAt: Optional[str]
@@ -1275,6 +1276,7 @@ DtoFxsAcct = TypedDict(
     "DtoFxsAcct",
     {
         "RssLevel": Optional[float],
+        "RssVersion": Optional[int],
         "TradingLevel": float,
         "RssSetBy": Optional[str],
         "RssSetAt": Optional[str],
@@ -2676,6 +2678,8 @@ FrameVerdict = Literal["WITH", "AGAINST", "MIXED"]
 
 class FtrdInstallment(TypedDict, total=False):
     """Immutable sizing evidence on the opening trade, never a second outstanding balance."""
+    StopDistance: float
+    StopSource: Optional[str]
     Debt: float
     Installment: float
     NormalTarget: float

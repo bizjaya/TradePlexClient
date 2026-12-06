@@ -3197,6 +3197,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("RssLevel")]
         public double? RssLevel { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("RssVersion")]
+        public int? RssVersion { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("TradingLevel")]
         public double? TradingLevel { get; set; } = default!;
 
@@ -4041,6 +4044,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("RssLevel")]
         public double? RssLevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RssVersion")]
+        public int? RssVersion { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("TradingLevel")]
         public double? TradingLevel { get; set; } = default!;
@@ -8426,6 +8432,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FtrdInstallment
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("StopDistance")]
+        public double? StopDistance { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("StopSource")]
+        public string? StopSource { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Debt")]
         public double? Debt { get; set; } = default!;

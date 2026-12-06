@@ -4,6 +4,7 @@ TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
 
 ## 0.20.0 (unreleased)
 
+- Engine round: RssVersion on DtoFtrdAuto and DtoFxsAcct; StopDistance and StopSource on FtrdInstallment.
 - Independent TradePlexClient packages, namespace TradePlex; default host https://api.tradeplex.io.
 - P2 specification: RS chosen/trading levels; BMode and FULL/EASED/DEFEND/HALT posture; RECAP, symbol recovery debt, installment sizing and disposal proposals.
 - Adopt trade details, Digits and Tickets; removed Camp, Dyn, Tilt and their retired schemas. FIXD retains enum identity 5.
