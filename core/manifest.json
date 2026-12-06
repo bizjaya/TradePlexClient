@@ -1,0 +1,211 @@
+{
+  "repository": "https://github.com/bizjaya/FinClient",
+  "ref": "85cf49012f8976fb24a9799a7af1f55bafd57bdd",
+  "files": [
+    {
+      "source": "dotnet/src/FinClient/Core/FinApiEnvelope.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinApiEnvelope.cs",
+      "sha256": "3e6209ad0c0b36e1a494c64b4062c207add236bb46c918f28023d6b89737e65e",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinApiException.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinApiException.cs",
+      "sha256": "6872e072a6254c97093e91c1a561c7b10f767e917d716a73044082e493fc5f8b",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinClientOptions.cs",
+      "target": "dotnet/src/TradePlexClient/Core/TradePlexClientOptions.cs",
+      "sha256": "a1c7b269d3252f27a42c39071471bb6c84e67246bdc68b5cd014864328b9c182",
+      "portChanges": [
+        {
+          "at": 2,
+          "before": "/// <summary>The key and address of one of the other Fin services: FinGraph, FinNews or FinSocial.</summary>\npublic sealed class FinServiceOptions\n{\n    /// <summary>Creates options with no key yet.</summary>\n    public FinServiceOptions() { }\n\n    /// <summary>Creates options with the service's API key.</summary>\n    /// <param name=\"apiKey\">The key sent in the FinUsrKey request header.</param>\n    public FinServiceOptions(string apiKey) => ApiKey = apiKey;\n\n    /// <summary>The service's API key, sent in the FinUsrKey header. Keep it on the server; never ship it to a browser or an app.</summary>\n    public string ApiKey { get; set; } = string.Empty;\n\n    /// <summary>\n    /// Absolute API root. When null or empty, the service's public address is used: <c>https://x.fingraph.io</c>,\n    /// <c>https://x.finnews.io</c> or <c>https://x.finsocial.io</c>.\n    /// </summary>\n    public string? BaseUrl { get; set; }\n\n    internal FinServiceOptions Copy() => new() { ApiKey = ApiKey, BaseUrl = BaseUrl };\n}\n\n",
+          "after": ""
+        },
+        {
+          "at": 25,
+          "before": "/// Configures a Fin API client. The client copies these values when it is created; later changes do not affect it.\n/// <see cref=\"ApiKey\"/> and <see cref=\"BaseUrl\"/> belong to TradePlex; FinGraph, FinNews and FinSocial each have their own\n/// block. The timeout and retry settings apply to every service.\n",
+          "after": "/// TradePlex key, host, per-attempt timeout and retry limit. Values are copied at construction.\n"
+        },
+        {
+          "at": 44,
+          "before": "    /// <summary>FinGraph: market data, tickers, signals and statistics. Null when you do not use it.</summary>\n    public FinServiceOptions? Graph { get; set; }\n\n    /// <summary>FinNews: news, sentiment, trending, sources and videos. Null when you do not use it.</summary>\n    public FinServiceOptions? News { get; set; }\n\n    /// <summary>FinSocial: prediction markets, social posts, authors and videos. Null when you do not use it.</summary>\n    public FinServiceOptions? Social { get; set; }\n\n",
+          "after": ""
+        },
+        {
+          "at": 62,
+          "before": "    internal bool HasServiceBlock => Graph is not null || News is not null || Social is not null;\n\n",
+          "after": ""
+        },
+        {
+          "at": 68,
+          "before": "        Graph = Graph?.Copy(),\n        News = News?.Copy(),\n        Social = Social?.Copy(),\n",
+          "after": ""
+        },
+        {
+          "at": 77,
+          "before": "        // A service block lets the client work without TradePlex's key: using TradePlex then fails at its first call.\n        if (requireApiKey && !HasServiceBlock && string.IsNullOrWhiteSpace(ApiKey))\n",
+          "after": "        if (requireApiKey && string.IsNullOrWhiteSpace(ApiKey))\n"
+        },
+        {
+          "at": 83,
+          "before": "        _ = ServiceUri(Graph, FinServices.Graph);\n        _ = ServiceUri(News, FinServices.News);\n        _ = ServiceUri(Social, FinServices.Social);\n",
+          "after": ""
+        },
+        {
+          "at": 88,
+          "before": "\n    internal static Uri ServiceUri(FinServiceOptions? options, FinServiceDefaults service) =>\n        ValidatedUri(string.IsNullOrWhiteSpace(options?.BaseUrl) ? service.BaseUrl : options!.BaseUrl!, service.Name + \" BaseUrl\");\n",
+          "after": ""
+        },
+        {
+          "at": 100,
+          "before": "\n/// <summary>What is fixed about one of the other Fin services: its name and public address.</summary>\ninternal sealed class FinServiceDefaults\n{\n    public FinServiceDefaults(string name, string baseUrl) { Name = name; BaseUrl = baseUrl; }\n    public string Name { get; }\n    public string BaseUrl { get; }\n}\n\ninternal static class FinServices\n{\n    /// <summary>FinGraph, FinNews and FinSocial take their key in this header; TradePlex takes X-Api-Key.</summary>\n    internal const string KeyHeader = \"FinUsrKey\";\n    internal static readonly FinServiceDefaults Graph = new(\"FinGraph\", \"https://x.fingraph.io\");\n    internal static readonly FinServiceDefaults News = new(\"FinNews\", \"https://x.finnews.io\");\n    internal static readonly FinServiceDefaults Social = new(\"FinSocial\", \"https://x.finsocial.io\");\n}\n",
+          "after": ""
+        }
+      ]
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinHttpTransport.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinHttpTransport.cs",
+      "sha256": "4061e8a9e59b0da3f2c9c570c7fd5931fb5711309afb3017effa5a6bad4909d1",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinPaging.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinPaging.cs",
+      "sha256": "0c4cb734fea4a12ca7b0c167c6a44e5b159eb25c9295ea530b8d26357e1b20dc",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinQuery.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinQuery.cs",
+      "sha256": "6fb211d960d07b55515baacb6b9db186d38237c690751ed1b7bf4e6c91cd58a4",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinSseParser.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinSseParser.cs",
+      "sha256": "2c94056eed1b47d02f58ac2de12841c1deea74fde18cfa11a0830b37c9e35874",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinTolerantEnumConverter.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinTolerantEnumConverter.cs",
+      "sha256": "7cab4a117353e64fe9a75c630bd099dc80e2929800e53fbf7c672f08317207de",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Core/FinWebhook.cs",
+      "target": "dotnet/src/TradePlexClient/Core/FinWebhook.cs",
+      "sha256": "303e607c080a8f2a2deed9085dc7ea917b70f03bbeabb485d34bb318fa939a53",
+      "portChanges": []
+    },
+    {
+      "source": "dotnet/src/FinClient/Public/FinPage.cs",
+      "target": "dotnet/src/TradePlexClient/Public/FinPage.cs",
+      "sha256": "2652f6844b14776dec11826d1dbc493adfa8ca43f01bb591d0d52038f005b455",
+      "portChanges": []
+    },
+    {
+      "source": "python/finclient/_encode.py",
+      "target": "python/tradeplexclient/_encode.py",
+      "sha256": "cf3d1f20027c0eb693d93545a2ff77678ebd6113af24baa83bb0ecc5180aacf2",
+      "portChanges": [
+        {
+          "at": 34,
+          "before": "    \"\"\"The value with every ``None`` removed, nested ones too, as TradePlex reads a missing field and a null one alike.\"\"\"\n",
+          "after": "    \"\"\"The value with every ``None`` removed, nested ones too, as missing and null fields are equivalent.\"\"\"\n"
+        }
+      ]
+    },
+    {
+      "source": "python/finclient/_errors.py",
+      "target": "python/tradeplexclient/_errors.py",
+      "sha256": "875164db8f86913c134b6bd166b48f9e562c8a603c03ebe720a476f5b7156055",
+      "portChanges": [
+        {
+          "at": 123,
+          "before": "\n\n",
+          "after": ""
+        }
+      ]
+    },
+    {
+      "source": "python/finclient/_paging.py",
+      "target": "python/tradeplexclient/_paging.py",
+      "sha256": "aca7e37fd9f4b0995b366d8e473784b5ac83d2b1f3185171af8950a5cf314787",
+      "portChanges": []
+    },
+    {
+      "source": "python/finclient/_runtime.py",
+      "target": "python/tradeplexclient/_runtime.py",
+      "sha256": "960f8ac18d0ddd73c0a1e86dcf1440821dfdda554649185fa0001a8bcd775b03",
+      "portChanges": []
+    },
+    {
+      "source": "python/finclient/_service.py",
+      "target": "python/tradeplexclient/_service.py",
+      "sha256": "81d629aa491b03f944d1d9570d40a4e3a10975b9ff0e145165acc5a7f53e7183",
+      "portChanges": [
+        {
+          "at": 35,
+          "before": "    carries an ``Idempotency-Key``. The other services answer plainly and take neither.\n",
+          "after": "    carries an ``Idempotency-Key``.\n"
+        },
+        {
+          "at": 50,
+          "before": "        strict: bool = False,\n",
+          "after": "        strict: bool = True,\n"
+        }
+      ]
+    },
+    {
+      "source": "python/finclient/_transport.py",
+      "target": "python/tradeplexclient/_transport.py",
+      "sha256": "4b0d4a839bf59f11ee3223ad35707e6b871acbdc3ac14f46109ed89e3b1319e6",
+      "portChanges": []
+    },
+    {
+      "source": "typescript/src/api-error.ts",
+      "target": "typescript/src/api-error.ts",
+      "sha256": "6f62c5acd78eba6c271b70ddadba8596717af9fe7e9a34bb3d8d00838c09f2f4",
+      "portChanges": []
+    },
+    {
+      "source": "typescript/src/http-transport.ts",
+      "target": "typescript/src/http-transport.ts",
+      "sha256": "0f5c69c155c91be87e5ffd5311e9aeb17a83158605d8adc7b90cd52e9068e57f",
+      "portChanges": []
+    },
+    {
+      "source": "typescript/src/options.ts",
+      "target": "typescript/src/options.ts",
+      "sha256": "06405eb8b2497910f081a46095c70721299cffdeae56343927d0b00fadb1c584",
+      "portChanges": [
+        {
+          "at": 0,
+          "before": "/** The key and address of one of the other Fin services (FinGraph, FinNews or FinSocial). */\nexport interface FinServiceOptions {\n  /** The service's API key, sent in the `FinUsrKey` header. Keep it in trusted server-side code. */\n  apiKey: string;\n  /** Absolute API root. Defaults to `https://x.fingraph.io`, `https://x.finnews.io` or `https://x.finsocial.io`. */\n  baseUrl?: string;\n}\n\n",
+          "after": ""
+        },
+        {
+          "at": 9,
+          "before": " * Configuration for a server-side Fin API client. The top-level `apiKey` and `baseUrl` belong to TradePlex; FinGraph, FinNews\n * and FinSocial each have their own block. The timeouts, retries, `fetch` and the rest apply to every service.\n",
+          "after": " * TradePlex key, host, per-attempt timeout, retries and optional authenticated fetch.\n"
+        },
+        {
+          "at": 17,
+          "before": "  /** FinGraph: market data, tickers, signals and statistics. */\n  graph?: FinServiceOptions;\n  /** FinNews: news, sentiment, trending, sources and videos. */\n  news?: FinServiceOptions;\n  /** FinSocial: prediction markets, social posts, authors and videos. */\n  social?: FinServiceOptions;\n",
+          "after": ""
+        }
+      ]
+    },
+    {
+      "source": "typescript/src/service-support.ts",
+      "target": "typescript/src/service-support.ts",
+      "sha256": "b02b44ab7227b8ea7d146a1805590957e027949571e3c5234d5da632f86a3317",
+      "portChanges": []
+    }
+  ]
+}

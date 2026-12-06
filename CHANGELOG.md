@@ -1,5 +1,16 @@
 # Changelog
 
+TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
+
+## 0.20.0 (unreleased)
+
+- Independent TradePlexClient packages, namespace TradePlex; default host https://api.tradeplex.io.
+- P2 specification: RS chosen/trading levels; BMode and FULL/EASED/DEFEND/HALT posture; RECAP, symbol recovery debt, installment sizing and disposal proposals.
+- Adopt trade details, Digits and Tickets; removed Camp, Dyn, Tilt and their retired schemas. FIXD retains enum identity 5.
+- Python gains all seven FinTrader helpers; all languages verify every method, request and reply against the spec.
+- .NET RemoveAsync takes the typed CmdMemTerminalDisconnect command, including TrPin, in place of the former tradingPin argument.
+- Own transport core with a pinned FinClient source and reviewed port changes checked in CI.
+
 ## 0.19.0 (2026-12-05)
 
 - Breaking enum rename: FinCopy AMode method 5 is FIXD (fixed risk/reward) in the specification and all three SDKs. Update callers from FIRR to FIXD; its numeric identity remains 5. No alias is retained.

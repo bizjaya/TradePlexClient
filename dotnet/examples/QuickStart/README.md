@@ -1,4 +1,4 @@
-# FinClient .NET quick start
+# TradePlexClient .NET quick start
 
 Set `FINCOPY_API_KEY` in your environment, then run from the repository root:
 

@@ -5,7 +5,7 @@ export interface FinChangeFeedPage<T> {
 }
 
 /**
- * Follow the FinCopy cursor page by page until the server reports that no more changes remain. Save each page's
+ * Follow the TradePlex cursor page by page until the server reports that no more changes remain. Save each page's
  * `Cursor` after handling its changes: a restart then resumes from there instead of replaying everything.
  */
 export async function* readChangePages<T>(
@@ -21,7 +21,7 @@ export async function* readChangePages<T>(
     yield page;
     if (!page.More) return;
     if (!page.Cursor || page.Cursor === cursor || seen.has(page.Cursor)) {
-      throw new Error("The FinCopy change feed returned More without a new cursor.");
+      throw new Error("The TradePlex change feed returned More without a new cursor.");
     }
     seen.add(page.Cursor);
     cursor = page.Cursor;

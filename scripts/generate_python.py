@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate python/finclient/_generated from the OpenAPI snapshots in spec/.
+"""Generate python/tradeplexclient/_generated from the OpenAPI snapshots in spec/.
 
 Writes, for each service, a module of TypedDict and Literal types, and for FinGraph, FinNews and FinSocial a module of
 resource classes (one method per operation). It uses only the standard library and its output is deterministic, so CI
@@ -19,14 +19,11 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SPEC_DIR = ROOT / "spec"
-OUT_DIR = ROOT / "python" / "finclient" / "_generated"
+OUT_DIR = ROOT / "python" / "tradeplexclient" / "_generated"
 
 # (service, spec file, types module, ops module or None)
 SERVICES = [
-    ("FinCopy", "fincopy-v1.json", "copy_types", None),
-    ("FinGraph", "fingraph-v1.json", "graph_types", "graph_ops"),
-    ("FinNews", "finnews-v1.json", "news_types", "news_ops"),
-    ("FinSocial", "finsocial-v1.json", "social_types", "social_ops"),
+    ("TradePlex", "tradeplex-v1.json", "copy_types", None),
 ]
 
 # Descriptions that mention internal planning marks are left out of the generated files.
@@ -449,7 +446,7 @@ def main() -> int:
         "__init__.py": '"""Types and operations generated from the OpenAPI snapshots in spec/. Do not edit by hand."""\n',
     }
     for service, source, types_module, ops_module in SERVICES:
-        spec = json.loads((SPEC_DIR / source).read_text(encoding="utf-8"))
+        spec = json.loads(((Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else SPEC_DIR / source)).read_text(encoding="utf-8"))
         files[f"{types_module}.py"] = emit_types(service, spec, source)
         if ops_module:
             files[f"{ops_module}.py"] = emit_ops(service, spec, source, types_module)

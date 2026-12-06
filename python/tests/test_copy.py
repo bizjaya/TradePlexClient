@@ -7,7 +7,8 @@ import time
 
 import pytest
 
-from finclient import (
+from tests.conftest import MakeClient, envelope, path_of, query_of, reply
+from tradeplexclient import (
     ApiConnectionError,
     ApiResponseError,
     FinApiError,
@@ -16,7 +17,6 @@ from finclient import (
     TransportError,
     verify_signature,
 )
-from tests.conftest import MakeClient, envelope, path_of, query_of, reply
 
 NOW = 1_792_430_400
 

@@ -1,14 +1,13 @@
-using Fin;
-using Fin.Copy;
+using TradePlex;
 
-var apiKey = Environment.GetEnvironmentVariable("FINCOPY_API_KEY");
+var apiKey = Environment.GetEnvironmentVariable("TRADEPLEX_API_KEY");
 if (string.IsNullOrWhiteSpace(apiKey))
 {
-    Console.Error.WriteLine("Set FINCOPY_API_KEY before running this example.");
+    Console.Error.WriteLine("Set TRADEPLEX_API_KEY before running this example.");
     return;
 }
 
-using var fin = new FinClient(new FinClientOptions { ApiKey = apiKey });
+using var fin = new TradePlexClient(new TradePlexClientOptions { ApiKey = apiKey });
 
 var accounts = await fin.Copy.Accounts.ListAsync();
 foreach (var account in accounts.Items)

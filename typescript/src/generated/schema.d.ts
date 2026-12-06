@@ -1000,7 +1000,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change the broker password and queue the terminal operation. */
+        /** Save the broker password you changed at the broker. */
         post: operations["AccountPassword"];
         delete?: never;
         options?: never;
@@ -1295,6 +1295,11 @@ export interface components {
             Val?: components["schemas"]["AMode"];
             Opts?: components["schemas"]["AMode"][] | null;
         };
+        /**
+         * @description TP600 Q391-A: computed side behaviour; independent of the member's method.
+         * @enum {string}
+         */
+        BMode: "NONE" | "SEEK" | "WAIT" | "PRESS" | "HOLD" | "PROTECT" | "RECOVER" | "RECAP" | "DEFEND";
         /** @enum {string} */
         BlockVerdict: "CONFIRMS" | "CONTRADICTS" | "NONE";
         BooleanBotPick: {
@@ -1358,6 +1363,7 @@ export interface components {
          */
         CmdApiFxsAdopt: {
             Preview?: boolean;
+            Tickets?: number[] | null;
         };
         /** @description Public paired hedge request. Account identity comes from the ACNO route. */
         CmdApiFxsHedgeMake: {
@@ -1840,7 +1846,7 @@ export interface components {
             Max?: number;
         };
         /** @enum {string} */
-        DeployKind: "Provision" | "Upgrade" | "Rollback" | "Remove" | "Start" | "Stop" | "Restart";
+        DeployKind: "Provision" | "Upgrade" | "Rollback" | "Remove" | "Start" | "Stop" | "Restart" | "ChangeBrokerPassword";
         /** @enum {string} */
         DeployStatus: "Running" | "Done" | "Failed" | "RolledBack";
         /** @enum {string} */
@@ -1917,6 +1923,9 @@ export interface components {
             EnabledNow?: boolean;
             BuySide?: components["schemas"]["DtoApiFxsAdoptSide"];
             SellSide?: components["schemas"]["DtoApiFxsAdoptSide"];
+            /** Format: int32 */
+            Digits?: number | null;
+            Trades?: components["schemas"]["DtoApiFxsAdoptTrade"][] | null;
         };
         /** @description A pair left out of an adoption, why, and the tickets still outside TradePlex. */
         DtoApiFxsAdoptRefused: {
@@ -1946,6 +1955,28 @@ export interface components {
             TriggerPrice?: number;
             PastTrigger?: boolean;
             Automatic?: boolean;
+        };
+        /** @description One ticket and the pair's exit preview. Existing broker exits stay until the adoption hold is released. */
+        DtoApiFxsAdoptTrade: {
+            /** Format: int64 */
+            Ticket?: number;
+            Side?: string | null;
+            /** Format: double */
+            Lot?: number;
+            /** Format: double */
+            OpenPrice?: number;
+            /** Format: double */
+            Profit?: number;
+            /** Format: double */
+            TpPrice?: number | null;
+            /** Format: double */
+            SlPrice?: number | null;
+            Trailing?: boolean;
+            /** Format: double */
+            KeptTpPrice?: number;
+            /** Format: double */
+            KeptSlPrice?: number;
+            ExitSettings?: string | null;
         };
         DtoApiTermOperation: {
             OperationId?: string | null;
@@ -2609,6 +2640,18 @@ export interface components {
             chksum?: string | null;
         };
         DtoFtrdAuto: {
+            Login?: string | null;
+            AccountName?: string | null;
+            Server?: string | null;
+            /** Format: double */
+            RssLevel?: number | null;
+            /** Format: double */
+            TradingLevel?: number;
+            RssSetBy?: string | null;
+            /** Format: date-time */
+            RssSetAt?: string | null;
+            RssReason?: string | null;
+            ReadingWait?: string | null;
             Values?: components["schemas"]["DtoFtrdValues"];
             StrategyChanges?: string[] | null;
             /** Format: date-time */
@@ -2664,7 +2707,7 @@ export interface components {
             SYMSTG?: components["schemas"]["DtoFxsStgSymStg"];
             FtrdPairDefaults?: components["schemas"]["FxsFtrdStgPair"];
             FadvLine?: components["schemas"]["DtoFadvLine"];
-            Posture?: string | null;
+            Posture?: components["schemas"]["FtrdPosture"];
             PostureWhy?: string | null;
             /**
              * @description TP545 (Q936-A, TP538 Q859-B): why this account may not choose DYNM (not a demo account while DYNM on real accounts
@@ -2756,6 +2799,9 @@ export interface components {
             DynStep?: number | null;
         };
         DtoFtrdAutoPair: {
+            BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
+            SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
+            RecoveryDebt?: components["schemas"]["SymbolRecoveryDebt"];
             PendingStance?: string | null;
             /** Format: int32 */
             PendingStanceReadings?: number;
@@ -2820,9 +2866,6 @@ export interface components {
             BuySlOff?: number;
             /** Format: int32 */
             SellSlOff?: number;
-            Dyn?: components["schemas"]["FxsFtrdDynLedger"];
-            DynLine?: string | null;
-            DynNext?: components["schemas"]["DtoFtrdDynNext"];
         };
         DtoFtrdAutoPlaybook: {
             Id?: string | null;
@@ -2849,31 +2892,6 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
             chksum?: string | null;
-        };
-        /** @description TP545: the next DYNM step's size, per side the side rule (DYSIDE) allows, BUY first. */
-        DtoFtrdDynNext: {
-            SideRule?: components["schemas"]["DynSide"];
-            Sides?: components["schemas"]["DtoFtrdDynNextSide"][] | null;
-        };
-        /** @description TP545: one side's next DYNM step as FxsDynm.SizeStep sizes it now. */
-        DtoFtrdDynNextSide: {
-            /** @description BUY or SELL. */
-            Side?: string | null;
-            /**
-             * Format: double
-             * @description The lot, rounded to the broker's lot step; 0 when it cannot be sized now (Why says why).
-             */
-            Lot?: number;
-            /**
-             * Format: double
-             * @description The step's own loss at its SL, in the account's currency.
-             */
-            StepLoss?: number;
-            /** @description Cut to DYSTEP, the ledger cap or the broker's largest lot: a win wins back only part of the ledger. */
-            Partial?: boolean;
-            End?: components["schemas"]["DynEnd"];
-            /** @description How the lot was reached, or why it cannot be sized now. */
-            Why?: string | null;
         };
         DtoFtrdPairModeRow: {
             SYM?: string | null;
@@ -2931,6 +2949,7 @@ export interface components {
         };
         /** @description Ordinary per-value edits. There is no account-wide stored switch. */
         DtoFtrdValues: {
+            DynmRecordCheck?: components["schemas"]["BooleanBotPick"];
             Numbers?: {
                 [key: string]: components["schemas"]["BotDec"];
             } | null;
@@ -2957,7 +2976,6 @@ export interface components {
             Switches?: {
                 [key: string]: components["schemas"]["BooleanBotPick"];
             } | null;
-            Camp?: components["schemas"]["FxsCampBotPick"];
             DYGATE?: components["schemas"]["DynGateBotPick"];
             DYSIDE?: components["schemas"]["DynSideBotPick"];
         };
@@ -3022,8 +3040,16 @@ export interface components {
             FifoClose?: boolean;
         };
         DtoFxsAcct: {
+            /** Format: double */
+            RssLevel?: number | null;
+            /** Format: double */
+            TradingLevel?: number;
+            RssSetBy?: string | null;
+            /** Format: date-time */
+            RssSetAt?: string | null;
+            RssReason?: string | null;
             FtrdHedgeOn?: boolean;
-            FtrdPosture?: string | null;
+            FtrdPosture?: components["schemas"]["FtrdPosture"];
             FtrdPostureWhy?: string | null;
             /** Format: date-time */
             FtrdPostureHour?: string | null;
@@ -3276,8 +3302,11 @@ export interface components {
             ResearchUsd?: number | null;
             Pairs?: components["schemas"]["FxsFadvAskPair"][] | null;
             Changes?: components["schemas"]["FxsFadvChange"][] | null;
-            Tilt?: components["schemas"]["FadvTilt"];
-            Tilt_?: components["schemas"]["FadvTilt"];
+            /** Format: double */
+            ProposedRssLevel?: number | null;
+            RssReason?: string | null;
+            /** Format: date-span */
+            RssHoldTime?: string | null;
             Sources?: components["schemas"]["FxsFadvSource"][] | null;
             /** Format: double */
             Credits?: number;
@@ -3334,6 +3363,7 @@ export interface components {
             ArchDt?: string;
             /** Format: int64 */
             ArchMk?: number;
+            InstallmentSizing?: components["schemas"]["FtrdInstallment"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3465,6 +3495,7 @@ export interface components {
             chksum?: string | null;
         };
         DtoFxsOrdr: {
+            InstallmentSizing?: components["schemas"]["FtrdInstallment"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3627,7 +3658,9 @@ export interface components {
              * @enum {string|null}
              */
             readonly FtrdMode?: "OFF" | "WATCH" | "EXITS" | "FULL" | null;
-            Dyn?: components["schemas"]["DtoFxsPairDyn"];
+            RecoveryDebt?: components["schemas"]["SymbolRecoveryDebt"];
+            BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
+            SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
             /** Format: double */
             BID?: number | null;
             /** Format: double */
@@ -3815,38 +3848,6 @@ export interface components {
             SyncDt?: string | null;
             /** Format: date-time */
             SyncMkAt?: string | null;
-        };
-        /**
-         * @description TP545 (Q932-A, prototype round 54's Pairs list 2.3.2): a pair's running DYNM ledger in a few read-only facts, on the pair the
-         *     lists serve (DtoFxsPair.Dyn on /v1/fxs/pairs and the member's pair view). Built from FxsFtrdPair.Dyn by FxsDynm.PairSummary;
-         *     null where no ledger is open (none has run, or it closed). It is a read model: nothing writes it back.
-         */
-        DtoFxsPairDyn: {
-            /**
-             * Format: double
-             * @description What the ledger owes: its steps' closed losses not yet won back, 0 or more.
-             */
-            Owed?: number;
-            /**
-             * Format: int32
-             * @description The step the ledger is on: the open step, or the next one while it waits (1 to DYMAX).
-             */
-            Step?: number;
-            /**
-             * Format: int32
-             * @description DYMAX: the most steps a ledger may hold before it is written off.
-             */
-            Max?: number;
-            /** @description The side of the open or last step: BUY or SELL. */
-            Side?: string | null;
-            /** @description A step is open now (its trade is at the broker or queued); false while the ledger waits for its next step. */
-            StepOpen?: boolean;
-            /**
-             * @description Why the next step waits, in the member's words: the cool-off until a time, the pair off PlexTrader (Q951-A), or the
-             *                 reason the last rules pass wrote (the posture, the Defensive camp, the record, the gate, the room ...). Null while a step is
-             *                 open, or before any pass has said why.
-             */
-            Wait?: string | null;
         };
         DtoFxsPairResPaged: {
             data?: components["schemas"]["DtoFxsPair"][] | null;
@@ -4719,7 +4720,11 @@ export interface components {
         };
         /** @description Read-only Ftrd and trade-mode summary projected onto a member account row. */
         DtoMemberFtrdSummary: {
-            Posture?: string | null;
+            Posture?: components["schemas"]["FtrdPosture"];
+            /** Format: double */
+            RssLevel?: number | null;
+            /** Format: double */
+            TradingLevel?: number;
             State?: string | null;
             Granted?: boolean;
             AdviceMode?: string | null;
@@ -4953,15 +4958,6 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description TP545 (Q933-A): why a DYNM ledger closed (FxsFtrdPair.Dyn.EndReason). TP: step 1 reached its TP and nothing was owed;
-         *                 RECOVERED: the steps won back what the ledger owed; STEPS: written off at DYMAX steps; CAP: written off when the next step could
-         *                 not fit DYCAP % of equity at step 1's lot; MAXLOT: written off when the broker's largest lot is below step 1's lot; RESET: the
-         *                 member reset it; MEMBER: the member changed the pair's method away from DYNM (the pair off PlexTrader only makes it wait). A written-off
-         *                 ledger (every end but TP and RECOVERED) leaves the symbol waiting 4 hours before its next step 1.
-         * @enum {string}
-         */
-        DynEnd: "TP" | "RECOVERED" | "STEPS" | "CAP" | "MAXLOT" | "RESET" | "MEMBER";
-        /**
          * @description TP545 (DYGATE): the strength gate a DYNM recovery step waits for, on the side it would trade. GUARD: the account's WARM
          *                 set for that side and the Trend guard; NOW (the default): GUARD, and FinGraph's signal at B / S or stronger with its 41-minute
          *                 move that way; STRONG: FinGraph's own directional strength (TP545 §3, c2's research), not built yet: a value that chooses it is
@@ -5016,17 +5012,26 @@ export interface components {
          * @enum {string}
          */
         FadvDepth: "STANDARD" | "DEEP";
+        FadvDisposalProposal: {
+            Side?: string | null;
+            /** Format: double */
+            Loss?: number;
+            /** Format: double */
+            BankedProfit?: number;
+            /** Format: double */
+            Share?: number;
+            /** Format: date-time */
+            SideOpenedAt?: string;
+            /** Format: date-time */
+            Until?: string;
+            Reason?: string | null;
+        };
         /**
          * @description The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded.
          *                 Stored as a number with its string twin (FxsFadvAsk.SourceApp / SourceApp_); the wire uses the string key.
          * @enum {string}
          */
         FadvSourceApp: "TRADEPLEX" | "FINQUEST";
-        /**
-         * @description TP538 Q854-A: how an answer leans overall. A label, not a setting: nothing reads it but the page.
-         * @enum {string}
-         */
-        FadvTilt: "DEFENSIVE" | "BALANCED" | "OFFENSIVE";
         FinRatingReading: {
             Frames?: components["schemas"]["RatingFrame"][] | null;
             Patterns?: components["schemas"]["RatingPatterns"];
@@ -5049,18 +5054,42 @@ export interface components {
         FrameStrength: "WEAK" | "MODERATE" | "STRONG";
         /** @enum {string} */
         FrameVerdict: "WITH" | "AGAINST" | "MIXED";
+        /** @description Immutable sizing evidence on the opening trade, never a second outstanding balance. */
+        FtrdInstallment: {
+            /** Format: double */
+            Debt?: number;
+            /** Format: double */
+            Installment?: number;
+            /** Format: double */
+            NormalTarget?: number;
+            /** Format: double */
+            TpMoneyPerLot?: number;
+            /** Format: double */
+            BaseLot?: number;
+            /** Format: double */
+            ConfidenceFactor?: number;
+            /** Format: double */
+            VolatilityFactor?: number;
+            /** Format: double */
+            LotBeforeCap?: number;
+            CapApplied?: string | null;
+            /** Format: double */
+            FinalLot?: number;
+            Direction?: string | null;
+            /** Format: double */
+            DebtRepaid?: number;
+        };
+        /**
+         * @description TP600 Q391-A: hourly account posture. P2 RS level work changes its policy separately.
+         * @enum {string}
+         */
+        FtrdPosture: "FULL" | "EASED" | "DEFEND" | "HALT";
         /**
          * @description TP545 (Q928-C, Q929-A, Q948-A): the account's camp, a value with its state (Fixed or Strategy, never My range). Each moves the values
          *                 its preset names (FxsCamps.Preset) that are not Fixed; Ftrd's posture (MANAGE, DEFEND) may only push it toward Defensive.
          * @enum {string}
          */
         FxsCamp: "DEFENSIVE" | "AGGRESSIVE";
-        FxsCampBotPick: {
-            Mode?: components["schemas"]["BotValMode"];
-            Mode_?: components["schemas"]["BotValMode"];
-            Val?: components["schemas"]["FxsCamp"];
-            Opts?: components["schemas"]["FxsCamp"][] | null;
-        };
         /**
          * @description Why a leg closed, as the EA reports it (`CRSN`).
          * @enum {string}
@@ -5068,6 +5097,7 @@ export interface components {
         FxsCloseReason: "UNK" | "TP" | "SL" | "TS" | "GTP" | "API" | "EA" | "MAN" | "SO" | "RBL" | "DAY" | "ETRAIL";
         /** @description TP538 (Q848-A): one pair's answer inside an ask (was FxsFtrdFadvPair). Its changes follow its Decision. */
         FxsFadvAskPair: {
+            DisposalProposal?: components["schemas"]["FadvDisposalProposal"];
             MarketReading?: components["schemas"]["FinRatingReading"];
             SYM?: string | null;
             SYM6?: string | null;
@@ -5212,85 +5242,6 @@ export interface components {
             OpenPerSide?: number;
         };
         /**
-         * @description TP545 (Q932-A): one DYNM ledger on a pair: the money its steps have lost and not won back. Ftrd writes it when step 1
-         *                 opens, on each step's close, when it waits (once per reason) and when it closes; the rules pass, the pair's view and the hourly
-         *                 record read it. FC.Com.Doms.FxsFtrdDynLedger.Step is the step the ledger is on: the open step, or after a close that left it owing the next
-         *                 one, awaited while FC.Com.Doms.FxsFtrdDynLedger.NextAfter is set (its side is chosen when it opens, Q931-A).
-         */
-        FxsFtrdDynLedger: {
-            /**
-             * Format: int32
-             * @description The step the ledger is on, 1 to DYMAX.
-             */
-            Step?: number;
-            /** @description The side of the open or last step: BUY or SELL. */
-            Side?: string | null;
-            /**
-             * Format: double
-             * @description Step 1's lot, sized like FIXD (equity × risk a trade at its SL): a step cut below it writes the ledger off.
-             */
-            BaseLot?: number;
-            /**
-             * Format: double
-             * @description R: step 1's loss at its SL, in the account's currency (a step wins back the ledger + DYTGT × R, and loses at most
-             *                 DYSTEP × R at its SL).
-             */
-            BaseRisk?: number;
-            /**
-             * Format: double
-             * @description What the ledger owes: its steps' closed losses not yet won back (profit, swap and commission), 0 or more.
-             */
-            Owed?: number;
-            /**
-             * Format: double
-             * @description The most the ledger has owed.
-             */
-            Peak?: number;
-            /**
-             * Format: date-time
-             * @description When step 1 opened (or the TP545 conversion seeded the ledger): the ledger's identity on every conditional write.
-             */
-            OpenedAt?: string;
-            /**
-             * Format: date-time
-             * @description When the ledger first owed (step 1's loss).
-             */
-            LedgerAt?: string | null;
-            /**
-             * Format: date-time
-             * @description When the last step closed.
-             */
-            LastClosedAt?: string | null;
-            /**
-             * Format: date-time
-             * @description After a close that left the ledger owing, the earliest time the next step may open (the close + DYCOOL); null while
-             *                 a step is open or queued, and once the ledger closed.
-             */
-            NextAfter?: string | null;
-            /**
-             * Format: int64
-             * @description The current or last step's ticket (0 until the broker filled it).
-             */
-            LastTicket?: number;
-            /**
-             * Format: int32
-             * @description How many steps were cut to fit DYSTEP, DYCAP or the broker's largest lot (each wins back only part of the ledger).
-             */
-            Partial?: number;
-            /**
-             * Format: date-time
-             * @description When the ledger closed; null while it runs.
-             */
-            ClosedAt?: string | null;
-            EndReason?: components["schemas"]["DynEnd"];
-            EndReason_?: components["schemas"]["DynEnd"];
-            /**
-             * @description Q934-A: the reason the next step last waited for (the posture, the account, the pair's record, the gate ...), so
-             *                 FTRD_DYN_WAIT is written once per reason, not on every pass; cleared when a step opens or closes.
-             */
-            WaitWhy?: string | null;
-        };
-        /**
          * @description T701 (Q8-A): when PlexTrader opens a side on a FinGraph reading change. T709 (Q378-A, Q385-A): the signal, trend,
          *                 confidence and score minimums moved into the account's signal sets (FxsAcct.SigWarm, read through the shared SigMinsHlp.Passes);
          *                 the pair keeps only the FinNews filter.
@@ -5314,6 +5265,62 @@ export interface components {
         FxsFtrdPreferences: {
             Horizon?: string | null;
             AllowedExitModes?: string[] | null;
+        };
+        /** @description TP529: independent durable reading, reversal and learning state for one book. */
+        FxsFtrdSideState: {
+            BMode?: components["schemas"]["BMode"];
+            BModeReason?: string | null;
+            /** Format: date-time */
+            BModeSince?: string | null;
+            /** Format: date-time */
+            RecapArmedAt?: string | null;
+            /** Format: int32 */
+            RecapWinners?: number;
+            /** Format: int32 */
+            RecapReadings?: number;
+            /** Format: double */
+            RecapBankedProfit?: number;
+            /** Format: double */
+            RecapLoss?: number;
+            /** Format: double */
+            RecapDisposalShare?: number;
+            /** Format: date-time */
+            RecapSideOpenedAt?: string | null;
+            RecapFingerprint?: string | null;
+            RecapRequested?: boolean;
+            /** Format: date-time */
+            RecapRequestUntil?: string | null;
+            ObservedTickets?: number[] | null;
+            DisposalSources?: {
+                [key: string]: string;
+            } | null;
+            /** Format: double */
+            PeakProfit?: number;
+            DisposalTickets?: number[] | null;
+            DisposalSource?: string | null;
+            EntryFingerprint?: string | null;
+            WatchFingerprint?: string | null;
+            SlWaitKey?: string | null;
+            ReversalFingerprint?: string | null;
+            /** Format: int32 */
+            ReversalReadings?: number;
+            HedgeDecisionId?: string | null;
+            Tightened?: boolean;
+            /** @description TP529 Q729: exact tickets of this side requesting a cost-inclusive break-even SL; empty is off. */
+            BreakEvenTickets?: number[] | null;
+            /** Format: double */
+            OriginalTs?: number | null;
+            EntryConfidence?: components["schemas"]["Confidence"];
+            EntryConfidence_?: components["schemas"]["Confidence"];
+            /** Format: double */
+            EntryScore?: number | null;
+            /** Format: date-time */
+            TunedWeek?: string | null;
+            PreviousConfidence?: components["schemas"]["Confidence"];
+            PreviousConfidence_?: components["schemas"]["Confidence"];
+            /** Format: double */
+            PreviousScore?: number | null;
+            CanUndoTune?: boolean;
         };
         /**
          * @description TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings
@@ -5502,6 +5509,14 @@ export interface components {
         };
         /** @enum {string} */
         RebalanceMode: "OFF" | "AUTO" | "MANUAL";
+        RecoveryDebtSource: {
+            /** Format: double */
+            Amount?: number;
+            Source?: string | null;
+            Event?: string | null;
+            /** Format: date-time */
+            At?: string;
+        };
         ResGrp: {
             Val?: string | null;
             /** Format: int64 */
@@ -5552,6 +5567,27 @@ export interface components {
             Val?: components["schemas"]["Signal"] | null;
             Min?: components["schemas"]["Signal"] | null;
             Max?: components["schemas"]["Signal"] | null;
+        };
+        /** @description TP600 Q397: one balance per account symbol; receipts make broker-history retries idempotent. */
+        SymbolRecoveryDebt: {
+            /** Format: double */
+            Amount?: number;
+            Sources?: components["schemas"]["RecoveryDebtSource"][] | null;
+            /** Format: date-time */
+            CoolDownUntil?: string;
+            /** Format: int32 */
+            InstallmentsPlanned?: number;
+            /** Format: int32 */
+            InstallmentsPaid?: number;
+            /** Format: double */
+            LastRepayment?: number;
+            /** Format: date-time */
+            LastRepaymentAt?: string | null;
+            /** Format: date-time */
+            ClearedAt?: string | null;
+            /** Format: int64 */
+            Revision?: number;
+            SettledTickets?: number[] | null;
         };
         /** @enum {string} */
         TMode: "NONE" | "AUTO" | "HYBRID" | "MANUAL";

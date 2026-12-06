@@ -7,7 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from finclient import FinClient, HttpRequest, HttpResponse, ServiceOptions, StreamResponse
+from tradeplexclient import HttpRequest, HttpResponse, StreamResponse, TradePlexClient
 
 Item = Union[HttpResponse, Exception]
 
@@ -75,23 +75,20 @@ def sleeps() -> Sleeps:
     return Sleeps()
 
 
-MakeClient = Callable[..., Tuple[FinClient, FakeTransport]]
+MakeClient = Callable[..., Tuple[TradePlexClient, FakeTransport]]
 
 
 @pytest.fixture
 def make_client(sleeps: Sleeps) -> MakeClient:
-    def build(*items: Item, **kwargs: Any) -> Tuple[FinClient, FakeTransport]:
+    def build(*items: Item, **kwargs: Any) -> Tuple[TradePlexClient, FakeTransport]:
         transport = FakeTransport(*items)
         options: Dict[str, Any] = {
             "api_key": "copy-key",
-            "graph": ServiceOptions(api_key="graph-key"),
-            "news": ServiceOptions(api_key="news-key"),
-            "social": ServiceOptions(api_key="social-key"),
             "transport": transport,
             "sleep": sleeps,
             "rand": lambda: 0.5,
         }
         options.update(kwargs)
-        return FinClient(**options), transport
+        return TradePlexClient(**options), transport
 
     return build

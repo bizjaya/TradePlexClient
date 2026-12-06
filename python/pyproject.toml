@@ -4,15 +4,15 @@ requires = ["hatchling==1.27.0"]
 build-backend = "hatchling.build"
 
 [project]
-name = "finclient"
-version = "0.19.0"
-description = "Official Python client for the FinCopy, FinGraph, FinNews and FinSocial APIs"
+name = "tradeplexclient"
+version = "0.20.0"
+description = "Official TradePlex API client"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "BizJaya TechLab S/B" }]
-keywords = ["finclient", "fincopy", "fingraph", "finnews", "finsocial", "trading", "market-data", "api-client"]
+keywords = ["tradeplexclient", "tradeplex", "trading", "api-client"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Developers",
@@ -33,11 +33,11 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/bizjaya/FinClient"
-Documentation = "https://github.com/bizjaya/FinClient/tree/main/python#readme"
-Repository = "https://github.com/bizjaya/FinClient"
-Issues = "https://github.com/bizjaya/FinClient/issues"
-Changelog = "https://github.com/bizjaya/FinClient/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/bizjaya/TradePlexClient"
+Documentation = "https://github.com/bizjaya/TradePlexClient/tree/main/python#readme"
+Repository = "https://github.com/bizjaya/TradePlexClient"
+Issues = "https://github.com/bizjaya/TradePlexClient/issues"
+Changelog = "https://github.com/bizjaya/TradePlexClient/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
@@ -49,10 +49,13 @@ dev = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["finclient"]
+packages = ["tradeplexclient"]
 
 [tool.hatch.build.targets.sdist]
-include = ["finclient", "tests", "examples", "README.md", "LICENSE", "pyproject.toml"]
+include = ["tradeplexclient", "tests", "examples", "README.md", "LICENSE", "pyproject.toml"]
+
+[tool.hatch.build.targets.sdist.force-include]
+"../spec/tradeplex-v1.json" = "spec/tradeplex-v1.json"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -61,17 +64,17 @@ addopts = "-ra"
 [tool.mypy]
 python_version = "3.10"
 strict = true
-files = ["finclient", "examples"]
+files = ["tradeplexclient", "examples"]
 
 [[tool.mypy.overrides]]
-module = ["finclient._generated.*", "finclient.copy.*"]
+module = ["tradeplexclient._generated.*", "tradeplexclient.copy.*"]
 # Resource methods return what the reply carries; the schema fixes the type, not the runtime.
 warn_return_any = false
 
 [tool.ruff]
 line-length = 120
 target-version = "py310"
-extend-exclude = ["finclient/_generated", ".venv"]
+extend-exclude = ["tradeplexclient/_generated", ".venv"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "W"]

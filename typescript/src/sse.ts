@@ -1,4 +1,4 @@
-/** One server-sent event from the FinCopy event stream. */
+/** One server-sent event from the TradePlex event stream. */
 export interface FinStreamEvent { event: string; data: string }
 
 /**

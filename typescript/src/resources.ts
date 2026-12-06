@@ -2,12 +2,12 @@ import { readAllChanges, readChangePages, type FinChangeFeedPage } from "./chang
 import type { FinRequestOptions } from "./options.js";
 import { FinHttpTransport, type FinPage, type FinPageInfo } from "./http-transport.js";
 import type { FinStreamEvent } from "./sse.js";
-import type { FinCopyDto, FinCopySchemas, FinResponseData } from "./types.js";
+import type { TradePlexDto, TradePlexSchemas, FinResponseData } from "./types.js";
 
-type D<K extends keyof FinCopySchemas> = FinResponseData<K>;
-type CopyDto<K extends keyof FinCopySchemas> = FinCopyDto<K>;
+type D<K extends keyof TradePlexSchemas> = FinResponseData<K>;
+type CopyDto<K extends keyof TradePlexSchemas> = TradePlexDto<K>;
 
-/** Paging and search inputs for FinCopy lists. */
+/** Paging and search inputs for TradePlex lists. */
 export interface FinPageQuery {
   PageNo?: number; PageSize?: number; Search?: string;
   SortBy?: readonly (readonly string[])[]; SrchBy?: readonly (readonly string[])[]; Include?: readonly string[];
@@ -112,7 +112,7 @@ export class AccountsResource {
   }
   /**
    * Sends a FinAdvisor ask, with a PreviewId from `previewFadv` or without one (priced now). It returns at once with the ask
-   * QUEUED; read it again with `fadvHistoryView` (or follow the change feed) for its answer. FinCopy handles Ultra, credits
+   * QUEUED; read it again with `fadvHistoryView` (or follow the change feed) for its answer. TradePlex handles Ultra, credits
    * and refunds. Requires a trade key and options.idempotencyKey.
    */
   sendFadv(acno: number, command: CopyDto<"CmdFadvAskMake">, options: FinRequestOptions = {}): Promise<D<"DtoFxsFadvAskResPonse">> {
@@ -253,7 +253,7 @@ export class AccountsResource {
   activity(acno: number, page: FinPageQuery = {}, search?: string, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoMemberActivity">>> {
     return this.http.requestPage("GET", queryPath(`${accountPath(acno)}/activity`, page, { search }), options);
   }
-  /** Previews applying a strategy (yours or a FinCopy preset): what each symbol would change. Nothing changes. */
+  /** Previews applying a strategy (yours or a TradePlex preset): what each symbol would change. Nothing changes. */
   previewStrategy(acno: number, command: CopyDto<"CmdApiFxsStgApply">, options: FinRequestOptions = {}): Promise<D<"DtoFxsStgCascadePreviewResPonse">> {
     return this.http.request("POST", `${accountPath(acno)}/strategy/preview`, command, options);
   }
@@ -270,8 +270,8 @@ export class AccountsResource {
     return this.http.request("POST", `${accountPath(acno)}/password`, command, options);
   }
   /**
-   * Adopts open trades: every market position opened outside FinCopy becomes FinCopy's own, keeping its ticket, lot, price and
-   * open time. FinCopy enables each trade's pair within the plan's pair limit (oldest first); a pair that does not fit is refused
+   * Adopts open trades: every market position opened outside TradePlex becomes TradePlex's own, keeping its ticket, lot, price and
+   * open time. TradePlex enables each trade's pair within the plan's pair limit (oldest first); a pair that does not fit is refused
    * whole and listed with its tickets. Send `{ Preview: true }` to see the result without changing anything. Needs the Trade
    * permission and an EA of 2.38 or later.
    */
@@ -363,7 +363,7 @@ export class FxResource {
     return this.http.request("GET", queryPath("v1/fxs/performance/bars", undefined,
       { acno: query.acno, demo: query.demo, ...dateFilters(query) }), undefined, query);
   }
-  /** Lists the strategies you can apply: your own and FinCopy's presets. */
+  /** Lists the strategies you can apply: your own and TradePlex's presets. */
   strategies(options: FinRequestOptions = {}): Promise<D<"DtoFxsStgIReadOnlyListResPonse">> {
     return this.http.request("GET", "v1/fxs/strategies", undefined, options);
   }

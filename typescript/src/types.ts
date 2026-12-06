@@ -1,9 +1,9 @@
 import type { components } from "./generated/schema.js";
 
-/** All wire DTOs generated from the checked-in FinCopy OpenAPI snapshot. */
-export type FinCopySchemas = components["schemas"];
-export type FinCopyDto<K extends keyof FinCopySchemas> = FinCopySchemas[K];
+/** All wire DTOs generated from the checked-in TradePlex OpenAPI snapshot. */
+export type TradePlexSchemas = components["schemas"];
+export type TradePlexDto<K extends keyof TradePlexSchemas> = TradePlexSchemas[K];
 
 /** Extracts the PascalCase payload type from one generated response envelope. */
-export type FinResponseData<K extends keyof FinCopySchemas> =
-  FinCopySchemas[K] extends { data?: infer T } ? NonNullable<T> : never;
+export type FinResponseData<K extends keyof TradePlexSchemas> =
+  TradePlexSchemas[K] extends { data?: infer T } ? NonNullable<T> : never;

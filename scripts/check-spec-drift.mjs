@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { basename } from "node:path";
 
 // One or more <snapshot.json> <live.json> pairs, for example:
-//   node scripts/check-spec-drift.mjs spec/fincopy-v1.json live/fincopy-v1.json spec/fingraph-v1.json live/fingraph-v1.json
+//   node scripts/check-spec-drift.mjs spec/tradeplex-v1.json live/tradeplex-v1.json spec/fingraph-v1.json live/fingraph-v1.json
 const paths = process.argv.slice(2);
 if (paths.length === 0 || paths.length % 2 !== 0) {
   console.error("Usage: node scripts/check-spec-drift.mjs <snapshot.json> <live.json> [<snapshot.json> <live.json> ...]");
@@ -53,6 +53,7 @@ for (let i = 0; i < paths.length; i += 2) {
   const normalizedSnapshot = stable(JSON.parse(await readFile(snapshotPath, "utf8")));
   const normalizedLive = stable(live);
   if (JSON.stringify(normalizedSnapshot) !== JSON.stringify(normalizedLive)) {
+    if (name === "tradeplex-v1.json") console.error("P2 spec drift is expected until TradePlex deploys P2. Keep the committed P2 contract; do not replace it with the older live document.");
     console.error(`The OpenAPI contract behind ${name} changed. Changed paths:`);
     for (const path of changedPaths(normalizedSnapshot, normalizedLive)) console.error(`- ${path}`);
     console.error(`Review the live document, update spec/${name}, and regenerate the SDK types (scripts/generate-all.ps1).`);

@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { FinApiError, FinClient } from "../src/index.js";
+import { FinApiError, TradePlexClient } from "../src/index.js";
 import { FinWebhook } from "../src/webhook.js";
 
 function json(data: unknown, status = 200, extra: Record<string, string> = {}): Response {
@@ -10,8 +10,8 @@ function json(data: unknown, status = 200, extra: Record<string, string> = {}): 
   });
 }
 
-function client(fetch: typeof globalThis.fetch, delays: number[] = [], extra: Partial<ConstructorParameters<typeof FinClient>[0]> = {}) {
-  return new FinClient({ apiKey: "example-key", fetch, retryDelay: async ms => { delays.push(ms); }, random: () => 0.5, ...extra });
+function client(fetch: typeof globalThis.fetch, delays: number[] = [], extra: Partial<ConstructorParameters<typeof TradePlexClient>[0]> = {}) {
+  return new TradePlexClient({ apiKey: "example-key", fetch, retryDelay: async ms => { delays.push(ms); }, random: () => 0.5, ...extra });
 }
 
 describe("pair FinTrader mode", () => {

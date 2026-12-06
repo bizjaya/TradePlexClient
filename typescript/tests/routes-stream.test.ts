@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { FinApiError, FinClient } from "../src/index.js";
+import { FinApiError, TradePlexClient } from "../src/index.js";
 import { FinSseParser } from "../src/sse.js";
 
 function json(data: unknown): Response {
@@ -15,7 +15,7 @@ function recorder(reply: (url: URL, init?: RequestInit) => Response = () => json
     calls.push({ method: init?.method ?? "GET", url, headers: new Headers(init?.headers), body: init?.body ? JSON.parse(String(init.body)) : undefined });
     return reply(url, init);
   });
-  return { calls, client: new FinClient({ apiKey: "example-key", fetch }) };
+  return { calls, client: new TradePlexClient({ apiKey: "example-key", fetch }) };
 }
 
 function eventStream(...chunks: (string | Error)[]): Response {
@@ -67,7 +67,7 @@ describe("server-sent events", () => {
 
   it("reports a stream that cannot open as a network error", async () => {
     const fetch = vi.fn<typeof globalThis.fetch>(async () => { throw new TypeError("fetch failed"); });
-    const client = new FinClient({ apiKey: "example-key", fetch });
+    const client = new TradePlexClient({ apiKey: "example-key", fetch });
     const run = async () => { for await (const _ of client.copy.fx.stream()) { /* none */ } };
     await expect(run()).rejects.toBeInstanceOf(FinApiError);
   });

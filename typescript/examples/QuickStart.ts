@@ -1,9 +1,9 @@
-import { FinClient } from "../src/index.js";
+import { TradePlexClient } from "../src/index.js";
 
-const apiKey = process.env.FINCOPY_API_KEY;
-if (!apiKey) throw new Error("Set FINCOPY_API_KEY in the server environment before running this example.");
+const apiKey = process.env.TRADEPLEX_API_KEY;
+if (!apiKey) throw new Error("Set TRADEPLEX_API_KEY in the server environment before running this example.");
 
-const fin = new FinClient({ apiKey });
+const fin = new TradePlexClient({ apiKey });
 const accounts = await fin.copy.accounts.list();
 console.log(`Accounts available: ${accounts.items.length}`);
 for (const account of accounts.items) console.log(account.Fleet?.Account?.ACNO, account.Fleet?.Account?.Login);

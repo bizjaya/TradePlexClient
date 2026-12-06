@@ -1,6 +1,6 @@
 import { FinApiError } from "./api-error.js";
 import { FinSseParser, type FinStreamEvent } from "./sse.js";
-import type { FinClientOptions, FinRequestOptions } from "./options.js";
+import type { TradePlexClientOptions, FinRequestOptions } from "./options.js";
 import type { components } from "./generated/schema.js";
 
 interface FinEnvelope<T> {
@@ -16,7 +16,7 @@ interface FinEnvelope<T> {
 /** The paging block of a list reply, as the API sends it (camel-case, like the rest of the envelope). */
 export type FinPageInfo = components["schemas"]["ResPage"];
 
-/** A paged response from a FinCopy list endpoint. DTO members retain their wire casing. */
+/** A paged response from a TradePlex list endpoint. DTO members retain their wire casing. */
 export interface FinPage<T> {
   items: readonly T[];
   paging: FinPageInfo | null;
@@ -71,13 +71,13 @@ export class FinHttpTransport {
   private readonly delay: (milliseconds: number, signal?: AbortSignal) => Promise<void>;
   private readonly random: () => number;
 
-  /** Creates the transport for FinCopy, or for another service when its configuration is given. */
-  constructor(options: FinClientOptions, service?: FinServiceConfig) {
+  /** Creates the transport for TradePlex, or for another service when its configuration is given. */
+  constructor(options: TradePlexClientOptions, service?: FinServiceConfig) {
     this.service = service ?? {
-      label: "FinCopy",
+      label: "TradePlex",
       keyHeader: "X-Api-Key",
       apiKey: options.apiKey,
-      baseUrl: options.baseUrl ?? "https://api.fincopy.io",
+      baseUrl: options.baseUrl ?? "https://api.tradeplex.io",
       requireKey: options.fetch ? "never" : "construct",
       keyHint: "the apiKey option",
     };
@@ -167,7 +167,7 @@ export class FinHttpTransport {
     const verb = method.toUpperCase();
     const writes = writeMethods.has(verb);
     if (!this.apiKey && this.service.requireKey !== "never") {
-      throw new TypeError(`${label} needs an API key. Set ${this.service.keyHint ?? "its apiKey"} when you create the FinClient.`);
+      throw new TypeError(`${label} needs an API key. Set ${this.service.keyHint ?? "its apiKey"} when you create the TradePlexClient.`);
     }
     // Unset fields are left out rather than sent as null; the API reads a missing field and a null one the same way.
     const bodyText = body === undefined ? undefined : JSON.stringify(body, (_key, value) => (value === null ? undefined : value));
@@ -251,18 +251,18 @@ export class FinHttpTransport {
       });
     } catch (error) {
       if (requestOptions.signal?.aborted) throw error;
-      throw new FinApiError(0, "The FinCopy event stream could not be opened.", null, [], { errorCode: "network", cause: error });
+      throw new FinApiError(0, "The TradePlex event stream could not be opened.", null, [], { errorCode: "network", cause: error });
     }
     if (!response.ok) {
       const raw = await response.text();
       let envelope: FinEnvelope<unknown> | null = null;
       try { envelope = raw ? JSON.parse(raw) as FinEnvelope<unknown> : null; } catch { /* report as a typed API error */ }
-      const fallback = `The FinCopy API request failed with HTTP ${response.status}.`;
+      const fallback = `The TradePlex API request failed with HTTP ${response.status}.`;
       throw new FinApiError(response.status, envelope?.message || fallback, envelope?.code ?? null,
         errorsOf(envelope?.errors), { errorCode: response.status === 429 ? "rate_limited" : null,
           retryAfterMs: retryAfterMsOf(response.headers.get("Retry-After")) });
     }
-    if (!response.body) throw new FinApiError(response.status, "The FinCopy API returned an empty event stream.", null, [], { errorCode: "empty_response" });
+    if (!response.body) throw new FinApiError(response.status, "The TradePlex API returned an empty event stream.", null, [], { errorCode: "empty_response" });
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     const parser = new FinSseParser();
@@ -276,7 +276,7 @@ export class FinHttpTransport {
         } catch (error) {
           // The caller's own cancellation is not wrapped; a dropped connection is a network error.
           if (requestOptions.signal?.aborted) throw error;
-          throw new FinApiError(0, "The FinCopy event stream was interrupted.", null, [], { errorCode: "network", cause: error });
+          throw new FinApiError(0, "The TradePlex event stream was interrupted.", null, [], { errorCode: "network", cause: error });
         }
         buffer += decoder.decode(next.value, { stream: !next.done });
         const lines = buffer.split(/\r?\n/);
@@ -312,7 +312,7 @@ export class FinHttpTransport {
 const maxServerRetryAfterMs = 60_000;
 const maxBackoffMs = 30_000;
 
-/** A 429 without Retry-After: FinCopy's limit is per minute, so wait whole seconds (1, 2, 4 …, at most 30). */
+/** A 429 without Retry-After: TradePlex's limit is per minute, so wait whole seconds (1, 2, 4 …, at most 30). */
 function rateLimitBackoff(retry: number): number {
   return Math.min(maxBackoffMs, Math.max(1_000, 1_000 * 2 ** retry));
 }

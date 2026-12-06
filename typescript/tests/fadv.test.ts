@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import { FinClient } from "../src/index.js";
+import { TradePlexClient } from "../src/index.js";
 
 type Call = { method: string; url: URL; headers: Headers; body: unknown };
 
@@ -16,7 +16,7 @@ function fadvClient() {
         : { isOk: true, code: 200, data: { Id: "ask", Status: "QUEUED" } };
     return new Response(JSON.stringify(reply), { headers: { "Content-Type": "application/json" } });
   });
-  return { calls, accounts: new FinClient({ apiKey: "owner-key", fetch }).copy.accounts };
+  return { calls, accounts: new TradePlexClient({ apiKey: "owner-key", fetch }).copy.accounts };
 }
 
 it("keeps FinAdvisor account routes, PascalCase commands, owner key and idempotency", async () => {

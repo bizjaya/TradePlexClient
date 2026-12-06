@@ -27,18 +27,31 @@ jobs:
       - name: All packages carry one version, and CHANGELOG.md has its section
         shell: bash
         run: |
-          dotnet_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' dotnet/src/FinClient/FinClient.csproj)
+          dotnet_version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' dotnet/src/TradePlexClient/TradePlexClient.csproj)
           npm_version=$(node -p "require('./typescript/package.json').version")
           python_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' python/pyproject.toml | head -n 1)
           if [[ -z "$dotnet_version" || "$dotnet_version" != "$npm_version" ]]; then
-            echo "FinClient.csproj has '$dotnet_version' but typescript/package.json has '$npm_version'." >&2; exit 1
+            echo "TradePlexClient.csproj has '$dotnet_version' but typescript/package.json has '$npm_version'." >&2; exit 1
           fi
           if [[ "$python_version" != "$dotnet_version" ]]; then
-            echo "python/pyproject.toml has '$python_version' but FinClient.csproj and typescript/package.json have '$dotnet_version'." >&2; exit 1
+            echo "python/pyproject.toml has '$python_version' but TradePlexClient.csproj and typescript/package.json have '$dotnet_version'." >&2; exit 1
           fi
           if ! grep -Eq "^## ${dotnet_version//./\\.}( |$)" CHANGELOG.md; then
             echo "CHANGELOG.md has no '## $dotnet_version' section." >&2; exit 1
           fi
+
+  core-drift:
+    name: Core matches pinned FinClient source plus documented port changes
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/check-core-drift.mjs
 
   dotnet:
     name: .NET build and tests
@@ -57,10 +70,9 @@ jobs:
       - name: Generated types and resources match spec/
         shell: pwsh
         run: ./scripts/generate-dotnet.ps1
-      - run: node scripts/generate-surface.mjs
-      - run: git diff --exit-code -- dotnet/src/FinClient/Generated
-      - run: dotnet build dotnet/FinClient.slnx --configuration Release
-      - run: dotnet test dotnet/FinClient.slnx --configuration Release
+      - run: git diff --exit-code -- dotnet/src/TradePlexClient/Generated
+      - run: dotnet build dotnet/TradePlexClient.slnx --configuration Release
+      - run: dotnet test dotnet/TradePlexClient.slnx --configuration Release
 
   typescript:
     name: TypeScript / Node ${{ matrix.node }}
@@ -69,7 +81,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        node: [20, 22, 24]
+        node: [22, 24]
     steps:
       - uses: actions/checkout@v7
         with:
@@ -83,9 +95,7 @@ jobs:
         working-directory: typescript
       - run: npm run generate:types
         working-directory: typescript
-      - run: npm run generate:surface
-        working-directory: typescript
-      - run: git diff --exit-code -- typescript/src/generated typescript/src/graph.generated.ts typescript/src/news.generated.ts typescript/src/social.generated.ts
+      - run: git diff --exit-code -- typescript/src/generated
       - run: npm run typecheck
         working-directory: typescript
       - run: npm test
@@ -118,8 +128,8 @@ jobs:
       - name: No generated file changed or appeared
         shell: bash
         run: |
-          git diff --exit-code -- python/finclient/_generated
-          test -z "$(git status --porcelain -- python/finclient/_generated)"
+          git diff --exit-code -- python/tradeplexclient/_generated
+          test -z "$(git status --porcelain -- python/tradeplexclient/_generated)"
       - run: ruff check .
         working-directory: python
       - run: mypy
@@ -133,11 +143,12 @@ jobs:
           python -m build python --outdir "$RUNNER_TEMP/python-dist"
           ls "$RUNNER_TEMP/python-dist"
 
-  # Daily (and on demand): have the live API descriptions of FinCopy, FinGraph, FinNews and FinSocial moved away from
+  # Daily: compare the TradePlex contract. P2 drift is expected until the engine deploys.
+  # Has the live API description moved away from
   # spec/? A difference means the SDK needs regenerating and a release. GitHub pauses scheduled workflows after 60 days
   # without repository activity.
   spec-drift:
-    name: Public API spec drift
+    name: Public API spec drift (P2 drift expected until TradePlex deploys)
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
@@ -148,13 +159,10 @@ jobs:
         shell: bash
         run: |
           mkdir -p "$RUNNER_TEMP/live"
-          for pair in fincopy:https://api.fincopy.io fingraph:https://x.fingraph.io finnews:https://x.finnews.io finsocial:https://x.finsocial.io; do
+          for pair in tradeplex:https://api.tradeplex.io; do
             curl --fail --silent --show-error --retry 3 --retry-all-errors --max-time 30 \
               "${pair#*:}/openapi/v1.json" --output "$RUNNER_TEMP/live/${pair%%:*}-v1.json"
           done
       - run: >-
           node scripts/check-spec-drift.mjs
-          spec/fincopy-v1.json "$RUNNER_TEMP/live/fincopy-v1.json"
-          spec/fingraph-v1.json "$RUNNER_TEMP/live/fingraph-v1.json"
-          spec/finnews-v1.json "$RUNNER_TEMP/live/finnews-v1.json"
-          spec/finsocial-v1.json "$RUNNER_TEMP/live/finsocial-v1.json"
+          spec/tradeplex-v1.json "$RUNNER_TEMP/live/tradeplex-v1.json"

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/examples/">
+    <Project Path="examples/QuickStart/QuickStart.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/TradePlexClient/TradePlexClient.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TradePlexClient.Tests/TradePlexClient.Tests.csproj" />
+  </Folder>
+</Solution>

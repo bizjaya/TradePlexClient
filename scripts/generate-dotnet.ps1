@@ -1,11 +1,9 @@
+param([string]$Spec = 'spec/tradeplex-v1.json')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 # One DTO file per service, each in its own namespace.
 $services = @(
-    @{ Spec = 'spec/fincopy-v1.json';   Output = 'dotnet/src/FinClient/Generated/FinCopyDtos.g.cs';   Namespace = 'Fin.Copy' },
-    @{ Spec = 'spec/fingraph-v1.json';  Output = 'dotnet/src/FinClient/Generated/FinGraphDtos.g.cs';  Namespace = 'Fin.Graph' },
-    @{ Spec = 'spec/finnews-v1.json';   Output = 'dotnet/src/FinClient/Generated/FinNewsDtos.g.cs';   Namespace = 'Fin.News' },
-    @{ Spec = 'spec/finsocial-v1.json'; Output = 'dotnet/src/FinClient/Generated/FinSocialDtos.g.cs'; Namespace = 'Fin.Social' }
+    @{ Spec = $Spec;   Output = 'dotnet/src/TradePlexClient/Generated/TradePlexDtos.g.cs';   Namespace = 'TradePlex' }
 )
 Push-Location $root
 try {
@@ -31,7 +29,7 @@ try {
         # tolerant one (an unknown value reads as Unknown/UNK, or null on a nullable property).
         $path = Join-Path $root $service.Output
         $text = [IO.File]::ReadAllText($path)
-        $text = $text.Replace('System.Text.Json.Serialization.JsonStringEnumConverter<', 'global::Fin.FinTolerantEnumConverter<')
+        $text = $text.Replace('System.Text.Json.Serialization.JsonStringEnumConverter<', 'global::TradePlex.FinTolerantEnumConverter<')
         if ($text.Contains('JsonStringEnumConverter')) { throw "A generated enum converter was not replaced in $($service.Output)." }
         [IO.File]::WriteAllText($path, $text, [Text.UTF8Encoding]::new($false))
     }
