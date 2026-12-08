@@ -8,6 +8,9 @@ on:
   push:
     tags:
       - "v*.*.*"
+  # By hand on a release tag ("Use workflow from" = the tag), for a tag push that started no run: v0.20.0's pushes on
+  # 2026-12-08 started none. On any ref that is not a vX.Y.Z tag the version step below stops the run.
+  workflow_dispatch:
 
 permissions:
   contents: write
