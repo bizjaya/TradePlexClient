@@ -29,8 +29,8 @@ namespace TradePlex
     
 
     /// <summary>
-    /// TP545: DYNM (the dynamic martingale) keeps REVM's number 7, so EA 2.43 and later run each of its steps as FIXD, per
-    /// <br/>            ticket, with no EA change.
+    /// A side's money method. TP610 (Q505-A): number 7 (TP538's reversal martingale, then TP545's dynamic martingale) is
+    /// <br/>            retired with debt-driven sizing; it is never reused.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum AMode
@@ -56,9 +56,6 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"COPY")]
         COPY = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"DYNM")]
-        DYNM = 7,
 
     }
 
@@ -595,6 +592,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("HedgeOn")]
         public bool? HedgeOn { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down"; null leaves it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdLotSizeDown")]
+        public bool? FtrdLotSizeDown { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("Values")]
         public DtoFtrdValues? Values { get; set; } = default!;
 
@@ -625,11 +628,31 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("DdMeasure")]
         public string? DdMeasure { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
+        public int? CurrencyNetTrades { get; set; } = default!;
+
         /// <summary>
-        /// T709 (Q375-A): most Ftrd trades open on one side at once.
+        /// TP610 Q508-A: the daily and weekly profit targets, % of the equity at the broker day's (week's) start; empty or 0 is
+        /// <br/>            off. Account values, sent with every save as the currency limit is.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("OpenPerSide")]
-        public int? OpenPerSide { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
+        public double? DayTargetPct { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WeekTargetPct")]
+        public double? WeekTargetPct { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q512-A: the most pairs Ftrd may hold trades on at once; empty or 0 is no cap.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
+        public int? MaxOpenPairs { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on the account; when sent it is saved alone (the rest
+        /// <br/>            of the command is not applied), logged with the actor. Null leaves it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
+        public bool? DcaOff { get; set; } = default!;
 
         /// <summary>
         /// T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL); 0 or empty turns it off.
@@ -833,34 +856,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("DCAEXP")]
         public double? DCAEXP { get; set; } = default!;
 
-        /// <summary>
-        /// TP545: DYNM's ledger values, one per pair: the most steps a ledger, the recovery target (× R), the ledger's cap (%
-        /// <br/>            of equity), the most a step may lose at its SL (× R), the cool-off after a close that leaves it owing (minutes), the
-        /// <br/>            strength gate and the side rule.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DYMAX")]
-        public int? DYMAX { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYTGT")]
-        public double? DYTGT { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCAP")]
-        public double? DYCAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSTEP")]
-        public double? DYSTEP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCOOL")]
-        public int? DYCOOL { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYGATE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynGate>))]
-        public DynGate? DYGATE { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSIDE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynSide>))]
-        public DynSide? DYSIDE { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("TrPin")]
         public string? TrPin { get; set; } = default!;
 
@@ -934,6 +929,13 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ConfirmClose")]
         public bool? ConfirmClose { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on this pair; when sent it is saved alone (the rest of
+        /// <br/>            the command is not applied), logged with the actor. Null leaves it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
+        public bool? DcaOff { get; set; } = default!;
 
     }
 
@@ -2346,32 +2348,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SDMUL")]
         public double? SDMUL { get; set; } = default!;
 
-        /// <summary>
-        /// TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DYMAX")]
-        public int? DYMAX { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYTGT")]
-        public double? DYTGT { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCAP")]
-        public double? DYCAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSTEP")]
-        public double? DYSTEP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCOOL")]
-        public int? DYCOOL { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYGATE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynGate>))]
-        public DynGate? DYGATE { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSIDE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynSide>))]
-        public DynSide? DYSIDE { get; set; } = default!;
-
     }
 
     /// <summary>
@@ -2634,7 +2610,7 @@ namespace TradePlex
         public bool? On { get; set; } = default!;
 
         /// <summary>
-        /// ASK (Ask-First) or APPLY (Auto-Apply).
+        /// TP610 Q511-A: REVIEW or AUTOPROTECT.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
@@ -2657,6 +2633,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("LastAppliedAt")]
         public System.DateTimeOffset? LastAppliedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsCap")]
+        public FxsFadvCap? RsCap { get; set; } = default!;
 
     }
 
@@ -2889,6 +2868,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("UndoAskId")]
         public string? UndoAskId { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("RsCap")]
+        public FxsFadvCap? RsCap { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("ShowCost")]
         public bool? ShowCost { get; set; } = default!;
 
@@ -2956,7 +2938,7 @@ namespace TradePlex
         public string? AdviceTime { get; set; } = default!;
 
         /// <summary>
-        /// ASK (Ask-First) or APPLY (Auto-Apply).
+        /// TP610 Q511-A: REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AdviceMode")]
         public string? AdviceMode { get; set; } = default!;
@@ -3203,6 +3185,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("TradingLevel")]
         public double? TradingLevel { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
+        public double? RssCeiling { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TradingLevelWhy")]
+        public string? TradingLevelWhy { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("RssSetBy")]
         public string? RssSetBy { get; set; } = default!;
 
@@ -3275,11 +3266,35 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("DdMeasure")]
         public string? DdMeasure { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
+        public int? CurrencyNetTrades { get; set; } = default!;
+
         /// <summary>
-        /// T709 (Q375-A): most Ftrd trades open on one side at once (GRID).
+        /// TP610 Q507-A: an admin turned DCA off on the account (FxsFtrdAutoSettings.DcaOff).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("OpenPerSide")]
-        public int? OpenPerSide { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
+        public bool? DcaOff { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyLean")]
+        public System.Collections.Generic.IDictionary<string, int>? CurrencyLean { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyLeanError")]
+        public string? CurrencyLeanError { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q508-A, Q512-A: the account's profit targets and maximum of pairs (null: off), and where they stand.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
+        public double? DayTargetPct { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WeekTargetPct")]
+        public double? WeekTargetPct { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
+        public int? MaxOpenPairs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Target")]
+        public DtoFtrdTarget? Target { get; set; } = default!;
 
         /// <summary>
         /// T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL): Ftrd's Stop new trades at stage; 0 or empty is off.
@@ -3333,22 +3348,14 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("PostureWhy")]
         public string? PostureWhy { get; set; } = default!;
 
-        /// <summary>
-        /// TP545 (Q936-A, TP538 Q859-B): why this account may not choose DYNM (not a demo account while DYNM on real accounts
-        /// <br/>            is off, or a terminal below EA 2.43), or null when it may.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DynmRefusal")]
-        public string? DynmRefusal { get; set; } = default!;
-
-        /// <summary>
-        /// TP545 (Q932-A): what the account's running DYNM ledgers owe in all (the sum of its pairs' Dyn.Owed): a read model,
-        /// <br/>            each pair keeps its own ledger.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DynmOwed")]
-        public double? DynmOwed { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("HedgeOn")]
         public bool? HedgeOn { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down" (FxsAcct.FtrdLotSizeDown).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("LotSizeDown")]
+        public bool? LotSizeDown { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("HourlyRecords")]
         public System.Collections.Generic.ICollection<DtoFtrdAutoDecision>? HourlyRecords { get; set; } = default!;
@@ -3518,12 +3525,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Role")]
         public string? Role { get; set; } = default!;
 
-        /// <summary>
-        /// TP545: the DYNM step this trade was; null for every other method.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DynStep")]
-        public int? DynStep { get; set; } = default!;
-
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -3535,9 +3536,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SellBehaviour")]
         public FxsFtrdSideState? SellBehaviour { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecoveryDebt")]
-        public SymbolRecoveryDebt? RecoveryDebt { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("PendingStance")]
         public string? PendingStance { get; set; } = default!;
@@ -3569,6 +3567,13 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SellEntryWait")]
         public string? SellEntryWait { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 W1-4: why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold
+        /// <br/>            and silver budget used"), the same judgement as the admin's eligibility report (FtrdEligibility).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Why")]
+        public string? Why { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("SYM")]
         public string? SYM { get; set; } = default!;
 
@@ -3596,6 +3601,12 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q507-A: an admin turned DCA off on this pair (FxsFtrdPair.DcaOff).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
+        public bool? DcaOff { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Entry")]
         public FxsFtrdEntryRules? Entry { get; set; } = default!;
@@ -3736,6 +3747,62 @@ namespace TradePlex
     }
 
     /// <summary>
+    /// TP610 Q508-A, Q512-A: where the account's profit targets and maximum of pairs stand, for the Ftrd page: the period's P/L against
+    /// <br/>each target that is on (the sync's last measure, in the account's currency), the latch while a target holds new trades, and the
+    /// <br/>pairs holding Ftrd trades.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFtrdTarget
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("DayProfit")]
+        public double? DayProfit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DayTarget")]
+        public double? DayTarget { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WeekProfit")]
+        public double? WeekProfit { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WeekTarget")]
+        public double? WeekTarget { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MeasuredAt")]
+        public System.DateTimeOffset? MeasuredAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Currency")]
+        public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Latched")]
+        public string? Latched { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LatchedAt")]
+        public System.DateTimeOffset? LatchedAt { get; set; } = default!;
+
+        /// <summary>
+        /// When new trades may start again (UTC; the page shows it in the member's time).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Until")]
+        public System.DateTimeOffset? Until { get; set; } = default!;
+
+        /// <summary>
+        /// The server's words for the latch, as each side's reason says it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Why")]
+        public string? Why { get; set; } = default!;
+
+        /// <summary>
+        /// The pairs holding Ftrd trades now.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("OpenPairs")]
+        public int? OpenPairs { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// T701 (Q5-B, Q6-A): an open ticket and who manages its exits.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -3859,9 +3926,6 @@ namespace TradePlex
     public partial class DtoFtrdValues
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("DynmRecordCheck")]
-        public BooleanBotPick? DynmRecordCheck { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("Numbers")]
         public System.Collections.Generic.IDictionary<string, BotDec>? Numbers { get; set; } = default!;
 
@@ -3893,12 +3957,6 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Switches")]
         public System.Collections.Generic.IDictionary<string, BooleanBotPick>? Switches { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYGATE")]
-        public DynGateBotPick? DYGATE { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSIDE")]
-        public DynSideBotPick? DYSIDE { get; set; } = default!;
 
     }
 
@@ -4051,6 +4109,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("TradingLevel")]
         public double? TradingLevel { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
+        public double? RssCeiling { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TradingLevelWhy")]
+        public string? TradingLevelWhy { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("RssSetBy")]
         public string? RssSetBy { get; set; } = default!;
 
@@ -4062,6 +4129,15 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("FtrdHedgeOn")]
         public bool? FtrdHedgeOn { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 W2-4: the engine mode (FxsFtrdEngine: SHADOW or CORE) and whether the member's fixed lot may be sized down.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdEngine")]
+        public string? FtrdEngine { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdLotSizeDown")]
+        public bool? FtrdLotSizeDown { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("FtrdPosture")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FtrdPosture>))]
@@ -4237,6 +4313,15 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("LatencySampleAt")]
         public System.DateTimeOffset? LatencySampleAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("EnPublicBoard")]
+        public bool? EnPublicBoard { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PublicBoardAt")]
+        public System.DateTimeOffset? PublicBoardAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PublicBoardBy")]
+        public string? PublicBoardBy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("EnBoard")]
         public bool? EnBoard { get; set; } = default!;
@@ -4647,6 +4732,13 @@ namespace TradePlex
         public bool? CanUndo { get; set; } = default!;
 
         /// <summary>
+        /// TP610 Q506-A: the catastrophe stop can be set (FxsFadvOverlay.CatStopReady). False: a CATSTOP proposal is shown only,
+        /// <br/>            with no Accept.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("CatStopReady")]
+        public bool? CatStopReady { get; set; } = default!;
+
+        /// <summary>
         /// Seconds from QueuedAt to AnsweredAt, for History's "answered in"; null while it runs.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AnswerSecs")]
@@ -4718,9 +4810,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ArchMk")]
         public long? ArchMk { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("InstallmentSizing")]
-        public FtrdInstallment? InstallmentSizing { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("FID")]
         public string? FID { get; set; } = default!;
 
@@ -4929,9 +5018,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("PlannedHoldMins")]
         public int? PlannedHoldMins { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DynStep")]
-        public int? DynStep { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("EXP")]
         public long? EXP { get; set; } = default!;
@@ -5002,9 +5088,6 @@ namespace TradePlex
     public partial class DtoFxsOrdr
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("InstallmentSizing")]
-        public FtrdInstallment? InstallmentSizing { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("FID")]
         public string? FID { get; set; } = default!;
 
@@ -5213,9 +5296,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("PlannedHoldMins")]
         public int? PlannedHoldMins { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DynStep")]
-        public int? DynStep { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("EXP")]
         public long? EXP { get; set; } = default!;
@@ -5359,9 +5439,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("FtrdMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DtoFxsPairFtrdMode>))]
         public DtoFxsPairFtrdMode? FtrdMode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecoveryDebt")]
-        public SymbolRecoveryDebt? RecoveryDebt { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BuyBehaviour")]
         public FxsFtrdSideState? BuyBehaviour { get; set; } = default!;
@@ -6859,6 +6936,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("MaxDDPct")]
         public double? MaxDDPct { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("ProfitSeries")]
+        public System.Collections.Generic.ICollection<double>? ProfitSeries { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("Score")]
         public int? Score { get; set; } = default!;
 
@@ -7058,29 +7138,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SDMUL")]
         public DecRng? SDMUL { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("DYMAX")]
-        public DecRng? DYMAX { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYTGT")]
-        public DecRng? DYTGT { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCAP")]
-        public DecRng? DYCAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSTEP")]
-        public DecRng? DYSTEP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCOOL")]
-        public DecRng? DYCOOL { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYGATE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynGate>))]
-        public DynGate? DYGATE { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSIDE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynSide>))]
-        public DynSide? DYSIDE { get; set; } = default!;
-
     }
 
     /// <summary>
@@ -7245,32 +7302,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SDMUL")]
         public double? SDMUL { get; set; } = default!;
-
-        /// <summary>
-        /// TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("DYMAX")]
-        public int? DYMAX { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYTGT")]
-        public double? DYTGT { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCAP")]
-        public double? DYCAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSTEP")]
-        public double? DYSTEP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYCOOL")]
-        public int? DYCOOL { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYGATE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynGate>))]
-        public DynGate? DYGATE { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DYSIDE")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynSide>))]
-        public DynSide? DYSIDE { get; set; } = default!;
 
     }
 
@@ -7570,6 +7601,15 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("TradingLevel")]
         public double? TradingLevel { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
+        public double? RssCeiling { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TradingLevelWhy")]
+        public string? TradingLevelWhy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("State")]
         public string? State { get; set; } = default!;
@@ -8114,90 +8154,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP545 (DYGATE): the strength gate a DYNM recovery step waits for, on the side it would trade. GUARD: the account's WARM
-    /// <br/>            set for that side and the Trend guard; NOW (the default): GUARD, and FinGraph's signal at B / S or stronger with its 41-minute
-    /// <br/>            move that way; STRONG: FinGraph's own directional strength (TP545 §3, c2's research), not built yet: a value that chooses it is
-    /// <br/>            refused until it is.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum DynGate
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"GUARD")]
-        GUARD = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"NOW")]
-        NOW = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"STRONG")]
-        STRONG = 2,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class DynGateBotPick
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("Mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<BotValMode>))]
-        public BotValMode? Mode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Mode_")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<BotValMode>))]
-        public BotValMode? Mode_ { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Val")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynGate>))]
-        public DynGate? Val { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Opts")]
-        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
-        public System.Collections.Generic.ICollection<DynGate>? Opts { get; set; } = default!;
-
-    }
-
-    /// <summary>
-    /// TP545 (Q931-A, DYSIDE): which side a DYNM recovery step may take. READING (the default, Q931-A): whichever side the
-    /// <br/>            strength gate passes, the same side again included (BUY judged first); OTHER: only the side opposite the last step (REVM's
-    /// <br/>            rule, the replay's control).
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum DynSide
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"READING")]
-        READING = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"OTHER")]
-        OTHER = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class DynSideBotPick
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("Mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<BotValMode>))]
-        public BotValMode? Mode { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Mode_")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<BotValMode>))]
-        public BotValMode? Mode_ { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Val")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DynSide>))]
-        public DynSide? Val { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Opts")]
-        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
-        public System.Collections.Generic.ICollection<DynSide>? Opts { get; set; } = default!;
-
-    }
-
-    /// <summary>
     /// TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).
-    /// <br/>            QUEUED, RESEARCH and THINKING are the task; READY waits on the member (Ask-First); the rest are its end.
+    /// <br/>            QUEUED, RESEARCH and THINKING are the task; READY waits on the member; the rest are its end.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvAskStatus
@@ -8264,9 +8222,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 Q848-A: what became of one pair's part of an answer, or of its account block. AUTO: applied by itself
-    /// <br/>            (Auto-Apply). NARROWED: a narrowing stance or a lower Ftrd mode applied at once under Ask-First, the rest still waiting.
-    /// <br/>            NONE: waiting, or a Watch pair.
+    /// TP538 Q848-A: what became of one pair's part of an answer, or of its account block. TP610 Q511-A: AUTO: applied by
+    /// <br/>            AutoProtect (before TP610, by Auto-Apply). NARROWED: AutoProtect applied the pair's protective part and the rest still waits
+    /// <br/>            for the member (before TP610, a narrowing applied at once under Ask-First); Decline puts the stance back. NONE: waiting, or a
+    /// <br/>            Watch pair.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvDecision
@@ -8305,33 +8264,6 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"DEEP")]
         DEEP = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class FadvDisposalProposal
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("Side")]
-        public string? Side { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Loss")]
-        public double? Loss { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BankedProfit")]
-        public double? BankedProfit { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Share")]
-        public double? Share { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SideOpenedAt")]
-        public System.DateTimeOffset? SideOpenedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Until")]
-        public System.DateTimeOffset? Until { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Reason")]
-        public string? Reason { get; set; } = default!;
 
     }
 
@@ -8427,57 +8359,6 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Immutable sizing evidence on the opening trade, never a second outstanding balance.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class FtrdInstallment
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("StopDistance")]
-        public double? StopDistance { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("StopSource")]
-        public string? StopSource { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Debt")]
-        public double? Debt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Installment")]
-        public double? Installment { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("NormalTarget")]
-        public double? NormalTarget { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("TpMoneyPerLot")]
-        public double? TpMoneyPerLot { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BaseLot")]
-        public double? BaseLot { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("ConfidenceFactor")]
-        public double? ConfidenceFactor { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("VolatilityFactor")]
-        public double? VolatilityFactor { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("LotBeforeCap")]
-        public double? LotBeforeCap { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("CapApplied")]
-        public string? CapApplied { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("FinalLot")]
-        public double? FinalLot { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Direction")]
-        public string? Direction { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DebtRepaid")]
-        public double? DebtRepaid { get; set; } = default!;
-
-    }
-
-    /// <summary>
     /// TP600 Q391-A: hourly account posture. P2 RS level work changes its policy separately.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -8565,9 +8446,6 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvAskPair
     {
-
-        [System.Text.Json.Serialization.JsonPropertyName("DisposalProposal")]
-        public FadvDisposalProposal? DisposalProposal { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("MarketReading")]
         public FinRatingReading? MarketReading { get; set; } = default!;
@@ -8659,6 +8537,51 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Changes")]
         public System.Collections.Generic.ICollection<FxsFadvChange>? Changes { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 Q511-A, Q506-A: the protective actions proposed on the pair's sides (a close, or a catastrophe stop). Each keeps
+        /// <br/>            its own decision: AutoProtect applies a close by itself; otherwise it follows the pair's Accept.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Protect")]
+        public System.Collections.Generic.ICollection<FxsFadvProtect>? Protect { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// TP610 Q511-A (audit 3.11): PlexAdvisor's RS cap on an account, an expiring overlay. While FC.Com.Doms.FxsFadvCap.Until is ahead,
+    /// <br/>            PlexTrader's effective RS stays at or below FC.Com.Doms.FxsFadvCap.Level (the RS rework reads it through FxsFadvOverlay.RsCap: effective RS =
+    /// <br/>            min(the member's ceiling, this cap) less its penalties). It never changes the member's own RS level, so once it lapses the
+    /// <br/>            member's level rules again with no write. Set by AutoProtect (one step below the level in force, for at most
+    /// <br/>            FxsFadvOverlay.ProtectHours) or by the member's Accept (at or below the member's level, for the answer's hold time, at most 24
+    /// <br/>            hours); Undo of that answer clears it.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsFadvCap
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Level")]
+        public double? Level { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Until")]
+        public System.DateTimeOffset? Until { get; set; } = default!;
+
+        /// <summary>
+        /// The answer (an fc_fadv_ask id) that set it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AskId")]
+        public string? AskId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Why")]
+        public string? Why { get; set; } = default!;
+
+        /// <summary>
+        /// Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("By")]
+        public string? By { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("At")]
+        public System.DateTimeOffset? At { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -8706,6 +8629,65 @@ namespace TradePlex
     }
 
     /// <summary>
+    /// TP610 Q511-A, Q506-A: one protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is
+    /// <br/>            PlexAdvisor's call or the member's, never PlexTrader's own maths: a close here runs even at a loss, on trades PlexTrader owns
+    /// <br/>            alone. Nothing here opens a trade, places a DCA order or widens.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsFadvProtect
+    {
+
+        /// <summary>
+        /// CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the side's
+        /// <br/>            book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Action")]
+        public string? Action { get; set; } = default!;
+
+        /// <summary>
+        /// BUY or SELL.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Side")]
+        public string? Side { get; set; } = default!;
+
+        /// <summary>
+        /// CATSTOP's price; null for a close.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Level")]
+        public double? Level { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Why")]
+        public string? Why { get; set; } = default!;
+
+        /// <summary>
+        /// Why the code refused it; null when it may apply.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Refused")]
+        public string? Refused { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Decision")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDecision>))]
+        public FadvDecision? Decision { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Decision_")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDecision>))]
+        public FadvDecision? Decision_ { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DecidedAt")]
+        public System.DateTimeOffset? DecidedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DecidedBy")]
+        public string? DecidedBy { get; set; } = default!;
+
+        /// <summary>
+        /// What applying it did (the close queued for the terminal), or why it could not run when it was applied.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Result")]
+        public string? Result { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// TP529: the account's L3 module, independent of the deterministic Ftrd settings. TP538: it also holds the member's
     /// <br/>            notice switches (Q851-A) and the answer Undo reverts (moved from FtrdAuto.UndoAdviceId, so Ftrd's block keeps no Fadv
     /// <br/>            field). TP571: the depth its scheduled reviews run at.
@@ -8720,6 +8702,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("AdviceTime")]
         public string? AdviceTime { get; set; } = default!;
 
+        /// <summary>
+        /// TP610 Q511-A: REVIEW (the default) or AUTOPROTECT (FxsFtrdAdviceMode); read it through FxsFtrdAdviceMode.Read.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AdviceMode")]
         public string? AdviceMode { get; set; } = default!;
 
@@ -8882,11 +8867,87 @@ namespace TradePlex
         public string? DdMeasure { get; set; } = default!;
 
         /// <summary>
-        /// T709 (Q375-A): most Ftrd trades open on one side at once (the risk dial's "most open per side", standing on its
-        /// <br/>            own). It counts on a GRID side; every other method opens only on a flat side.
+        /// TP600 Q487-B: most net trades per currency; null is unlimited.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("OpenPerSide")]
-        public int? OpenPerSide { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
+        public int? CurrencyNetTrades { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q508-A: the daily profit target, % of the equity at the broker day's start; null is off
+        /// <br/>            (FC.Com.Services.FtrdTargetLatch).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
+        public double? DayTargetPct { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q508-A (the operator's weekly note): the weekly profit target, % of the equity at the broker week's start
+        /// <br/>            (broker Monday 00:00); null is off.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("WeekTargetPct")]
+        public double? WeekTargetPct { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q512-A: the member's own maximum of pairs holding Ftrd trades; null is no cap, the default
+        /// <br/>            (FC.Com.Services.FtrdOpenPairs).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
+        public int? MaxOpenPairs { get; set; } = default!;
+
+        /// <summary>
+        /// TP610 Q507-A: an admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic
+        /// <br/>            DCA and Ask-First DCA requests are held, PlexTrader's AVL and AVG refused); NEW, closes, TP, SL and TS carry on. Default false.
+        /// <br/>            (scripts/tp610/dca-off-rename.mongosh.js carries the stored switch over from its earlier name.)
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
+        public bool? DcaOff { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// TP610 W1-5 (AUDIT P01; operator ruling TP610 Q506): one book's catastrophe stop, the last loss bound a ladder book has. A
+    /// <br/>            price, or a money loss for the whole book that the EA (2.47) turns into a price from the side's open trades; not the side's SL %.
+    /// <br/>            Set only by the member, staff or PlexAdvisor (FtrdService.SetCatStopAsync), never by PlexTrader's engine. Off is both values
+    /// <br/>            empty; the object stays so FC.Com.Doms.FxsFtrdCatStop.Gen keeps counting. The book closing clears it (FleetService's pair sync).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsFtrdCatStop
+    {
+
+        /// <summary>
+        /// The stop's price (below the side for a BUY, above it for a SELL); null when the stop is a money loss or off.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Price")]
+        public double? Price { get; set; } = default!;
+
+        /// <summary>
+        /// The most the whole book may lose, in the account's currency (swap and commission included); null when a price or off.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Money")]
+        public double? Money { get; set; } = default!;
+
+        /// <summary>
+        /// Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN / SCATGEN).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Gen")]
+        public int? Gen { get; set; } = default!;
+
+        /// <summary>
+        /// Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("By")]
+        public string? By { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Source")]
+        public string? Source { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("At")]
+        public System.DateTimeOffset? At { get; set; } = default!;
+
+        /// <summary>
+        /// The broker refusal last said for this generation (FleetService's pair sync), so it is said once.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Alerted")]
+        public string? Alerted { get; set; } = default!;
 
     }
 
@@ -8971,51 +9032,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("BModeSince")]
         public System.DateTimeOffset? BModeSince { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("RecapArmedAt")]
-        public System.DateTimeOffset? RecapArmedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapWinners")]
-        public int? RecapWinners { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapReadings")]
-        public int? RecapReadings { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapBankedProfit")]
-        public double? RecapBankedProfit { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapLoss")]
-        public double? RecapLoss { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapDisposalShare")]
-        public double? RecapDisposalShare { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapSideOpenedAt")]
-        public System.DateTimeOffset? RecapSideOpenedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapFingerprint")]
-        public string? RecapFingerprint { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapRequested")]
-        public bool? RecapRequested { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("RecapRequestUntil")]
-        public System.DateTimeOffset? RecapRequestUntil { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("ObservedTickets")]
-        public System.Collections.Generic.ICollection<long>? ObservedTickets { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DisposalSources")]
-        public System.Collections.Generic.IDictionary<string, string>? DisposalSources { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("PeakProfit")]
-        public double? PeakProfit { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DisposalTickets")]
-        public System.Collections.Generic.ICollection<long>? DisposalTickets { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DisposalSource")]
-        public string? DisposalSource { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("EntryFingerprint")]
         public string? EntryFingerprint { get; set; } = default!;
 
@@ -9074,22 +9090,38 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("CanUndoTune")]
         public bool? CanUndoTune { get; set; } = default!;
 
+        /// <summary>
+        /// TP600 Q501-A (RFA07 4 D7, D8): the code of the side's current entry refusal (FtrdRefusalCodes; its words are
+        /// <br/>            FxsFtrdPair.BuyEntryRefusal / SellEntryRefusal). A new code replaces the old reason and is said once in the pair log and
+        /// <br/>            Activity; the same code with other numbers is not said again. Null once the side opens.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RefusalCode")]
+        public string? RefusalCode { get; set; } = default!;
+
+        /// <summary>
+        /// TP600 Q501-A (RFA07 4 D13): set while the side's claim on its reading is held by a final-guard refusal: the key of
+        /// <br/>            the state that refusal's block depends on (FtrdGuardHold.Key). The side is judged again on the next new reading, or once
+        /// <br/>            that key moves; never on every pass.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("HeldKey")]
+        public string? HeldKey { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CatStop")]
+        public FxsFtrdCatStop? CatStop { get; set; } = default!;
+
     }
 
     /// <summary>
     /// TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings
     /// <br/>            a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each
     /// <br/>            account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.
-    /// <br/>            T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A);
-    /// <br/>            FC.Com.Doms.FxsFtrdStgLimits.OpenPerSide is the dial step's "most open per side" standing on its own. The daily loss is ACCSTG.DAYSL, the
-    /// <br/>            field the EA reads (Q396-A).
+    /// <br/>            T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A).
+    /// <br/>            The daily loss is ACCSTG.DAYSL, the field the EA reads (Q396-A). TP600 Q501-A: no "most open per side" limit; Ftrd holds at
+    /// <br/>            most one book on each side of a pair (a NEW only on a flat side).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdStgLimits
     {
-
-        [System.Text.Json.Serialization.JsonPropertyName("OpenPerSide")]
-        public DecRng? OpenPerSide { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("TradingHours")]
         public string? TradingHours { get; set; } = default!;
@@ -9689,24 +9721,6 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class RecoveryDebtSource
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("Amount")]
-        public double? Amount { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Source")]
-        public string? Source { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Event")]
-        public string? Event { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("At")]
-        public System.DateTimeOffset? At { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ResGrp
     {
 
@@ -9893,45 +9907,6 @@ namespace TradePlex
 
     }
 
-    /// <summary>
-    /// TP600 Q397: one balance per account symbol; receipts make broker-history retries idempotent.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SymbolRecoveryDebt
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("Amount")]
-        public double? Amount { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Sources")]
-        public System.Collections.Generic.ICollection<RecoveryDebtSource>? Sources { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("CoolDownUntil")]
-        public System.DateTimeOffset? CoolDownUntil { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("InstallmentsPlanned")]
-        public int? InstallmentsPlanned { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("InstallmentsPaid")]
-        public int? InstallmentsPaid { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("LastRepayment")]
-        public double? LastRepayment { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("LastRepaymentAt")]
-        public System.DateTimeOffset? LastRepaymentAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("ClearedAt")]
-        public System.DateTimeOffset? ClearedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Revision")]
-        public long? Revision { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SettledTickets")]
-        public System.Collections.Generic.ICollection<long>? SettledTickets { get; set; } = default!;
-
-    }
-
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum TMode
     {
@@ -10102,7 +10077,7 @@ namespace TradePlex
     /// <summary>
     /// TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium
     /// <br/>            and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone
-    /// <br/>            where there is no rating, Q874-A). METHOD: on for FIXD and DYNM, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
+    /// <br/>            where there is no rating, Q874-A). METHOD: on for FIXD, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
     /// <br/>            every method; OFF: off for every method.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]

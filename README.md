@@ -35,7 +35,7 @@ fetch for the member session (credentials include by default without a key). The
 TradePlex's responsibility. FinAdvisor requires an API key. Streams do not reconnect automatically: loop and retain your
 change-feed cursor. Verify webhook signatures with `FinWebhook` (.NET/Python) or the npm `/webhook` export (Node only).
 
-P2 adds RS chosen/trading levels, per-side BMode, RECAP, recovery debt and installment evidence. Retired Camp/Dyn/Tilt
-types leave. Read CHANGELOG.md before upgrading. Generated DTOs/types come from spec/tradeplex-v1.json; resources are
+P2 adds RS chosen/trading levels, per-side BMode with its catastrophe stop, FinAdvisor protection, profit targets and DCA
+off. The dynamic martingale (DYNM) and the retired Camp/Dyn/Tilt types leave. Read CHANGELOG.md before upgrading. Generated DTOs/types come from spec/tradeplex-v1.json; resources are
 hand-written and checked against all spec operations by tests. See spec/README.md for regeneration and core/README.md
 for the pinned shared-core drift policy. No FinClient dependency is installed.

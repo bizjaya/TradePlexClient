@@ -27,15 +27,19 @@ public sealed class ValueContractTests
     }
 
     [Fact]
-    public void EarlyTrailCloseAndDynamicMartingaleReadAsTheirOwnMembers()
+    public void EarlyTrailCloseAndMoneyMethodsReadAsTheirOwnMembers()
     {
         var order = JsonSerializer.Deserialize<DtoFxsOrdr>("""{"OID":9,"CRSN":"ETRAIL"}""", FinHttpTransport.ReadOptions)!;
         Assert.Equal(FxsCloseReason.ETRAIL, order.CRSN);
-        var symbol = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"DYNM","SAMODE":"DYNM","BALLOWED":["FIXD","DYNM"]}""", FinHttpTransport.ReadOptions)!;
-        Assert.Equal(AMode.DYNM, symbol.BAMODE);
-        Assert.Equal(AMode.DYNM, symbol.SAMODE);
-        Assert.Equal([AMode.FIXD, AMode.DYNM], symbol.BALLOWED);
-        Assert.Contains("\"BAMODE\":\"DYNM\"", JsonSerializer.Serialize(symbol, FinHttpTransport.WriteOptions));
+        var symbol = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"FIXD","SAMODE":"COPY","BALLOWED":["FIXD","COPY"]}""", FinHttpTransport.ReadOptions)!;
+        Assert.Equal(AMode.FIXD, symbol.BAMODE);
+        Assert.Equal(AMode.COPY, symbol.SAMODE);
+        Assert.Equal([AMode.FIXD, AMode.COPY], symbol.BALLOWED);
+        Assert.Equal(5, (int)AMode.FIXD);
+        Assert.Contains("\"BAMODE\":\"FIXD\"", JsonSerializer.Serialize(symbol, FinHttpTransport.WriteOptions));
+        // DYNM (method 7) is retired: a server that still sends it reads as no method, never as another member.
+        var retired = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"DYNM"}""", FinHttpTransport.ReadOptions)!;
+        Assert.Null(retired.BAMODE);
     }
 
     [Fact]
