@@ -1284,11 +1284,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description TP545: DYNM (the dynamic martingale) keeps REVM's number 7, so EA 2.43 and later run each of its steps as FIXD, per
-         *                 ticket, with no EA change.
+         * @description A side's money method. TP610 (Q505-A): number 7 (TP538's reversal martingale, then TP545's dynamic martingale) is
+         *                 retired with debt-driven sizing; it is never reused.
          * @enum {string}
          */
-        AMode: "NONE" | "WDCA" | "GDCA" | "GRID" | "CONT" | "FIXD" | "COPY" | "DYNM";
+        AMode: "NONE" | "WDCA" | "GDCA" | "GRID" | "CONT" | "FIXD" | "COPY";
         AModeBotPick: {
             Mode?: components["schemas"]["BotValMode"];
             Mode_?: components["schemas"]["BotValMode"];
@@ -1480,6 +1480,8 @@ export interface components {
         };
         CmdFtrdAutoSettings: {
             HedgeOn?: boolean | null;
+            /** @description TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down"; null leaves it. */
+            FtrdLotSizeDown?: boolean | null;
             Values?: components["schemas"]["DtoFtrdValues"];
             ResetDrawdown?: boolean;
             /** Format: int64 */
@@ -1496,11 +1498,26 @@ export interface components {
             /** Format: double */
             DdClosePct?: number;
             DdMeasure?: string | null;
+            /** Format: int32 */
+            CurrencyNetTrades?: number | null;
+            /**
+             * Format: double
+             * @description TP610 Q508-A: the daily and weekly profit targets, % of the equity at the broker day's (week's) start; empty or 0 is
+             *                 off. Account values, sent with every save as the currency limit is.
+             */
+            DayTargetPct?: number | null;
+            /** Format: double */
+            WeekTargetPct?: number | null;
             /**
              * Format: int32
-             * @description T709 (Q375-A): most Ftrd trades open on one side at once.
+             * @description TP610 Q512-A: the most pairs Ftrd may hold trades on at once; empty or 0 is no cap.
              */
-            OpenPerSide?: number;
+            MaxOpenPairs?: number | null;
+            /**
+             * @description TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on the account; when sent it is saved alone (the rest
+             *                 of the command is not applied), logged with the actor. Null leaves it.
+             */
+            DcaOff?: boolean | null;
             /**
              * Format: double
              * @description T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL); 0 or empty turns it off.
@@ -1629,23 +1646,6 @@ export interface components {
             SDMUL?: number | null;
             /** Format: double */
             DCAEXP?: number | null;
-            /**
-             * Format: int32
-             * @description TP545: DYNM's ledger values, one per pair: the most steps a ledger, the recovery target (× R), the ledger's cap (%
-             *                 of equity), the most a step may lose at its SL (× R), the cool-off after a close that leaves it owing (minutes), the
-             *                 strength gate and the side rule.
-             */
-            DYMAX?: number | null;
-            /** Format: double */
-            DYTGT?: number | null;
-            /** Format: double */
-            DYCAP?: number | null;
-            /** Format: double */
-            DYSTEP?: number | null;
-            /** Format: int32 */
-            DYCOOL?: number | null;
-            DYGATE?: components["schemas"]["DynGate"];
-            DYSIDE?: components["schemas"]["DynSide"];
             TrPin?: string | null;
         };
         CmdFtrdAutoState: {
@@ -1677,6 +1677,11 @@ export interface components {
             TrPin?: string | null;
             /** @description T709 incident (Q459-A): the member saw the trades this save's SL would close now and confirms it. */
             ConfirmClose?: boolean;
+            /**
+             * @description TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on this pair; when sent it is saved alone (the rest of
+             *                 the command is not applied), logged with the actor. Null leaves it.
+             */
+            DcaOff?: boolean | null;
         };
         CmdFtrdRetune: {
             /** Format: int64 */
@@ -2255,21 +2260,6 @@ export interface components {
             BDMUL?: number | null;
             /** Format: double */
             SDMUL?: number | null;
-            /**
-             * Format: int32
-             * @description TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.
-             */
-            DYMAX?: number | null;
-            /** Format: double */
-            DYTGT?: number | null;
-            /** Format: double */
-            DYCAP?: number | null;
-            /** Format: double */
-            DYSTEP?: number | null;
-            /** Format: int32 */
-            DYCOOL?: number | null;
-            DYGATE?: components["schemas"]["DynGate"];
-            DYSIDE?: components["schemas"]["DynSide"];
         };
         /**
          * @description The Review step: the sections and their sizes, the exact text, the charge, and the staff estimate when the viewer
@@ -2412,7 +2402,7 @@ export interface components {
         DtoFadvLine: {
             /** @description Fadv is enabled and the account's plan allows it. */
             On?: boolean;
-            /** @description ASK (Ask-First) or APPLY (Auto-Apply). */
+            /** @description TP610 Q511-A: REVIEW or AUTOPROTECT. */
             Mode?: string | null;
             Manual?: boolean;
             Status?: components["schemas"]["FadvAskStatus"];
@@ -2423,6 +2413,7 @@ export interface components {
             Waiting?: number;
             /** Format: date-time */
             LastAppliedAt?: string | null;
+            RsCap?: components["schemas"]["FxsFadvCap"];
         };
         DtoFadvPairDecision: {
             SYM?: string | null;
@@ -2522,6 +2513,7 @@ export interface components {
              */
             NextScheduledAt?: string | null;
             UndoAskId?: string | null;
+            RsCap?: components["schemas"]["FxsFadvCap"];
             ShowCost?: boolean;
             /**
              * Format: double
@@ -2550,7 +2542,7 @@ export interface components {
             Enabled?: boolean;
             /** @description When the day's included ask runs, UTC, HH:mm. */
             AdviceTime?: string | null;
-            /** @description ASK (Ask-First) or APPLY (Auto-Apply). */
+            /** @description TP610 Q511-A: REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). */
             AdviceMode?: string | null;
             EveryFourHours?: boolean;
             PaidReasks?: boolean;
@@ -2649,6 +2641,12 @@ export interface components {
             RssVersion?: number | null;
             /** Format: double */
             TradingLevel?: number;
+            /**
+             * Format: double
+             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             */
+            RssCeiling?: number;
+            TradingLevelWhy?: string | null;
             RssSetBy?: string | null;
             /** Format: date-time */
             RssSetAt?: string | null;
@@ -2683,11 +2681,24 @@ export interface components {
             /** Format: double */
             DdClosePct?: number;
             DdMeasure?: string | null;
+            /** Format: int32 */
+            CurrencyNetTrades?: number | null;
+            /** @description TP610 Q507-A: an admin turned DCA off on the account (FxsFtrdAutoSettings.DcaOff). */
+            DcaOff?: boolean;
+            CurrencyLean?: {
+                [key: string]: number;
+            } | null;
+            CurrencyLeanError?: string | null;
             /**
-             * Format: int32
-             * @description T709 (Q375-A): most Ftrd trades open on one side at once (GRID).
+             * Format: double
+             * @description TP610 Q508-A, Q512-A: the account's profit targets and maximum of pairs (null: off), and where they stand.
              */
-            OpenPerSide?: number;
+            DayTargetPct?: number | null;
+            /** Format: double */
+            WeekTargetPct?: number | null;
+            /** Format: int32 */
+            MaxOpenPairs?: number | null;
+            Target?: components["schemas"]["DtoFtrdTarget"];
             /**
              * Format: double
              * @description T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL): Ftrd's Stop new trades at stage; 0 or empty is off.
@@ -2711,18 +2722,9 @@ export interface components {
             FadvLine?: components["schemas"]["DtoFadvLine"];
             Posture?: components["schemas"]["FtrdPosture"];
             PostureWhy?: string | null;
-            /**
-             * @description TP545 (Q936-A, TP538 Q859-B): why this account may not choose DYNM (not a demo account while DYNM on real accounts
-             *                 is off, or a terminal below EA 2.43), or null when it may.
-             */
-            DynmRefusal?: string | null;
-            /**
-             * Format: double
-             * @description TP545 (Q932-A): what the account's running DYNM ledgers owe in all (the sum of its pairs' Dyn.Owed): a read model,
-             *                 each pair keeps its own ledger.
-             */
-            DynmOwed?: number;
             HedgeOn?: boolean;
+            /** @description TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down" (FxsAcct.FtrdLotSizeDown). */
+            LotSizeDown?: boolean;
             HourlyRecords?: components["schemas"]["DtoFtrdAutoDecision"][] | null;
             Strategy?: components["schemas"]["DtoFxsStg"];
             Pairs?: components["schemas"]["DtoFtrdAutoPair"][] | null;
@@ -2794,16 +2796,10 @@ export interface components {
             Lesson?: string | null;
             /** @description T701 (Q7-A): OPENED or MANAGED. */
             Role?: string | null;
-            /**
-             * Format: int32
-             * @description TP545: the DYNM step this trade was; null for every other method.
-             */
-            DynStep?: number | null;
         };
         DtoFtrdAutoPair: {
             BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
             SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
-            RecoveryDebt?: components["schemas"]["SymbolRecoveryDebt"];
             PendingStance?: string | null;
             /** Format: int32 */
             PendingStanceReadings?: number;
@@ -2815,6 +2811,11 @@ export interface components {
             Values?: components["schemas"]["DtoFtrdValues"];
             BuyEntryWait?: string | null;
             SellEntryWait?: string | null;
+            /**
+             * @description TP610 W1-4: why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold
+             *                 and silver budget used"), the same judgement as the admin's eligibility report (FtrdEligibility).
+             */
+            Why?: string | null;
             SYM?: string | null;
             SYM6?: string | null;
             EN?: boolean;
@@ -2829,6 +2830,8 @@ export interface components {
             Flat?: boolean;
             /** @description T701 (Q2-B): OFF, WATCH (Watch, TP523 Q556-A: recorded only), EXITS (Exits only) or FULL (PlexTrader). */
             Mode?: string | null;
+            /** @description TP610 Q507-A: an admin turned DCA off on this pair (FxsFtrdPair.DcaOff). */
+            DcaOff?: boolean;
             Entry?: components["schemas"]["FxsFtrdEntryRules"];
             SYMSTG?: components["schemas"]["DtoEASymStg"];
             /** @description Ftrd's own stance, overridden by live enabled Fadv advice for a selected pair. */
@@ -2899,6 +2902,40 @@ export interface components {
             SYM?: string | null;
             Mode?: string | null;
         };
+        /**
+         * @description TP610 Q508-A, Q512-A: where the account's profit targets and maximum of pairs stand, for the Ftrd page: the period's P/L against
+         *     each target that is on (the sync's last measure, in the account's currency), the latch while a target holds new trades, and the
+         *     pairs holding Ftrd trades.
+         */
+        DtoFtrdTarget: {
+            /** Format: double */
+            DayProfit?: number | null;
+            /** Format: double */
+            DayTarget?: number | null;
+            /** Format: double */
+            WeekProfit?: number | null;
+            /** Format: double */
+            WeekTarget?: number | null;
+            /** Format: date-time */
+            MeasuredAt?: string | null;
+            Currency?: string | null;
+            /** @description DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise. */
+            Latched?: string | null;
+            /** Format: date-time */
+            LatchedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description When new trades may start again (UTC; the page shows it in the member's time).
+             */
+            Until?: string | null;
+            /** @description The server's words for the latch, as each side's reason says it. */
+            Why?: string | null;
+            /**
+             * Format: int32
+             * @description The pairs holding Ftrd trades now.
+             */
+            OpenPairs?: number;
+        };
         /** @description T701 (Q5-B, Q6-A): an open ticket and who manages its exits. */
         DtoFtrdTicket: {
             /** Format: int64 */
@@ -2951,7 +2988,6 @@ export interface components {
         };
         /** @description Ordinary per-value edits. There is no account-wide stored switch. */
         DtoFtrdValues: {
-            DynmRecordCheck?: components["schemas"]["BooleanBotPick"];
             Numbers?: {
                 [key: string]: components["schemas"]["BotDec"];
             } | null;
@@ -2978,8 +3014,6 @@ export interface components {
             Switches?: {
                 [key: string]: components["schemas"]["BooleanBotPick"];
             } | null;
-            DYGATE?: components["schemas"]["DynGateBotPick"];
-            DYSIDE?: components["schemas"]["DynSideBotPick"];
         };
         DtoFxsAccountState: {
             TerminalId?: string | null;
@@ -3048,11 +3082,20 @@ export interface components {
             RssVersion?: number | null;
             /** Format: double */
             TradingLevel?: number;
+            /**
+             * Format: double
+             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             */
+            RssCeiling?: number;
+            TradingLevelWhy?: string | null;
             RssSetBy?: string | null;
             /** Format: date-time */
             RssSetAt?: string | null;
             RssReason?: string | null;
             FtrdHedgeOn?: boolean;
+            /** @description TP610 W2-4: the engine mode (FxsFtrdEngine: SHADOW or CORE) and whether the member's fixed lot may be sized down. */
+            FtrdEngine?: string | null;
+            FtrdLotSizeDown?: boolean;
             FtrdPosture?: components["schemas"]["FtrdPosture"];
             FtrdPostureWhy?: string | null;
             /** Format: date-time */
@@ -3135,6 +3178,10 @@ export interface components {
             AvgLatencyMs?: number | null;
             /** Format: date-time */
             LatencySampleAt?: string | null;
+            EnPublicBoard?: boolean;
+            /** Format: date-time */
+            PublicBoardAt?: string | null;
+            PublicBoardBy?: string | null;
             EnBoard?: boolean;
             BoardHandle?: string | null;
             Virtual?: boolean;
@@ -3335,6 +3382,11 @@ export interface components {
             /** @description This is the answer Undo reverts (FxsAcct.Fadv.UndoAskId). */
             CanUndo?: boolean;
             /**
+             * @description TP610 Q506-A: the catastrophe stop can be set (FxsFadvOverlay.CatStopReady). False: a CATSTOP proposal is shown only,
+             *                 with no Accept.
+             */
+            CatStopReady?: boolean;
+            /**
              * Format: int32
              * @description Seconds from QueuedAt to AnsweredAt, for History's "answered in"; null while it runs.
              */
@@ -3367,7 +3419,6 @@ export interface components {
             ArchDt?: string;
             /** Format: int64 */
             ArchMk?: number;
-            InstallmentSizing?: components["schemas"]["FtrdInstallment"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3468,8 +3519,6 @@ export interface components {
             FtrdRole?: string | null;
             /** Format: int32 */
             PlannedHoldMins?: number | null;
-            /** Format: int32 */
-            DynStep?: number | null;
             /** Format: int64 */
             EXP?: number;
             EXPRC?: boolean;
@@ -3499,7 +3548,6 @@ export interface components {
             chksum?: string | null;
         };
         DtoFxsOrdr: {
-            InstallmentSizing?: components["schemas"]["FtrdInstallment"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3600,8 +3648,6 @@ export interface components {
             FtrdRole?: string | null;
             /** Format: int32 */
             PlannedHoldMins?: number | null;
-            /** Format: int32 */
-            DynStep?: number | null;
             /** Format: int64 */
             EXP?: number;
             EXPRC?: boolean;
@@ -3662,7 +3708,6 @@ export interface components {
              * @enum {string|null}
              */
             readonly FtrdMode?: "OFF" | "WATCH" | "EXITS" | "FULL" | null;
-            RecoveryDebt?: components["schemas"]["SymbolRecoveryDebt"];
             BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
             SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
             /** Format: double */
@@ -4420,6 +4465,7 @@ export interface components {
             WinPct?: number;
             /** Format: double */
             MaxDDPct?: number | null;
+            ProfitSeries?: number[] | null;
             /** Format: int32 */
             Score?: number | null;
             /** Format: date-time */
@@ -4491,13 +4537,6 @@ export interface components {
             USEDESC?: boolean | null;
             BDMUL?: components["schemas"]["DecRng"];
             SDMUL?: components["schemas"]["DecRng"];
-            DYMAX?: components["schemas"]["DecRng"];
-            DYTGT?: components["schemas"]["DecRng"];
-            DYCAP?: components["schemas"]["DecRng"];
-            DYSTEP?: components["schemas"]["DecRng"];
-            DYCOOL?: components["schemas"]["DecRng"];
-            DYGATE?: components["schemas"]["DynGate"];
-            DYSIDE?: components["schemas"]["DynSide"];
         };
         /** @description Wire twin of the account symbol template. This type deliberately has no BSON attributes. */
         DtoFxsStgSymStg: {
@@ -4585,21 +4624,6 @@ export interface components {
             BDMUL?: number | null;
             /** Format: double */
             SDMUL?: number | null;
-            /**
-             * Format: int32
-             * @description TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.
-             */
-            DYMAX?: number | null;
-            /** Format: double */
-            DYTGT?: number | null;
-            /** Format: double */
-            DYCAP?: number | null;
-            /** Format: double */
-            DYSTEP?: number | null;
-            /** Format: int32 */
-            DYCOOL?: number | null;
-            DYGATE?: components["schemas"]["DynGate"];
-            DYSIDE?: components["schemas"]["DynSide"];
         };
         DtoFxsSymbolCatalog: {
             TerminalId?: string | null;
@@ -4729,6 +4753,12 @@ export interface components {
             RssLevel?: number | null;
             /** Format: double */
             TradingLevel?: number;
+            /**
+             * Format: double
+             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             */
+            RssCeiling?: number;
+            TradingLevelWhy?: string | null;
             State?: string | null;
             Granted?: boolean;
             AdviceMode?: string | null;
@@ -4962,35 +4992,8 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description TP545 (DYGATE): the strength gate a DYNM recovery step waits for, on the side it would trade. GUARD: the account's WARM
-         *                 set for that side and the Trend guard; NOW (the default): GUARD, and FinGraph's signal at B / S or stronger with its 41-minute
-         *                 move that way; STRONG: FinGraph's own directional strength (TP545 §3, c2's research), not built yet: a value that chooses it is
-         *                 refused until it is.
-         * @enum {string}
-         */
-        DynGate: "GUARD" | "NOW" | "STRONG";
-        DynGateBotPick: {
-            Mode?: components["schemas"]["BotValMode"];
-            Mode_?: components["schemas"]["BotValMode"];
-            Val?: components["schemas"]["DynGate"];
-            Opts?: components["schemas"]["DynGate"][] | null;
-        };
-        /**
-         * @description TP545 (Q931-A, DYSIDE): which side a DYNM recovery step may take. READING (the default, Q931-A): whichever side the
-         *                 strength gate passes, the same side again included (BUY judged first); OTHER: only the side opposite the last step (REVM's
-         *                 rule, the replay's control).
-         * @enum {string}
-         */
-        DynSide: "READING" | "OTHER";
-        DynSideBotPick: {
-            Mode?: components["schemas"]["BotValMode"];
-            Mode_?: components["schemas"]["BotValMode"];
-            Val?: components["schemas"]["DynSide"];
-            Opts?: components["schemas"]["DynSide"][] | null;
-        };
-        /**
          * @description TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).
-         *                 QUEUED, RESEARCH and THINKING are the task; READY waits on the member (Ask-First); the rest are its end.
+         *                 QUEUED, RESEARCH and THINKING are the task; READY waits on the member; the rest are its end.
          * @enum {string}
          */
         FadvAskStatus: "QUEUED" | "RESEARCH" | "THINKING" | "READY" | "APPLIED" | "ACCEPTED" | "PARTLY" | "DECLINED" | "EXPIRED" | "FAILED" | "CANCELLED" | "UNDONE" | "WATCH";
@@ -5001,9 +5004,10 @@ export interface components {
          */
         FadvChargeBasis: "INCLUDED" | "FLAT" | "SIZE";
         /**
-         * @description TP538 Q848-A: what became of one pair's part of an answer, or of its account block. AUTO: applied by itself
-         *                 (Auto-Apply). NARROWED: a narrowing stance or a lower Ftrd mode applied at once under Ask-First, the rest still waiting.
-         *                 NONE: waiting, or a Watch pair.
+         * @description TP538 Q848-A: what became of one pair's part of an answer, or of its account block. TP610 Q511-A: AUTO: applied by
+         *                 AutoProtect (before TP610, by Auto-Apply). NARROWED: AutoProtect applied the pair's protective part and the rest still waits
+         *                 for the member (before TP610, a narrowing applied at once under Ask-First); Decline puts the stance back. NONE: waiting, or a
+         *                 Watch pair.
          * @enum {string}
          */
         FadvDecision: "NONE" | "ACCEPT" | "DECLINE" | "AUTO" | "NARROWED";
@@ -5016,20 +5020,6 @@ export interface components {
          * @enum {string}
          */
         FadvDepth: "STANDARD" | "DEEP";
-        FadvDisposalProposal: {
-            Side?: string | null;
-            /** Format: double */
-            Loss?: number;
-            /** Format: double */
-            BankedProfit?: number;
-            /** Format: double */
-            Share?: number;
-            /** Format: date-time */
-            SideOpenedAt?: string;
-            /** Format: date-time */
-            Until?: string;
-            Reason?: string | null;
-        };
         /**
          * @description The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded.
          *                 Stored as a number with its string twin (FxsFadvAsk.SourceApp / SourceApp_); the wire uses the string key.
@@ -5058,34 +5048,6 @@ export interface components {
         FrameStrength: "WEAK" | "MODERATE" | "STRONG";
         /** @enum {string} */
         FrameVerdict: "WITH" | "AGAINST" | "MIXED";
-        /** @description Immutable sizing evidence on the opening trade, never a second outstanding balance. */
-        FtrdInstallment: {
-            /** Format: double */
-            StopDistance?: number;
-            StopSource?: string | null;
-            /** Format: double */
-            Debt?: number;
-            /** Format: double */
-            Installment?: number;
-            /** Format: double */
-            NormalTarget?: number;
-            /** Format: double */
-            TpMoneyPerLot?: number;
-            /** Format: double */
-            BaseLot?: number;
-            /** Format: double */
-            ConfidenceFactor?: number;
-            /** Format: double */
-            VolatilityFactor?: number;
-            /** Format: double */
-            LotBeforeCap?: number;
-            CapApplied?: string | null;
-            /** Format: double */
-            FinalLot?: number;
-            Direction?: string | null;
-            /** Format: double */
-            DebtRepaid?: number;
-        };
         /**
          * @description TP600 Q391-A: hourly account posture. P2 RS level work changes its policy separately.
          * @enum {string}
@@ -5104,7 +5066,6 @@ export interface components {
         FxsCloseReason: "UNK" | "TP" | "SL" | "TS" | "GTP" | "API" | "EA" | "MAN" | "SO" | "RBL" | "DAY" | "ETRAIL";
         /** @description TP538 (Q848-A): one pair's answer inside an ask (was FxsFtrdFadvPair). Its changes follow its Decision. */
         FxsFadvAskPair: {
-            DisposalProposal?: components["schemas"]["FadvDisposalProposal"];
             MarketReading?: components["schemas"]["FinRatingReading"];
             SYM?: string | null;
             SYM6?: string | null;
@@ -5141,6 +5102,32 @@ export interface components {
             ModeBefore?: string | null;
             ModeWhy?: string | null;
             Changes?: components["schemas"]["FxsFadvChange"][] | null;
+            /**
+             * @description TP610 Q511-A, Q506-A: the protective actions proposed on the pair's sides (a close, or a catastrophe stop). Each keeps
+             *                 its own decision: AutoProtect applies a close by itself; otherwise it follows the pair's Accept.
+             */
+            Protect?: components["schemas"]["FxsFadvProtect"][] | null;
+        };
+        /**
+         * @description TP610 Q511-A (audit 3.11): PlexAdvisor's RS cap on an account, an expiring overlay. While FC.Com.Doms.FxsFadvCap.Until is ahead,
+         *                 PlexTrader's effective RS stays at or below FC.Com.Doms.FxsFadvCap.Level (the RS rework reads it through FxsFadvOverlay.RsCap: effective RS =
+         *                 min(the member's ceiling, this cap) less its penalties). It never changes the member's own RS level, so once it lapses the
+         *                 member's level rules again with no write. Set by AutoProtect (one step below the level in force, for at most
+         *                 FxsFadvOverlay.ProtectHours) or by the member's Accept (at or below the member's level, for the answer's hold time, at most 24
+         *                 hours); Undo of that answer clears it.
+         */
+        FxsFadvCap: {
+            /** Format: double */
+            Level?: number;
+            /** Format: date-time */
+            Until?: string;
+            /** @description The answer (an fc_fadv_ask id) that set it. */
+            AskId?: string | null;
+            Why?: string | null;
+            /** @description Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept). */
+            By?: string | null;
+            /** Format: date-time */
+            At?: string;
         };
         /**
          * @description One value Fadv wants changed, old to new (was FxsFtrdFadvChange). FC.Com.Doms.FxsFadvChange.Refused holds the reason the
@@ -5163,6 +5150,35 @@ export interface components {
             Decision_?: components["schemas"]["FadvDecision"];
         };
         /**
+         * @description TP610 Q511-A, Q506-A: one protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is
+         *                 PlexAdvisor's call or the member's, never PlexTrader's own maths: a close here runs even at a loss, on trades PlexTrader owns
+         *                 alone. Nothing here opens a trade, places a DCA order or widens.
+         */
+        FxsFadvProtect: {
+            /**
+             * @description CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the side's
+             *                 book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).
+             */
+            Action?: string | null;
+            /** @description BUY or SELL. */
+            Side?: string | null;
+            /**
+             * Format: double
+             * @description CATSTOP's price; null for a close.
+             */
+            Level?: number | null;
+            Why?: string | null;
+            /** @description Why the code refused it; null when it may apply. */
+            Refused?: string | null;
+            Decision?: components["schemas"]["FadvDecision"];
+            Decision_?: components["schemas"]["FadvDecision"];
+            /** Format: date-time */
+            DecidedAt?: string | null;
+            DecidedBy?: string | null;
+            /** @description What applying it did (the close queued for the terminal), or why it could not run when it was applied. */
+            Result?: string | null;
+        };
+        /**
          * @description TP529: the account's L3 module, independent of the deterministic Ftrd settings. TP538: it also holds the member's
          *                 notice switches (Q851-A) and the answer Undo reverts (moved from FtrdAuto.UndoAdviceId, so Ftrd's block keeps no Fadv
          *                 field). TP571: the depth its scheduled reviews run at.
@@ -5170,6 +5186,7 @@ export interface components {
         FxsFadvSettings: {
             Enabled?: boolean;
             AdviceTime?: string | null;
+            /** @description TP610 Q511-A: REVIEW (the default) or AUTOPROTECT (FxsFtrdAdviceMode); read it through FxsFtrdAdviceMode.Read. */
             AdviceMode?: string | null;
             EveryFourHours?: boolean;
             PaidReasks?: boolean;
@@ -5243,10 +5260,63 @@ export interface components {
             DdMeasure?: string | null;
             /**
              * Format: int32
-             * @description T709 (Q375-A): most Ftrd trades open on one side at once (the risk dial's "most open per side", standing on its
-             *                 own). It counts on a GRID side; every other method opens only on a flat side.
+             * @description TP600 Q487-B: most net trades per currency; null is unlimited.
              */
-            OpenPerSide?: number;
+            CurrencyNetTrades?: number | null;
+            /**
+             * Format: double
+             * @description TP610 Q508-A: the daily profit target, % of the equity at the broker day's start; null is off
+             *                 (FC.Com.Services.FtrdTargetLatch).
+             */
+            DayTargetPct?: number | null;
+            /**
+             * Format: double
+             * @description TP610 Q508-A (the operator's weekly note): the weekly profit target, % of the equity at the broker week's start
+             *                 (broker Monday 00:00); null is off.
+             */
+            WeekTargetPct?: number | null;
+            /**
+             * Format: int32
+             * @description TP610 Q512-A: the member's own maximum of pairs holding Ftrd trades; null is no cap, the default
+             *                 (FC.Com.Services.FtrdOpenPairs).
+             */
+            MaxOpenPairs?: number | null;
+            /**
+             * @description TP610 Q507-A: an admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic
+             *                 DCA and Ask-First DCA requests are held, PlexTrader's AVL and AVG refused); NEW, closes, TP, SL and TS carry on. Default false.
+             *                 (scripts/tp610/dca-off-rename.mongosh.js carries the stored switch over from its earlier name.)
+             */
+            DcaOff?: boolean;
+        };
+        /**
+         * @description TP610 W1-5 (AUDIT P01; operator ruling TP610 Q506): one book's catastrophe stop, the last loss bound a ladder book has. A
+         *                 price, or a money loss for the whole book that the EA (2.47) turns into a price from the side's open trades; not the side's SL %.
+         *                 Set only by the member, staff or PlexAdvisor (FtrdService.SetCatStopAsync), never by PlexTrader's engine. Off is both values
+         *                 empty; the object stays so FC.Com.Doms.FxsFtrdCatStop.Gen keeps counting. The book closing clears it (FleetService's pair sync).
+         */
+        FxsFtrdCatStop: {
+            /**
+             * Format: double
+             * @description The stop's price (below the side for a BUY, above it for a SELL); null when the stop is a money loss or off.
+             */
+            Price?: number | null;
+            /**
+             * Format: double
+             * @description The most the whole book may lose, in the account's currency (swap and commission included); null when a price or off.
+             */
+            Money?: number | null;
+            /**
+             * Format: int32
+             * @description Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN / SCATGEN).
+             */
+            Gen?: number;
+            /** @description Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed). */
+            By?: string | null;
+            Source?: string | null;
+            /** Format: date-time */
+            At?: string;
+            /** @description The broker refusal last said for this generation (FleetService's pair sync), so it is said once. */
+            Alerted?: string | null;
         };
         /**
          * @description T701 (Q8-A): when PlexTrader opens a side on a FinGraph reading change. T709 (Q378-A, Q385-A): the signal, trend,
@@ -5279,32 +5349,6 @@ export interface components {
             BModeReason?: string | null;
             /** Format: date-time */
             BModeSince?: string | null;
-            /** Format: date-time */
-            RecapArmedAt?: string | null;
-            /** Format: int32 */
-            RecapWinners?: number;
-            /** Format: int32 */
-            RecapReadings?: number;
-            /** Format: double */
-            RecapBankedProfit?: number;
-            /** Format: double */
-            RecapLoss?: number;
-            /** Format: double */
-            RecapDisposalShare?: number;
-            /** Format: date-time */
-            RecapSideOpenedAt?: string | null;
-            RecapFingerprint?: string | null;
-            RecapRequested?: boolean;
-            /** Format: date-time */
-            RecapRequestUntil?: string | null;
-            ObservedTickets?: number[] | null;
-            DisposalSources?: {
-                [key: string]: string;
-            } | null;
-            /** Format: double */
-            PeakProfit?: number;
-            DisposalTickets?: number[] | null;
-            DisposalSource?: string | null;
             EntryFingerprint?: string | null;
             WatchFingerprint?: string | null;
             SlWaitKey?: string | null;
@@ -5328,17 +5372,29 @@ export interface components {
             /** Format: double */
             PreviousScore?: number | null;
             CanUndoTune?: boolean;
+            /**
+             * @description TP600 Q501-A (RFA07 4 D7, D8): the code of the side's current entry refusal (FtrdRefusalCodes; its words are
+             *                 FxsFtrdPair.BuyEntryRefusal / SellEntryRefusal). A new code replaces the old reason and is said once in the pair log and
+             *                 Activity; the same code with other numbers is not said again. Null once the side opens.
+             */
+            RefusalCode?: string | null;
+            /**
+             * @description TP600 Q501-A (RFA07 4 D13): set while the side's claim on its reading is held by a final-guard refusal: the key of
+             *                 the state that refusal's block depends on (FtrdGuardHold.Key). The side is judged again on the next new reading, or once
+             *                 that key moves; never on every pass.
+             */
+            HeldKey?: string | null;
+            CatStop?: components["schemas"]["FxsFtrdCatStop"];
         };
         /**
          * @description TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings
          *                 a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each
          *                 account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.
-         *                 T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A);
-         *                 FC.Com.Doms.FxsFtrdStgLimits.OpenPerSide is the dial step's "most open per side" standing on its own. The daily loss is ACCSTG.DAYSL, the
-         *                 field the EA reads (Q396-A).
+         *                 T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A).
+         *                 The daily loss is ACCSTG.DAYSL, the field the EA reads (Q396-A). TP600 Q501-A: no "most open per side" limit; Ftrd holds at
+         *                 most one book on each side of a pair (a NEW only on a flat side).
          */
         FxsFtrdStgLimits: {
-            OpenPerSide?: components["schemas"]["DecRng"];
             TradingHours?: string | null;
             MaximumHoldHours?: components["schemas"]["DecRng"];
         };
@@ -5516,14 +5572,6 @@ export interface components {
         };
         /** @enum {string} */
         RebalanceMode: "OFF" | "AUTO" | "MANUAL";
-        RecoveryDebtSource: {
-            /** Format: double */
-            Amount?: number;
-            Source?: string | null;
-            Event?: string | null;
-            /** Format: date-time */
-            At?: string;
-        };
         ResGrp: {
             Val?: string | null;
             /** Format: int64 */
@@ -5575,27 +5623,6 @@ export interface components {
             Min?: components["schemas"]["Signal"] | null;
             Max?: components["schemas"]["Signal"] | null;
         };
-        /** @description TP600 Q397: one balance per account symbol; receipts make broker-history retries idempotent. */
-        SymbolRecoveryDebt: {
-            /** Format: double */
-            Amount?: number;
-            Sources?: components["schemas"]["RecoveryDebtSource"][] | null;
-            /** Format: date-time */
-            CoolDownUntil?: string;
-            /** Format: int32 */
-            InstallmentsPlanned?: number;
-            /** Format: int32 */
-            InstallmentsPaid?: number;
-            /** Format: double */
-            LastRepayment?: number;
-            /** Format: date-time */
-            LastRepaymentAt?: string | null;
-            /** Format: date-time */
-            ClearedAt?: string | null;
-            /** Format: int64 */
-            Revision?: number;
-            SettledTickets?: number[] | null;
-        };
         /** @enum {string} */
         TMode: "NONE" | "AUTO" | "HYBRID" | "MANUAL";
         /** @enum {string} */
@@ -5629,7 +5656,7 @@ export interface components {
         /**
          * @description TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium
          *                 and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone
-         *                 where there is no rating, Q874-A). METHOD: on for FIXD and DYNM, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
+         *                 where there is no rating, Q874-A). METHOD: on for FIXD, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
          *                 every method; OFF: off for every method.
          * @enum {string}
          */

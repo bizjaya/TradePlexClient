@@ -9486,11 +9486,10 @@
           "GRID",
           "CONT",
           "FIXD",
-          "COPY",
-          "DYNM"
+          "COPY"
         ],
         "type": "string",
-        "description": "TP545: DYNM (the dynamic martingale) keeps REVM's number 7, so EA 2.43 and later run each of its steps as FIXD, per\n            ticket, with no EA change."
+        "description": "A side's money method. TP610 (Q505-A): number 7 (TP538's reversal martingale, then TP545's dynamic martingale) is\n            retired with debt-driven sizing; it is never reused."
       },
       "AModeBotPick": {
         "type": "object",
@@ -10025,6 +10024,11 @@
             "type": "boolean",
             "nullable": true
           },
+          "FtrdLotSizeDown": {
+            "type": "boolean",
+            "description": "TP610 W2-4 (Q510-A): \"Let PlexTrader size my lot down\"; null leaves it.",
+            "nullable": true
+          },
           "Values": {
             "$ref": "#/components/schemas/DtoFtrdValues"
           },
@@ -10063,10 +10067,32 @@
             "type": "string",
             "nullable": true
           },
-          "OpenPerSide": {
+          "CurrencyNetTrades": {
             "type": "integer",
-            "description": "T709 (Q375-A): most Ftrd trades open on one side at once.",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "DayTargetPct": {
+            "type": "number",
+            "description": "TP610 Q508-A: the daily and weekly profit targets, % of the equity at the broker day's (week's) start; empty or 0 is\n            off. Account values, sent with every save as the currency limit is.",
+            "format": "double",
+            "nullable": true
+          },
+          "WeekTargetPct": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "MaxOpenPairs": {
+            "type": "integer",
+            "description": "TP610 Q512-A: the most pairs Ftrd may hold trades on at once; empty or 0 is no cap.",
+            "format": "int32",
+            "nullable": true
+          },
+          "DcaOff": {
+            "type": "boolean",
+            "description": "TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on the account; when sent it is saved alone (the rest\n            of the command is not applied), logged with the actor. Null leaves it.",
+            "nullable": true
           },
           "DAYSL": {
             "type": "number",
@@ -10320,38 +10346,6 @@
             "format": "double",
             "nullable": true
           },
-          "DYMAX": {
-            "type": "integer",
-            "description": "TP545: DYNM's ledger values, one per pair: the most steps a ledger, the recovery target (× R), the ledger's cap (%\n            of equity), the most a step may lose at its SL (× R), the cool-off after a close that leaves it owing (minutes), the\n            strength gate and the side rule.",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYTGT": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYSTEP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCOOL": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYGATE": {
-            "$ref": "#/components/schemas/DynGate"
-          },
-          "DYSIDE": {
-            "$ref": "#/components/schemas/DynSide"
-          },
           "TrPin": {
             "type": "string",
             "nullable": true
@@ -10427,6 +10421,11 @@
           "ConfirmClose": {
             "type": "boolean",
             "description": "T709 incident (Q459-A): the member saw the trades this save's SL would close now and confirms it."
+          },
+          "DcaOff": {
+            "type": "boolean",
+            "description": "TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on this pair; when sent it is saved alone (the rest of\n            the command is not applied), logged with the actor. Null leaves it.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -12124,38 +12123,6 @@
             "type": "number",
             "format": "double",
             "nullable": true
-          },
-          "DYMAX": {
-            "type": "integer",
-            "description": "TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYTGT": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYSTEP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCOOL": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYGATE": {
-            "$ref": "#/components/schemas/DynGate"
-          },
-          "DYSIDE": {
-            "$ref": "#/components/schemas/DynSide"
           }
         },
         "additionalProperties": false,
@@ -12436,7 +12403,7 @@
           },
           "Mode": {
             "type": "string",
-            "description": "ASK (Ask-First) or APPLY (Auto-Apply).",
+            "description": "TP610 Q511-A: REVIEW or AUTOPROTECT.",
             "nullable": true
           },
           "Manual": {
@@ -12462,6 +12429,9 @@
             "type": "string",
             "format": "date-time",
             "nullable": true
+          },
+          "RsCap": {
+            "$ref": "#/components/schemas/FxsFadvCap"
           }
         },
         "additionalProperties": false,
@@ -12699,6 +12669,9 @@
             "type": "string",
             "nullable": true
           },
+          "RsCap": {
+            "$ref": "#/components/schemas/FxsFadvCap"
+          },
           "ShowCost": {
             "type": "boolean"
           },
@@ -12777,7 +12750,7 @@
           },
           "AdviceMode": {
             "type": "string",
-            "description": "ASK (Ask-First) or APPLY (Auto-Apply).",
+            "description": "TP610 Q511-A: REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves).",
             "nullable": true
           },
           "EveryFourHours": {
@@ -13079,6 +13052,15 @@
             "type": "number",
             "format": "double"
           },
+          "RssCeiling": {
+            "type": "number",
+            "description": "TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.",
+            "format": "double"
+          },
+          "TradingLevelWhy": {
+            "type": "string",
+            "nullable": true
+          },
           "RssSetBy": {
             "type": "string",
             "nullable": true
@@ -13177,10 +13159,45 @@
             "type": "string",
             "nullable": true
           },
-          "OpenPerSide": {
+          "CurrencyNetTrades": {
             "type": "integer",
-            "description": "T709 (Q375-A): most Ftrd trades open on one side at once (GRID).",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "DcaOff": {
+            "type": "boolean",
+            "description": "TP610 Q507-A: an admin turned DCA off on the account (FxsFtrdAutoSettings.DcaOff)."
+          },
+          "CurrencyLean": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "format": "int32"
+            },
+            "nullable": true
+          },
+          "CurrencyLeanError": {
+            "type": "string",
+            "nullable": true
+          },
+          "DayTargetPct": {
+            "type": "number",
+            "description": "TP610 Q508-A, Q512-A: the account's profit targets and maximum of pairs (null: off), and where they stand.",
+            "format": "double",
+            "nullable": true
+          },
+          "WeekTargetPct": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "MaxOpenPairs": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Target": {
+            "$ref": "#/components/schemas/DtoFtrdTarget"
           },
           "DAYSL": {
             "type": "number",
@@ -13232,18 +13249,12 @@
             "type": "string",
             "nullable": true
           },
-          "DynmRefusal": {
-            "type": "string",
-            "description": "TP545 (Q936-A, TP538 Q859-B): why this account may not choose DYNM (not a demo account while DYNM on real accounts\n            is off, or a terminal below EA 2.43), or null when it may.",
-            "nullable": true
-          },
-          "DynmOwed": {
-            "type": "number",
-            "description": "TP545 (Q932-A): what the account's running DYNM ledgers owe in all (the sum of its pairs' Dyn.Owed): a read model,\n            each pair keeps its own ledger.",
-            "format": "double"
-          },
           "HedgeOn": {
             "type": "boolean"
+          },
+          "LotSizeDown": {
+            "type": "boolean",
+            "description": "TP610 W2-4 (Q510-A): \"Let PlexTrader size my lot down\" (FxsAcct.FtrdLotSizeDown)."
           },
           "HourlyRecords": {
             "type": "array",
@@ -13487,12 +13498,6 @@
             "type": "string",
             "description": "T701 (Q7-A): OPENED or MANAGED.",
             "nullable": true
-          },
-          "DynStep": {
-            "type": "integer",
-            "description": "TP545: the DYNM step this trade was; null for every other method.",
-            "format": "int32",
-            "nullable": true
           }
         },
         "additionalProperties": false
@@ -13505,9 +13510,6 @@
           },
           "SellBehaviour": {
             "$ref": "#/components/schemas/FxsFtrdSideState"
-          },
-          "RecoveryDebt": {
-            "$ref": "#/components/schemas/SymbolRecoveryDebt"
           },
           "PendingStance": {
             "type": "string",
@@ -13549,6 +13551,11 @@
             "type": "string",
             "nullable": true
           },
+          "Why": {
+            "type": "string",
+            "description": "TP610 W1-4: why each side opens nothing right now, in plain words (\"BUY: Waiting for a signal · SELL: Blocked: gold\n            and silver budget used\"), the same judgement as the admin's eligibility report (FtrdEligibility).",
+            "nullable": true
+          },
           "SYM": {
             "type": "string",
             "nullable": true
@@ -13576,6 +13583,10 @@
             "type": "string",
             "description": "T701 (Q2-B): OFF, WATCH (Watch, TP523 Q556-A: recorded only), EXITS (Exits only) or FULL (PlexTrader).",
             "nullable": true
+          },
+          "DcaOff": {
+            "type": "boolean",
+            "description": "TP610 Q507-A: an admin turned DCA off on this pair (FxsFtrdPair.DcaOff)."
           },
           "Entry": {
             "$ref": "#/components/schemas/FxsFtrdEntryRules"
@@ -13744,6 +13755,68 @@
         },
         "additionalProperties": false
       },
+      "DtoFtrdTarget": {
+        "type": "object",
+        "properties": {
+          "DayProfit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "DayTarget": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "WeekProfit": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "WeekTarget": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "MeasuredAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "Latched": {
+            "type": "string",
+            "description": "DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise.",
+            "nullable": true
+          },
+          "LatchedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Until": {
+            "type": "string",
+            "description": "When new trades may start again (UTC; the page shows it in the member's time).",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Why": {
+            "type": "string",
+            "description": "The server's words for the latch, as each side's reason says it.",
+            "nullable": true
+          },
+          "OpenPairs": {
+            "type": "integer",
+            "description": "The pairs holding Ftrd trades now.",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP610 Q508-A, Q512-A: where the account's profit targets and maximum of pairs stand, for the Ftrd page: the period's P/L against\neach target that is on (the sync's last measure, in the account's currency), the latch while a target holds new trades, and the\npairs holding Ftrd trades."
+      },
       "DtoFtrdTicket": {
         "type": "object",
         "properties": {
@@ -13885,9 +13958,6 @@
       "DtoFtrdValues": {
         "type": "object",
         "properties": {
-          "DynmRecordCheck": {
-            "$ref": "#/components/schemas/BooleanBotPick"
-          },
           "Numbers": {
             "type": "object",
             "additionalProperties": {
@@ -13939,12 +14009,6 @@
             },
             "description": "TP545 (Q930-A): on / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL, each side's TP / TS\n            switch (on: the TP arms a TS, no broker TP; off: a hard TP). Fixed: only the member; My range (Opts) or Strategy: Fadv\n            and Ftrd (by the camp or the posture) may flip it.",
             "nullable": true
-          },
-          "DYGATE": {
-            "$ref": "#/components/schemas/DynGateBotPick"
-          },
-          "DYSIDE": {
-            "$ref": "#/components/schemas/DynSideBotPick"
           }
         },
         "additionalProperties": false,
@@ -14146,6 +14210,15 @@
             "type": "number",
             "format": "double"
           },
+          "RssCeiling": {
+            "type": "number",
+            "description": "TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.",
+            "format": "double"
+          },
+          "TradingLevelWhy": {
+            "type": "string",
+            "nullable": true
+          },
           "RssSetBy": {
             "type": "string",
             "nullable": true
@@ -14160,6 +14233,14 @@
             "nullable": true
           },
           "FtrdHedgeOn": {
+            "type": "boolean"
+          },
+          "FtrdEngine": {
+            "type": "string",
+            "description": "TP610 W2-4: the engine mode (FxsFtrdEngine: SHADOW or CORE) and whether the member's fixed lot may be sized down.",
+            "nullable": true
+          },
+          "FtrdLotSizeDown": {
             "type": "boolean"
           },
           "FtrdPosture": {
@@ -14391,6 +14472,18 @@
           "LatencySampleAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "EnPublicBoard": {
+            "type": "boolean"
+          },
+          "PublicBoardAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "PublicBoardBy": {
+            "type": "string",
             "nullable": true
           },
           "EnBoard": {
@@ -14953,6 +15046,10 @@
             "type": "boolean",
             "description": "This is the answer Undo reverts (FxsAcct.Fadv.UndoAskId)."
           },
+          "CatStopReady": {
+            "type": "boolean",
+            "description": "TP610 Q506-A: the catastrophe stop can be set (FxsFadvOverlay.CatStopReady). False: a CATSTOP proposal is shown only,\n            with no Accept."
+          },
           "AnswerSecs": {
             "type": "integer",
             "description": "Seconds from QueuedAt to AnsweredAt, for History's \"answered in\"; null while it runs.",
@@ -15055,9 +15152,6 @@
             "type": "integer",
             "format": "int64"
           },
-          "InstallmentSizing": {
-            "$ref": "#/components/schemas/FtrdInstallment"
-          },
           "FID": {
             "type": "string",
             "nullable": true
@@ -15327,11 +15421,6 @@
             "nullable": true
           },
           "PlannedHoldMins": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "DynStep": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -15434,9 +15523,6 @@
       "DtoFxsOrdr": {
         "type": "object",
         "properties": {
-          "InstallmentSizing": {
-            "$ref": "#/components/schemas/FtrdInstallment"
-          },
           "FID": {
             "type": "string",
             "nullable": true
@@ -15706,11 +15792,6 @@
             "nullable": true
           },
           "PlannedHoldMins": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "DynStep": {
             "type": "integer",
             "format": "int32",
             "nullable": true
@@ -15909,9 +15990,6 @@
             "description": "Read-only Ftrd mode: OFF (Off), WATCH (Watch), EXITS (Exits only), FULL (PlexTrader). Set through Ftrd, never /v1.",
             "nullable": true,
             "readOnly": true
-          },
-          "RecoveryDebt": {
-            "$ref": "#/components/schemas/SymbolRecoveryDebt"
           },
           "BuyBehaviour": {
             "$ref": "#/components/schemas/FxsFtrdSideState"
@@ -17996,6 +18074,14 @@
             "format": "double",
             "nullable": true
           },
+          "ProfitSeries": {
+            "type": "array",
+            "items": {
+              "type": "number",
+              "format": "double"
+            },
+            "nullable": true
+          },
           "Score": {
             "type": "integer",
             "format": "int32",
@@ -18215,27 +18301,6 @@
           },
           "SDMUL": {
             "$ref": "#/components/schemas/DecRng"
-          },
-          "DYMAX": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "DYTGT": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "DYCAP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "DYSTEP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "DYCOOL": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "DYGATE": {
-            "$ref": "#/components/schemas/DynGate"
-          },
-          "DYSIDE": {
-            "$ref": "#/components/schemas/DynSide"
           }
         },
         "additionalProperties": false,
@@ -18479,38 +18544,6 @@
             "type": "number",
             "format": "double",
             "nullable": true
-          },
-          "DYMAX": {
-            "type": "integer",
-            "description": "TP545: DYNM's ledger values (one per pair); TradePlex's own, never on the EA's wire.",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYTGT": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYSTEP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "DYCOOL": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          },
-          "DYGATE": {
-            "$ref": "#/components/schemas/DynGate"
-          },
-          "DYSIDE": {
-            "$ref": "#/components/schemas/DynSide"
           }
         },
         "additionalProperties": false,
@@ -18913,6 +18946,15 @@
           "TradingLevel": {
             "type": "number",
             "format": "double"
+          },
+          "RssCeiling": {
+            "type": "number",
+            "description": "TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.",
+            "format": "double"
+          },
+          "TradingLevelWhy": {
+            "type": "string",
+            "nullable": true
           },
           "State": {
             "type": "string",
@@ -19614,67 +19656,6 @@
         },
         "additionalProperties": false
       },
-      "DynGate": {
-        "enum": [
-          "GUARD",
-          "NOW",
-          "STRONG"
-        ],
-        "type": "string",
-        "description": "TP545 (DYGATE): the strength gate a DYNM recovery step waits for, on the side it would trade. GUARD: the account's WARM\n            set for that side and the Trend guard; NOW (the default): GUARD, and FinGraph's signal at B / S or stronger with its 41-minute\n            move that way; STRONG: FinGraph's own directional strength (TP545 §3, c2's research), not built yet: a value that chooses it is\n            refused until it is."
-      },
-      "DynGateBotPick": {
-        "type": "object",
-        "properties": {
-          "Mode": {
-            "$ref": "#/components/schemas/BotValMode"
-          },
-          "Mode_": {
-            "$ref": "#/components/schemas/BotValMode"
-          },
-          "Val": {
-            "$ref": "#/components/schemas/DynGate"
-          },
-          "Opts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DynGate"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
-      "DynSide": {
-        "enum": [
-          "READING",
-          "OTHER"
-        ],
-        "type": "string",
-        "description": "TP545 (Q931-A, DYSIDE): which side a DYNM recovery step may take. READING (the default, Q931-A): whichever side the\n            strength gate passes, the same side again included (BUY judged first); OTHER: only the side opposite the last step (REVM's\n            rule, the replay's control)."
-      },
-      "DynSideBotPick": {
-        "type": "object",
-        "properties": {
-          "Mode": {
-            "$ref": "#/components/schemas/BotValMode"
-          },
-          "Mode_": {
-            "$ref": "#/components/schemas/BotValMode"
-          },
-          "Val": {
-            "$ref": "#/components/schemas/DynSide"
-          },
-          "Opts": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/DynSide"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
-      },
       "FadvAskStatus": {
         "enum": [
           "QUEUED",
@@ -19692,7 +19673,7 @@
           "WATCH"
         ],
         "type": "string",
-        "description": "TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).\n            QUEUED, RESEARCH and THINKING are the task; READY waits on the member (Ask-First); the rest are its end."
+        "description": "TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).\n            QUEUED, RESEARCH and THINKING are the task; READY waits on the member; the rest are its end."
       },
       "FadvChargeBasis": {
         "enum": [
@@ -19712,7 +19693,7 @@
           "NARROWED"
         ],
         "type": "string",
-        "description": "TP538 Q848-A: what became of one pair's part of an answer, or of its account block. AUTO: applied by itself\n            (Auto-Apply). NARROWED: a narrowing stance or a lower Ftrd mode applied at once under Ask-First, the rest still waiting.\n            NONE: waiting, or a Watch pair."
+        "description": "TP538 Q848-A: what became of one pair's part of an answer, or of its account block. TP610 Q511-A: AUTO: applied by\n            AutoProtect (before TP610, by Auto-Apply). NARROWED: AutoProtect applied the pair's protective part and the rest still waits\n            for the member (before TP610, a narrowing applied at once under Ask-First); Decline puts the stance back. NONE: waiting, or a\n            Watch pair."
       },
       "FadvDepth": {
         "enum": [
@@ -19721,40 +19702,6 @@
         ],
         "type": "string",
         "description": "TP571 (Q142-A, Q143-A): how deep one review reads. STANDARD: a compact read of each pair's reading and stance, at a\n            flat price; every paid plan. DEEP: the whole account with web research, priced by its size; Max and Ultra\n            (PlanCatalog.DeepReviews). This text is published in the API docs, so it names no model or route (TP576, member copy rule);\n            where each depth runs is FadvService's.\n            Stored as a number with its string twin (FxsFadvAsk.Depth / Depth_, FxsFadvSettings.Depth / Depth_)."
-      },
-      "FadvDisposalProposal": {
-        "type": "object",
-        "properties": {
-          "Side": {
-            "type": "string",
-            "nullable": true
-          },
-          "Loss": {
-            "type": "number",
-            "format": "double"
-          },
-          "BankedProfit": {
-            "type": "number",
-            "format": "double"
-          },
-          "Share": {
-            "type": "number",
-            "format": "double"
-          },
-          "SideOpenedAt": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "Until": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "Reason": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "additionalProperties": false
       },
       "FadvSourceApp": {
         "enum": [
@@ -19839,69 +19786,6 @@
         ],
         "type": "string"
       },
-      "FtrdInstallment": {
-        "type": "object",
-        "properties": {
-          "StopDistance": {
-            "type": "number",
-            "format": "double"
-          },
-          "StopSource": {
-            "type": "string",
-            "nullable": true
-          },
-          "Debt": {
-            "type": "number",
-            "format": "double"
-          },
-          "Installment": {
-            "type": "number",
-            "format": "double"
-          },
-          "NormalTarget": {
-            "type": "number",
-            "format": "double"
-          },
-          "TpMoneyPerLot": {
-            "type": "number",
-            "format": "double"
-          },
-          "BaseLot": {
-            "type": "number",
-            "format": "double"
-          },
-          "ConfidenceFactor": {
-            "type": "number",
-            "format": "double"
-          },
-          "VolatilityFactor": {
-            "type": "number",
-            "format": "double"
-          },
-          "LotBeforeCap": {
-            "type": "number",
-            "format": "double"
-          },
-          "CapApplied": {
-            "type": "string",
-            "nullable": true
-          },
-          "FinalLot": {
-            "type": "number",
-            "format": "double"
-          },
-          "Direction": {
-            "type": "string",
-            "nullable": true
-          },
-          "DebtRepaid": {
-            "type": "number",
-            "format": "double"
-          }
-        },
-        "additionalProperties": false,
-        "description": "Immutable sizing evidence on the opening trade, never a second outstanding balance."
-      },
       "FtrdPosture": {
         "enum": [
           "FULL",
@@ -19941,9 +19825,6 @@
       "FxsFadvAskPair": {
         "type": "object",
         "properties": {
-          "DisposalProposal": {
-            "$ref": "#/components/schemas/FadvDisposalProposal"
-          },
           "MarketReading": {
             "$ref": "#/components/schemas/FinRatingReading"
           },
@@ -20033,10 +19914,51 @@
               "$ref": "#/components/schemas/FxsFadvChange"
             },
             "nullable": true
+          },
+          "Protect": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsFadvProtect"
+            },
+            "description": "TP610 Q511-A, Q506-A: the protective actions proposed on the pair's sides (a close, or a catastrophe stop). Each keeps\n            its own decision: AutoProtect applies a close by itself; otherwise it follows the pair's Accept.",
+            "nullable": true
           }
         },
         "additionalProperties": false,
         "description": "TP538 (Q848-A): one pair's answer inside an ask (was FxsFtrdFadvPair). Its changes follow its Decision."
+      },
+      "FxsFadvCap": {
+        "type": "object",
+        "properties": {
+          "Level": {
+            "type": "number",
+            "format": "double"
+          },
+          "Until": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "AskId": {
+            "type": "string",
+            "description": "The answer (an fc_fadv_ask id) that set it.",
+            "nullable": true
+          },
+          "Why": {
+            "type": "string",
+            "nullable": true
+          },
+          "By": {
+            "type": "string",
+            "description": "Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept).",
+            "nullable": true
+          },
+          "At": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP610 Q511-A (audit 3.11): PlexAdvisor's RS cap on an account, an expiring overlay. While FC.Com.Doms.FxsFadvCap.Until is ahead,\n            PlexTrader's effective RS stays at or below FC.Com.Doms.FxsFadvCap.Level (the RS rework reads it through FxsFadvOverlay.RsCap: effective RS =\n            min(the member's ceiling, this cap) less its penalties). It never changes the member's own RS level, so once it lapses the\n            member's level rules again with no write. Set by AutoProtect (one step below the level in force, for at most\n            FxsFadvOverlay.ProtectHours) or by the member's Accept (at or below the member's level, for the answer's hold time, at most 24\n            hours); Undo of that answer clears it."
       },
       "FxsFadvChange": {
         "type": "object",
@@ -20077,6 +19999,58 @@
         "additionalProperties": false,
         "description": "One value Fadv wants changed, old to new (was FxsFtrdFadvChange). FC.Com.Doms.FxsFadvChange.Refused holds the reason the\n            code refused it."
       },
+      "FxsFadvProtect": {
+        "type": "object",
+        "properties": {
+          "Action": {
+            "type": "string",
+            "description": "CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the side's\n            book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).",
+            "nullable": true
+          },
+          "Side": {
+            "type": "string",
+            "description": "BUY or SELL.",
+            "nullable": true
+          },
+          "Level": {
+            "type": "number",
+            "description": "CATSTOP's price; null for a close.",
+            "format": "double",
+            "nullable": true
+          },
+          "Why": {
+            "type": "string",
+            "nullable": true
+          },
+          "Refused": {
+            "type": "string",
+            "description": "Why the code refused it; null when it may apply.",
+            "nullable": true
+          },
+          "Decision": {
+            "$ref": "#/components/schemas/FadvDecision"
+          },
+          "Decision_": {
+            "$ref": "#/components/schemas/FadvDecision"
+          },
+          "DecidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "DecidedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "Result": {
+            "type": "string",
+            "description": "What applying it did (the close queued for the terminal), or why it could not run when it was applied.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP610 Q511-A, Q506-A: one protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is\n            PlexAdvisor's call or the member's, never PlexTrader's own maths: a close here runs even at a loss, on trades PlexTrader owns\n            alone. Nothing here opens a trade, places a DCA order or widens."
+      },
       "FxsFadvSettings": {
         "type": "object",
         "properties": {
@@ -20089,6 +20063,7 @@
           },
           "AdviceMode": {
             "type": "string",
+            "description": "TP610 Q511-A: REVIEW (the default) or AUTOPROTECT (FxsFtrdAdviceMode); read it through FxsFtrdAdviceMode.Read.",
             "nullable": true
           },
           "EveryFourHours": {
@@ -20265,13 +20240,78 @@
             "type": "string",
             "nullable": true
           },
-          "OpenPerSide": {
+          "CurrencyNetTrades": {
             "type": "integer",
-            "description": "T709 (Q375-A): most Ftrd trades open on one side at once (the risk dial's \"most open per side\", standing on its\n            own). It counts on a GRID side; every other method opens only on a flat side.",
-            "format": "int32"
+            "description": "TP600 Q487-B: most net trades per currency; null is unlimited.",
+            "format": "int32",
+            "nullable": true
+          },
+          "DayTargetPct": {
+            "type": "number",
+            "description": "TP610 Q508-A: the daily profit target, % of the equity at the broker day's start; null is off\n            (FC.Com.Services.FtrdTargetLatch).",
+            "format": "double",
+            "nullable": true
+          },
+          "WeekTargetPct": {
+            "type": "number",
+            "description": "TP610 Q508-A (the operator's weekly note): the weekly profit target, % of the equity at the broker week's start\n            (broker Monday 00:00); null is off.",
+            "format": "double",
+            "nullable": true
+          },
+          "MaxOpenPairs": {
+            "type": "integer",
+            "description": "TP610 Q512-A: the member's own maximum of pairs holding Ftrd trades; null is no cap, the default\n            (FC.Com.Services.FtrdOpenPairs).",
+            "format": "int32",
+            "nullable": true
+          },
+          "DcaOff": {
+            "type": "boolean",
+            "description": "TP610 Q507-A: an admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic\n            DCA and Ask-First DCA requests are held, PlexTrader's AVL and AVG refused); NEW, closes, TP, SL and TS carry on. Default false.\n            (scripts/tp610/dca-off-rename.mongosh.js carries the stored switch over from its earlier name.)"
           }
         },
         "additionalProperties": false
+      },
+      "FxsFtrdCatStop": {
+        "type": "object",
+        "properties": {
+          "Price": {
+            "type": "number",
+            "description": "The stop's price (below the side for a BUY, above it for a SELL); null when the stop is a money loss or off.",
+            "format": "double",
+            "nullable": true
+          },
+          "Money": {
+            "type": "number",
+            "description": "The most the whole book may lose, in the account's currency (swap and commission included); null when a price or off.",
+            "format": "double",
+            "nullable": true
+          },
+          "Gen": {
+            "type": "integer",
+            "description": "Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN / SCATGEN).",
+            "format": "int32"
+          },
+          "By": {
+            "type": "string",
+            "description": "Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed).",
+            "nullable": true
+          },
+          "Source": {
+            "type": "string",
+            "nullable": true
+          },
+          "At": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Alerted": {
+            "type": "string",
+            "description": "The broker refusal last said for this generation (FleetService's pair sync), so it is said once.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP610 W1-5 (AUDIT P01; operator ruling TP610 Q506): one book's catastrophe stop, the last loss bound a ladder book has. A\n            price, or a money loss for the whole book that the EA (2.47) turns into a price from the side's open trades; not the side's SL %.\n            Set only by the member, staff or PlexAdvisor (FtrdService.SetCatStopAsync), never by PlexTrader's engine. Off is both values\n            empty; the object stays so FC.Com.Doms.FxsFtrdCatStop.Gen keeps counting. The book closing clears it (FleetService's pair sync)."
       },
       "FxsFtrdEntryRules": {
         "type": "object",
@@ -20350,79 +20390,6 @@
             "format": "date-time",
             "nullable": true
           },
-          "RecapArmedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "RecapWinners": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "RecapReadings": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "RecapBankedProfit": {
-            "type": "number",
-            "format": "double"
-          },
-          "RecapLoss": {
-            "type": "number",
-            "format": "double"
-          },
-          "RecapDisposalShare": {
-            "type": "number",
-            "format": "double"
-          },
-          "RecapSideOpenedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "RecapFingerprint": {
-            "type": "string",
-            "nullable": true
-          },
-          "RecapRequested": {
-            "type": "boolean"
-          },
-          "RecapRequestUntil": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "ObservedTickets": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "DisposalSources": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            },
-            "nullable": true
-          },
-          "PeakProfit": {
-            "type": "number",
-            "format": "double"
-          },
-          "DisposalTickets": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          },
-          "DisposalSource": {
-            "type": "string",
-            "nullable": true
-          },
           "EntryFingerprint": {
             "type": "string",
             "nullable": true
@@ -20493,6 +20460,19 @@
           },
           "CanUndoTune": {
             "type": "boolean"
+          },
+          "RefusalCode": {
+            "type": "string",
+            "description": "TP600 Q501-A (RFA07 4 D7, D8): the code of the side's current entry refusal (FtrdRefusalCodes; its words are\n            FxsFtrdPair.BuyEntryRefusal / SellEntryRefusal). A new code replaces the old reason and is said once in the pair log and\n            Activity; the same code with other numbers is not said again. Null once the side opens.",
+            "nullable": true
+          },
+          "HeldKey": {
+            "type": "string",
+            "description": "TP600 Q501-A (RFA07 4 D13): set while the side's claim on its reading is held by a final-guard refusal: the key of\n            the state that refusal's block depends on (FtrdGuardHold.Key). The side is judged again on the next new reading, or once\n            that key moves; never on every pass.",
+            "nullable": true
+          },
+          "CatStop": {
+            "$ref": "#/components/schemas/FxsFtrdCatStop"
           }
         },
         "additionalProperties": false,
@@ -20501,9 +20481,6 @@
       "FxsFtrdStgLimits": {
         "type": "object",
         "properties": {
-          "OpenPerSide": {
-            "$ref": "#/components/schemas/DecRng"
-          },
           "TradingHours": {
             "type": "string",
             "nullable": true
@@ -20513,7 +20490,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings\n            a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each\n            account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.\n            T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A);\n            FC.Com.Doms.FxsFtrdStgLimits.OpenPerSide is the dial step's \"most open per side\" standing on its own. The daily loss is ACCSTG.DAYSL, the\n            field the EA reads (Q396-A)."
+        "description": "TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings\n            a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each\n            account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.\n            T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A).\n            The daily loss is ACCSTG.DAYSL, the field the EA reads (Q396-A). TP600 Q501-A: no \"most open per side\" limit; Ftrd holds at\n            most one book on each side of a pair (a NEW only on a flat side)."
       },
       "FxsFtrdStgPair": {
         "type": "object",
@@ -21017,28 +20994,6 @@
         ],
         "type": "string"
       },
-      "RecoveryDebtSource": {
-        "type": "object",
-        "properties": {
-          "Amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "Source": {
-            "type": "string",
-            "nullable": true
-          },
-          "Event": {
-            "type": "string",
-            "nullable": true
-          },
-          "At": {
-            "type": "string",
-            "format": "date-time"
-          }
-        },
-        "additionalProperties": false
-      },
       "ResGrp": {
         "type": "object",
         "properties": {
@@ -21206,62 +21161,6 @@
         },
         "additionalProperties": false
       },
-      "SymbolRecoveryDebt": {
-        "type": "object",
-        "properties": {
-          "Amount": {
-            "type": "number",
-            "format": "double"
-          },
-          "Sources": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RecoveryDebtSource"
-            },
-            "nullable": true
-          },
-          "CoolDownUntil": {
-            "type": "string",
-            "format": "date-time"
-          },
-          "InstallmentsPlanned": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "InstallmentsPaid": {
-            "type": "integer",
-            "format": "int32"
-          },
-          "LastRepayment": {
-            "type": "number",
-            "format": "double"
-          },
-          "LastRepaymentAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "ClearedAt": {
-            "type": "string",
-            "format": "date-time",
-            "nullable": true
-          },
-          "Revision": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "SettledTickets": {
-            "type": "array",
-            "items": {
-              "type": "integer",
-              "format": "int64"
-            },
-            "nullable": true
-          }
-        },
-        "additionalProperties": false,
-        "description": "TP600 Q397: one balance per account symbol; receipts make broker-history retries idempotent."
-      },
       "TMode": {
         "enum": [
           "NONE",
@@ -21384,7 +21283,7 @@
           "OFF"
         ],
         "type": "string",
-        "description": "TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium\n            and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone\n            where there is no rating, Q874-A). METHOD: on for FIXD and DYNM, off for WDCA, GDCA, GRID and CONT (the default); ON: on for\n            every method; OFF: off for every method."
+        "description": "TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium\n            and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone\n            where there is no rating, Q874-A). METHOD: on for FIXD, off for WDCA, GDCA, GRID and CONT (the default); ON: on for\n            every method; OFF: off for every method."
       },
       "TrendGuardBotPick": {
         "type": "object",
