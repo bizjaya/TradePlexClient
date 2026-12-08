@@ -7,19 +7,19 @@ TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
 - Independent TradePlexClient packages, namespace TradePlex; default host https://api.tradeplex.io.
 - The specification is TradePlex's P2 public API as released: the same 80 operations as 0.19.0, with the changes below.
 - RS levels: RssLevel, RssVersion, TradingLevel, RssCeiling and TradingLevelWhy (with RssSetBy, RssSetAt and RssReason) on
-  DtoFtrdAuto and DtoFxsAcct; RssLevel, TradingLevel, RssCeiling and TradingLevelWhy on DtoMemberFtrdSummary. FinAdvisor
+  DtoFtrdAuto and DtoFxsAcct; RssLevel, TradingLevel, RssCeiling and TradingLevelWhy on DtoMemberFtrdSummary. PlexAdvisor
   asks carry ProposedRssLevel, RssReason and RssHoldTime; RsCap (FxsFadvCap) on DtoFadvLine and DtoFadvState is the
-  FinAdvisor's expiring RS cap.
+  PlexAdvisor's expiring RS cap.
 - Side behaviour: BMode and the FULL/EASED/DEFEND/HALT posture (FtrdPosture, now an enum on DtoFtrdAuto, DtoFxsAcct and
-  DtoMemberFtrdSummary); BuyBehaviour and SellBehaviour (FxsFtrdSideState) on FinTrader pairs and DtoFxsPair, with the
+  DtoMemberFtrdSummary); BuyBehaviour and SellBehaviour (FxsFtrdSideState) on PlexTrader pairs and DtoFxsPair, with the
   side's RefusalCode, HeldKey and its catastrophe stop (CatStop, FxsFtrdCatStop).
-- FinAdvisor protection: Protect (FxsFadvProtect: CLA, CLG or CATSTOP on a side) on an ask's pairs and CatStopReady on the ask.
-- FinTrader limits: CurrencyNetTrades, DayTargetPct, WeekTargetPct and MaxOpenPairs on CmdFtrdAutoSettings,
+- PlexAdvisor protection: Protect (FxsFadvProtect: CLA, CLG or CATSTOP on a side) on an ask's pairs and CatStopReady on the ask.
+- PlexTrader limits: CurrencyNetTrades, DayTargetPct, WeekTargetPct and MaxOpenPairs on CmdFtrdAutoSettings,
   FxsFtrdAutoSettings and DtoFtrdAuto, with Target (DtoFtrdTarget), CurrencyLean and CurrencyLeanError on DtoFtrdAuto.
-  FtrdLotSizeDown on CmdFtrdAutoSettings and DtoFxsAcct (LotSizeDown on DtoFtrdAuto) lets FinTrader size a fixed lot down;
+  FtrdLotSizeDown on CmdFtrdAutoSettings and DtoFxsAcct (LotSizeDown on DtoFtrdAuto) lets PlexTrader size a fixed lot down;
   DtoFxsAcct also carries FtrdEngine and the public-board fields EnPublicBoard, PublicBoardAt and PublicBoardBy.
 - DCA off: DcaOff on CmdFtrdAutoSettings and CmdFtrdPairRules (admin only) and on FxsFtrdAutoSettings, DtoFtrdAuto and
-  FinTrader pairs. Each FinTrader pair says why its sides open nothing (Why); strategy ranks carry ProfitSeries.
+  PlexTrader pairs. Each PlexTrader pair says why its sides open nothing (Why); strategy ranks carry ProfitSeries.
 - Adopt trade details: DtoApiFxsAdoptPair has Digits and Trades (DtoApiFxsAdoptTrade); CmdApiFxsAdopt takes Tickets.
   DeployKind gains ChangeBrokerPassword.
 - Breaking: the dynamic martingale is retired. AMode loses DYNM (FIXD keeps identity 5, COPY 6); DynGate, DynSide,
@@ -28,8 +28,8 @@ TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
   settled orders and outcomes, DynmOwed and DynmRefusal on DtoFtrdAuto, DynmRecordCheck on DtoFtrdValues, and Dyn, DynLine
   and DynNext on pairs. .NET reads a DYNM it still receives as no method.
 - Breaking: OpenPerSide leaves CmdFtrdAutoSettings, FxsFtrdAutoSettings, FxsFtrdStgLimits and DtoFtrdAuto; the Camp value
-  (FxsCampBotPick) leaves DtoFtrdValues and Tilt leaves FinAdvisor asks (FadvTilt).
-- Python gains all seven FinTrader helpers; all languages verify every method, request and reply against the spec.
+  (FxsCampBotPick) leaves DtoFtrdValues and Tilt leaves PlexAdvisor asks (FadvTilt).
+- Python gains all seven PlexTrader helpers; all languages verify every method, request and reply against the spec.
 - .NET RemoveAsync takes the typed CmdMemTerminalDisconnect command, including TrPin, in place of the former tradingPin argument.
 - Own transport core with a pinned FinClient source and reviewed port changes checked in CI.
 
