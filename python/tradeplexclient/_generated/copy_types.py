@@ -5,6 +5,12 @@ from typing import Any, Dict, List, Literal, Optional, TypedDict, Union  # noqa:
 
 
 AMode = Literal["NONE", "WDCA", "GDCA", "GRID", "CONT", "FIXD", "COPY"]
+"""A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT
+(contra offset), FIXD
+(fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic
+martingale) is retired,
+with debt-driven sizing, and is never reused.
+"""
 
 class AModeBotPick(TypedDict, total=False):
     Mode: "BotValMode"
@@ -13,6 +19,12 @@ class AModeBotPick(TypedDict, total=False):
     Opts: Optional[List["AMode"]]
 
 BMode = Literal["NONE", "SEEK", "WAIT", "PRESS", "HOLD", "PROTECT", "RECOVER", "RECAP", "DEFEND"]
+"""A side's behaviour as PlexTrader computes it, shown for information and independent of the member's
+method: NONE
+(Off), SEEK (Looking), WAIT (Waiting), PRESS (Pressing), HOLD (Holding), PROTECT (Protecting),
+RECOVER (Recovering), RECAP
+(Recapitulating) or DEFEND (Defending).
+"""
 
 BlockVerdict = Literal["CONFIRMS", "CONTRADICTS", "NONE"]
 
@@ -44,18 +56,19 @@ BrokerServerEnvironment = Literal["Demo", "Live", "Unknown"]
 BrokerServerStatus = Literal["Submitted", "Verified", "Retired"]
 
 class CmdApiFxsAcctPatch(TypedDict, total=False):
-    """Public API settings patch. Account identity comes from the ACNO route. Every field is optional:
-    absent leaves it as
-    stored. SigCold, SigWarm and SigHot are the account's own signal sets (COLD, WARM and HOT), each
-    replaced whole: per side the
-    weakest signal (any step of the scale: BUY VSS-VSB, SELL mirrored VSB-VSS) and trend (any step
-    of the scale, or null for Any)
-    accepted, the lowest confidence, and on COLD and WARM a minimum score 0-10 (HOT has none). Each
-    is checked as the member's own
-    Ftrd settings are, and a change is written to the account log. A member session (the member's
-    screens) that sends any of the
-    three sets gives its Trading PIN in TrPin, as the member's own Ftrd settings do; an API key does
-    not.
+    """Public API settings patch. The account comes from the ACNO in the route. Every field is
+    optional: a field left out
+    keeps its stored value. SigCold, SigWarm and SigHot are the account's own signal sets (COLD,
+    WARM and HOT), each replaced
+    whole: per side, the weakest signal accepted (any step of the scale: BUY from VSS to VSB, SELL
+    mirrored from VSB to VSS) and
+    the weakest trend (any step of the scale, or null for Any), the lowest confidence, and on COLD
+    and WARM a minimum score from
+    0 to 10 (HOT has none). Each set is checked as the member's PlexTrader settings are, and a
+    change is written to the account
+    log. A member session (the member's screens) that sends any of the three sets, or Values, gives
+    its Trading PIN in TrPin,
+    as the member's PlexTrader settings do; an API key does not.
     """
     Enabled: Optional[bool]
     ISNO: Optional[int]
@@ -71,6 +84,11 @@ class CmdApiFxsAcctPatch(TypedDict, total=False):
     Values: "DtoFtrdValues"
 
 class CmdApiFxsAdopt(TypedDict, total=False):
+    """Press "Adopt open trades" for the account in the route. With Preview true, the reply shows what
+    would happen and
+    nothing is written. Send an Idempotency-Key: a second press with the same key returns the first
+    answer.
+    """
     Preview: bool
     Tickets: Optional[List[int]]
 
@@ -151,27 +169,36 @@ class CmdFadvAskMake(TypedDict, total=False):
     Depth: "FadvDepth"
 
 class CmdFadvAskPtch(TypedDict, total=False):
+    """Decide individual pair and account changes, or cancel a QUEUED ask. Anything accepted needs the
+    Trading
+    PIN (on the member routes); a change left out of Changes stays undecided.
+    """
     ACNO: int
     AskId: Optional[str]
     Cancel: bool
-    """Cancel the ask while it is QUEUED (refunded). Pairs and Account are ignored."""
-    Pairs: Optional[List["DtoFadvPairDecision"]]
-    Account: "FadvDecision"
+    """Cancel the ask while it is QUEUED (refunded). Changes are ignored."""
+    Changes: Optional[List["DtoFadvChangeDecision"]]
     TrPin: Optional[str]
 
 class CmdFadvAskRset(TypedDict, total=False):
-    """AskRset: undo the last applied answer (FxsAcct.Fadv.UndoAskId)."""
+    """Undo the account's last applied answer (the ask whose CanUndo is true): what it changed goes
+    back.
+    """
     ACNO: int
     TrPin: Optional[str]
 
 class CmdFadvStgEdit(TypedDict, total=False):
-    """StgEdit: save the account's Fadv settings."""
+    """Save the account's PlexAdvisor settings."""
     ACNO: int
     Settings: "DtoFadvStg"
 
 class CmdFtrdAutoSettings(TypedDict, total=False):
     HedgeOn: Optional[bool]
     FtrdLotSizeDown: Optional[bool]
+    """"Let PlexTrader size my lot down". On: while the account's engine is CORE, a fixed lot above the
+    risk budget is sized
+    down; off: it is refused. Null leaves it.
+    """
     Values: "DtoFtrdValues"
     ResetDrawdown: bool
     ACNO: int
@@ -184,27 +211,60 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     DdMeasure: Optional[str]
     CurrencyNetTrades: Optional[int]
     DayTargetPct: Optional[float]
+    """The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the
+    start of the
+    broker's day (week); empty or 0 is off. They are account values, sent with every save as
+    CurrencyNetTrades is: a save that
+    leaves one empty turns it off.
+    """
     WeekTargetPct: Optional[float]
     MaxOpenPairs: Optional[int]
+    """The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap."""
     DcaOff: Optional[bool]
+    """Admin only. Turn DCA off (true) or back on (false) on the account. When sent, it is saved alone
+    (the rest of the
+    command is not applied) and logged with who changed it. Null leaves it.
+    """
     DAYSL: Optional[float]
+    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty
+    turns it off.
+    """
     MAXDDFRC: Optional[float]
     SigWarm: "SigMins"
     SigHot: "SigMins"
     EntMode: "TMode"
     AvgMode: "TMode"
     BRISK: Optional[float]
+    """Risk a trade per side, in % of equity (BRISK for BUY, SRISK for SELL): set on the account's
+    symbol template and on
+    every one of its pairs. Null leaves it.
+    """
     SRISK: Optional[float]
     DCACooloffMins: Optional[int]
-    """Minutes between DCA requests or adds on one side; null leaves it."""
+    """Minutes between two DCA orders on one side, DCA requests included; null leaves it."""
     BALLOWED: Optional[List["AMode"]]
+    """The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY):
+    set on the account's
+    symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol
+    settings). Null leaves them.
+    """
     SALLOWED: Optional[List["AMode"]]
     BAMODE: "AMode"
     SAMODE: "AMode"
     FtrdPairDefaults: "FxsFtrdStgPair"
     BNLOT: Optional[float]
+    """The opening lot per side, in lots (BNLOT for BUY, SNLOT for SELL), on the account's symbol
+    template. Null leaves
+    it.
+    """
     SNLOT: Optional[float]
     BLGP: Optional[float]
+    """The ladder per side: level gap (BLGP / SLGP, % beyond the previous fill), level multiplier
+    (BLMUL / SLMUL), most
+    levels (BLMAX / SLMAX), group gap (BGGP / SGGP, %), group multiplier (BGMUL / SGMUL) and most
+    groups (BGMAX /
+    SGMAX).
+    """
     SLGP: Optional[float]
     BLMUL: Optional[float]
     SLMUL: Optional[float]
@@ -217,24 +277,45 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     BGMAX: Optional[int]
     SGMAX: Optional[int]
     BTPP: Optional[float]
+    """TP per side (BTPP / STPP), in % beyond the set's average price (the trades the TP covers); 0 is
+    no TP.
+    """
     STPP: Optional[float]
     BTSP: Optional[float]
+    """TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS
+    trails from the
+    TP).
+    """
     STSP: Optional[float]
     BADDCAP: Optional[float]
     SADDCAP: Optional[float]
     BTRAIL: Optional[bool]
     STRAIL: Optional[bool]
     BETAP: Optional[float]
+    """The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and
+    the distance the SL
+    then trails by (BETDP / SETDP). No TP, no early trail.
+    """
     SETAP: Optional[float]
     BETDP: Optional[float]
     SETDP: Optional[float]
     BFRATIO: Optional[float]
+    """The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL."""
     SFRATIO: Optional[float]
     BSLP: Optional[float]
+    """The SL a new trade starts with per side (BSLP / SSLP), in %; 0 is off (PlexTrader's fallback SL
+    then
+    applies).
+    """
     SSLP: Optional[float]
     BHRSL: Optional[bool]
+    """The hard SL per side (BHRSL / SHRSL): the SL sits on the order at the broker."""
     SHRSL: Optional[bool]
     USEPO: Optional[bool]
+    """Pending orders (USEPO), descending lots (USEDESC) and its multiple per side (BDMUL / SDMUL,
+    times the opening lot),
+    and TradePlex's DCA exponent (DCAEXP).
+    """
     USEDESC: Optional[bool]
     BDMUL: Optional[float]
     SDMUL: Optional[float]
@@ -247,12 +328,20 @@ class CmdFtrdAutoState(TypedDict, total=False):
     TrPin: Optional[str]
 
 class CmdFtrdPairMode(TypedDict, total=False):
+    """Set one pair's PlexTrader mode: OFF, WATCH, EXITS or FULL."""
     ACNO: int
     Symbol: Optional[str]
     Mode: Optional[str]
     TrPin: Optional[str]
 
 class CmdFtrdPairRules(TypedDict, total=False):
+    """Edit one pair's rules. The pair's own settings (its per-side TP, SL, TS, opening lot, ladder,
+    trailing and hard SL, and
+    its EntMode / AvgMode) are sent as a partial SYMSTG (the pair's symbol settings, with fields for
+    its BUY and SELL side) and
+    checked as the pair's settings are. The entry rules (Entry) carry the FinNews filter, the Trend
+    guard and TA-Guard.
+    """
     Values: "DtoFtrdValues"
     ACNO: int
     Symbol: Optional[str]
@@ -260,7 +349,12 @@ class CmdFtrdPairRules(TypedDict, total=False):
     Entry: "FxsFtrdEntryRules"
     TrPin: Optional[str]
     ConfirmClose: bool
+    """The member saw the open trades this save's SL would close now, and confirms it."""
     DcaOff: Optional[bool]
+    """Admin only. Turn DCA off (true) or back on (false) on this pair. When sent, it is saved alone
+    (the rest of the
+    command is not applied) and logged with who changed it. Null leaves it.
+    """
 
 class CmdFtrdRetune(TypedDict, total=False):
     ACNO: int
@@ -282,6 +376,10 @@ class CmdFxsHedgeLeg(TypedDict, total=False):
     SYMSTG: "DtoEASymStg"
 
 class CmdFxsModify(TypedDict, total=False):
+    """Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a %
+    of the profit its
+    TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
+    """
     Ticket: int
     Price: float
     StopLossPrice: float
@@ -300,11 +398,27 @@ class CmdFxsPairInstrumentConfirm(TypedDict, total=False):
     PreviewOnly: Optional[bool]
 
 class CmdFxsStgFtrd(TypedDict, total=False):
+    """A strategy's PlexTrader settings as a save sends them. Sent, its two parts (Limits and
+    PairDefaults) replace the
+    strategy's limits and pair defaults: a null part or a null field is then not part of the
+    strategy and never travels to its
+    accounts. Not sent, both stay as they are.
+    """
     Limits: "FxsFtrdStgLimits"
     PairDefaults: "FxsFtrdStgPair"
     Camp: "FxsCamp"
 
 class CmdFxsStgMake(TypedDict, total=False):
+    """Creates a strategy. CopyFrom starts it as a copy of a strategy the caller can see (a preset or
+    one of its own): its settings, its PlexTrader block and its switches; the name and any ACCSTG
+    (the account settings), SYMSTG
+    (the symbol template) or Ftrd sent then apply on top. Without it the strategy starts from
+    TradePlex's
+    defaults and the fields sent. Every number a strategy holds is a range (Min, Def, Max), the DCA
+    cool-off too, and the three
+    signal sets travel whole. A field or set not sent keeps the copied strategy's value, or
+    TradePlex's preset at the risk level.
+    """
     StratName: Optional[str]
     RiskLev: "FxsRiskLev"
     En: bool
@@ -322,12 +436,14 @@ class CmdFxsStgMake(TypedDict, total=False):
     TrPin: Optional[str]
 
 class CmdFxsStgPatch(TypedDict, total=False):
-    """Edits a strategy: each field sent replaces the stored one (a range whole; a set whole). Clear
-    names
-    the nullable ranges to empty (back to "not part of the strategy"): ACCSTG.<field> or
-    SYMSTG.<field> of a range field, since a
-    null in ACCSTG / SYMSTG means "unchanged". TrPin: the member's Trading PIN (the member routes
-    ask it).
+    """Edits a strategy: each field sent replaces the stored one (a range or a signal set is replaced
+    whole).
+    Clear lists the ranges to empty, so they are no longer part of the strategy, each written as
+    ACCSTG.<field> (the account settings) or SYMSTG.<field> (the symbol template): a null inside
+    ACCSTG or SYMSTG
+    means "unchanged", so Clear is how to empty one. TrPin: the member's Trading PIN, which the
+    member's own
+    screens ask for.
     """
     StratName: Optional[str]
     RiskLev: "FxsRiskLev"
@@ -367,6 +483,12 @@ class CmdMemberAccountMake(TypedDict, total=False):
     """The API's Idempotency-Key, set by the /v1 make route only."""
 
 class CmdMemberDemoMake(TypedDict, total=False):
+    """Start the member's one free demo, on a listed server (BrokerServerId) or a typed one (ServerName
+    and an optional
+    private AccessPoint), in any environment. On a server that is not a known demo server,
+    RiskAccepted must be true: the member
+    ticked "I accept the risk" under the red warning, and the server records the tick and its time.
+    """
     Platform: Optional[str]
     BrokerServerId: Optional[str]
     Login: Optional[str]
@@ -491,10 +613,10 @@ class DtoApiFxsAdoptResPonse(TypedDict, total=False):
 
 class DtoApiFxsAdoptSide(TypedDict, total=False):
     """What the pair's settings do with one side after adoption (adoption never changes AvgMode): its
-    averaging mode, the next
-    level the side would add, the price that add triggers at (a % beyond the newest fill), and
-    whether today's price is already
-    past it, so an automatic add would follow at once.
+    averaging mode, the side's
+    next DCA level, the price its DCA order triggers at (a % beyond the newest fill), and whether
+    today's price is already past
+    it, so an automatic DCA order would follow at once.
     """
     AvgMode: Optional[str]
     NextLevel: int
@@ -609,6 +731,10 @@ class DtoBrokerServerSearch(TypedDict, total=False):
     Status: "BrokerServerStatus"
     BrokerName: Optional[str]
     KnownDemo: bool
+    """True for a known demo server: a demo server that TradePlex lists by hand or has verified, and
+    has not retired.
+    A demo on it needs no risk tick.
+    """
 
 class DtoBrokerServerSearchIReadOnlyListResPonse(TypedDict, total=False):
     data: Optional[List["DtoBrokerServerSearch"]]
@@ -696,12 +822,20 @@ class DtoEASymStg(TypedDict, total=False):
     BADDCAP: Optional[float]
     SADDCAP: Optional[float]
     BETAP: Optional[float]
+    """The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance
+    (BETDP, SETDP), each
+    as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
+    """
     SETAP: Optional[float]
     BETDP: Optional[float]
     SETDP: Optional[float]
     BHRSL: Optional[bool]
     SHRSL: Optional[bool]
     BBE: Optional[List[int]]
+    """BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to.
+    These are requests,
+    not editable settings.
+    """
     SBE: Optional[List[int]]
     T646B: Optional[bool]
     T646S: Optional[bool]
@@ -742,14 +876,14 @@ class DtoFadvAskPreview(TypedDict, total=False):
     Chars: int
     """Characters of the exact text."""
     Sections: Optional[List["DtoFadvSection"]]
-    """What Fadv reads, section by section, in order. Each names where its readable view is: a key of
-    ContextJson
+    """What PlexAdvisor reads, section by section, in order. Each names where its readable view is: a
+    key of ContextJson
     (Ask, Account, MarketClimate, Readings, News, MayChange), one pair (Account.Pairs[SYM]), or the
     instructions (the text of
     Input around ContextJson).
     """
     Input: Optional[str]
-    """The exact text Fadv reads."""
+    """The exact text PlexAdvisor reads."""
     ContextJson: Optional[str]
     """The readable context inside Input."""
     Charge: "DtoFadvCharge"
@@ -764,7 +898,16 @@ class DtoFadvAskPreviewResPonse(TypedDict, total=False):
     errors: Optional[List[str]]
     chksum: Optional[str]
 
+class DtoFadvChangeDecision(TypedDict, total=False):
+    SYM: Optional[str]
+    Field: Optional[str]
+    Decision: "FadvDecision"
+
 class DtoFadvCharge(TypedDict, total=False):
+    """What an ask costs the member: the day's included review is free; another standard review has a
+    flat price; another
+    deep review is priced by its size; a Let AI choose plan has its own fixed price.
+    """
     Depth: "FadvDepth"
     Basis: "FadvChargeBasis"
     Credits: float
@@ -772,15 +915,27 @@ class DtoFadvCharge(TypedDict, total=False):
     Staff: bool
     """Staff are never charged."""
     Balance: float
-    """The member's Fadv credits now."""
+    """The member's AI credit balance for PlexAdvisor now."""
     AsksToday: int
     Ceiling: int
     IncludedAt: Optional[str]
     """When today's included ask was used; null while it is still free."""
     Words: Optional[str]
-    """One line for the member: "Included: the first ask of the day", "25 Fadv credits"."""
+    """One line for the member, such as "Included: the first review of the day", "25 AI credits", "No
+    charge" or
+    "Staff: no charge".
+    """
 
 class DtoFadvEstimate(TypedDict, total=False):
+    """The staff panel's estimate of what the AI request costs. EstInTok is the request's size: its
+    characters divided by 4.
+    EstOutTok is the expected output: the average of this account's last 10 completed asks (2,500
+    when there are none). Both are
+    priced at the AI service's rates on TradePlex's price list, and the research cap (ResearchUsd)
+    is added. SizeCredits is TotalUsd
+    times Markup, divided by CreditUsd, rounded up. A standard review's estimate carries its flat
+    price instead.
+    """
     PromptKey: Optional[str]
     PromptVer: int
     ExtCall: bool
@@ -798,7 +953,7 @@ class DtoFadvEstimate(TypedDict, total=False):
     InUsd: float
     OutUsd: float
     EstUsd: float
-    """The model cost, input and output."""
+    """The estimated AI cost in USD of the input and output, without the research cap."""
     ResearchUsd: float
     TotalUsd: float
     Markup: float
@@ -806,13 +961,19 @@ class DtoFadvEstimate(TypedDict, total=False):
     RawCredits: float
     SizeCredits: int
     WireBytes: int
-    """Bytes the request takes on the wire to FinApi, and FinApi's body limit."""
+    """The request's size in bytes as sent to the AI service (BodyLimit is the most the AI service
+    accepts).
+    """
     BodyLimit: int
 
 class DtoFadvLine(TypedDict, total=False):
+    """The PlexTrader page's one PlexAdvisor line: mode, newest status, waiting count, last applied
+    time.
+    """
     On: bool
-    """Fadv is enabled and the account's plan allows it."""
+    """PlexAdvisor is on and the account's plan allows it."""
     Mode: Optional[str]
+    """REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves)."""
     Manual: bool
     Status: "FadvAskStatus"
     NewestAskId: Optional[str]
@@ -821,21 +982,20 @@ class DtoFadvLine(TypedDict, total=False):
     LastAppliedAt: Optional[str]
     RsCap: "FxsFadvCap"
 
-class DtoFadvPairDecision(TypedDict, total=False):
-    SYM: Optional[str]
-    Decision: "FadvDecision"
-
 class DtoFadvPairPayload(TypedDict, total=False):
     """A pair's view of the exact reviewed context, retaining every value and the source timestamps."""
     Symbol: Optional[str]
     Blocks: Optional[List["DtoFadvPayloadBlock"]]
 
 class DtoFadvPairRow(TypedDict, total=False):
-    """Step 1's row: one pair Ftrd trades on the account."""
+    """One row of the pairs an ask picks from (step 1): one of the account's enabled pairs, with
+    PlexTrader's mode on
+    it.
+    """
     SYM: Optional[str]
     SYM6: Optional[str]
     Mode: Optional[str]
-    """Ftrd's mode on the pair: OFF, WATCH, EXITS or FULL."""
+    """PlexTrader's mode on the pair: OFF, WATCH, EXITS or FULL."""
     BuyMethod: Optional[str]
     SellMethod: Optional[str]
     Stance: Optional[str]
@@ -846,17 +1006,22 @@ class DtoFadvPairRow(TypedDict, total=False):
     ConfidenceBand: Optional[str]
     OpenTrades: int
     LastAction: Optional[str]
-    """Ftrd's last refusal or action on the pair, when it has one."""
+    """Why PlexTrader is not opening a trade on the pair now (the BUY side's reason, else the SELL
+    side's); null when
+    there is none.
+    """
     Scheduled: bool
     """The pair is in the scheduled selection (not in Fadv.ExcludedSymbols)."""
     Sendable: bool
-    """Fadv can send this pair (Ftrd is Watch, Exits only or PlexTrader on it)."""
+    """PlexAdvisor can send this pair: PlexTrader's mode on it is WATCH, EXITS or FULL."""
 
 class DtoFadvPayloadBlock(TypedDict, total=False):
     Key: Optional[str]
     AsOf: Optional[str]
     ObservedAt: Optional[str]
     """Time the context was assembled, distinct from a source's AsOf."""
+    WindowSeconds: Optional[int]
+    Status: Optional[str]
     Shared: bool
     """Shared news is matched to the selected currency terms, not attributed to this pair alone."""
     Values: Any
@@ -870,22 +1035,25 @@ class DtoFadvSection(TypedDict, total=False):
     """The pair of a "pair" section; null otherwise."""
 
 class DtoFadvState(TypedDict, total=False):
-    """StgView: what the Fadv page needs about one account before an ask: the settings, the
-    entitlement, the credits and
-    the day's count, the pairs to tick, the running task and the newest answer.
+    """What the PlexAdvisor page needs about one account before an ask: the settings, the entitlement,
+    the credits and the
+    day's count, the pairs to tick, the running ask and the newest answer.
     """
     ACNO: int
     Login: Optional[str]
     Allowed: bool
-    """The account's plan allows Fadv (every paid plan), or the viewer is staff."""
+    """The account's plan allows PlexAdvisor (every paid plan), or the account's owner is staff."""
     Staff: bool
     Plan: Optional[str]
+    """The account's plan by name (Pro, Max, Ultra); empty without a paid seat."""
     DeepAllowed: bool
+    """The plan has deep reviews (Max, Ultra), or the account's owner is staff."""
     IncludedDepth: "FadvDepth"
     StandardCredits: float
+    """What a standard review costs, in credits; StandardMaxPairs is how many pairs it reads at most."""
     StandardMaxPairs: int
     OffReason: Optional[str]
-    """Why Fadv cannot run on this account; null when it can."""
+    """Why PlexAdvisor cannot run on this account; null when it can."""
     Settings: "DtoFadvStg"
     Balance: float
     AsksToday: int
@@ -899,6 +1067,10 @@ class DtoFadvState(TypedDict, total=False):
     RsCap: "FxsFadvCap"
     ShowCost: bool
     CostMarkup: float
+    """The markup of the price by size (with CreditUsd, one credit's worth in USD), for the page's
+    "about N credits"
+    lines.
+    """
     CreditUsd: float
     Pairs: Optional[List["DtoFadvPairRow"]]
     Running: "DtoFxsFadvAsk"
@@ -914,23 +1086,33 @@ class DtoFadvStateResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFadvStg(TypedDict, total=False):
-    """The member's Fadv settings (FxsAcct.Fadv): what StgEdit writes. Counters and times are never
+    """The member's PlexAdvisor settings on the account: what saving the settings writes. Counters and
+    times are never
     taken from it.
     """
     Enabled: bool
     AdviceTime: Optional[str]
     """When the day's included ask runs, UTC, HH:mm."""
     AdviceMode: Optional[str]
+    """REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves)."""
     EveryFourHours: bool
     PaidReasks: bool
     Manual: bool
     ExcludedSymbols: Optional[List[str]]
     """The pairs left out of scheduled asks."""
     NotifyEmail: bool
+    """Email the member when an answer is ready, applied or failed."""
     NotifyBot: bool
+    """Tell the member on the TradePlex bot (Telegram)."""
     Depth: "FadvDepth"
 
 class DtoFcAdviceSummary(TypedDict, total=False):
+    """One AI request (an ask) in the member's PlexTrader history. Refunded: its credits came back (a
+    failed run, or a plan
+    the check refused); ApiCredits and AiCredits still say what it was charged. Staff: asked by a
+    staff member, so nothing was
+    charged.
+    """
     Id: Optional[str]
     ACNO: int
     Use: Optional[str]
@@ -999,6 +1181,10 @@ class DtoFtrdAuto(TypedDict, total=False):
     RssVersion: Optional[int]
     TradingLevel: float
     RssCeiling: float
+    """The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and
+    TradingLevelWhy says
+    why.
+    """
     TradingLevelWhy: Optional[str]
     RssSetBy: Optional[str]
     RssSetAt: Optional[str]
@@ -1026,13 +1212,22 @@ class DtoFtrdAuto(TypedDict, total=False):
     DdMeasure: Optional[str]
     CurrencyNetTrades: Optional[int]
     DcaOff: bool
+    """An admin turned DCA off on the account: no DCA order goes in on any of its pairs."""
     CurrencyLean: Optional[Dict[str, int]]
     CurrencyLeanError: Optional[str]
     DayTargetPct: Optional[float]
+    """The account's daily and weekly profit targets (DayTargetPct, WeekTargetPct) and its maximum of
+    pairs
+    (MaxOpenPairs); null is off. Target says where they stand.
+    """
     WeekTargetPct: Optional[float]
     MaxOpenPairs: Optional[int]
     Target: "DtoFtrdTarget"
     DAYSL: Optional[float]
+    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG): the stage at
+    which PlexTrader stops
+    new trades. 0 or empty is off.
+    """
     MAXDDFRC: Optional[float]
     SigCold: "SigMins"
     SigWarm: "SigMins"
@@ -1041,7 +1236,9 @@ class DtoFtrdAuto(TypedDict, total=False):
     EntMode: "TMode"
     AvgMode: "TMode"
     DCACooloffMins: int
-    """Minutes between the terminal's DCA requests or adds on one side (sent as DCATGMINS)."""
+    """Minutes between two DCA orders on one side, the terminal's DCA requests included (sent as
+    DCATGMINS).
+    """
     SYMSTG: "DtoFxsStgSymStg"
     FtrdPairDefaults: "FxsFtrdStgPair"
     FadvLine: "DtoFadvLine"
@@ -1049,6 +1246,12 @@ class DtoFtrdAuto(TypedDict, total=False):
     PostureWhy: Optional[str]
     HedgeOn: bool
     LotSizeDown: bool
+    """"Let PlexTrader size my lot down". On: while the account's engine is CORE, the member's fixed
+    lot is a maximum,
+    sized down (to the broker's lot step) to what the risk budget allows. Off: a lot above the
+    budget is refused with the
+    reason.
+    """
     HourlyRecords: Optional[List["DtoFtrdAutoDecision"]]
     Strategy: "DtoFxsStg"
     Pairs: Optional[List["DtoFtrdAutoPair"]]
@@ -1064,7 +1267,7 @@ class DtoFtrdAutoDecision(TypedDict, total=False):
     Trigger: Optional[str]
     Model: Optional[str]
     RulesJson: Optional[str]
-    """The rule checks behind the decision, per pair and side (no model call)."""
+    """The rule checks behind the decision, per pair and side (no AI request)."""
     InputTokens: int
     OutputTokens: int
     CostUsd: float
@@ -1104,6 +1307,7 @@ class DtoFtrdAutoOutcome(TypedDict, total=False):
     SetupTags: Optional[List[str]]
     Lesson: Optional[str]
     Role: Optional[str]
+    """OPENED (PlexTrader opened the trade) or MANAGED (PlexTrader set its exits)."""
 
 class DtoFtrdAutoPair(TypedDict, total=False):
     BuyBehaviour: "FxsFtrdSideState"
@@ -1119,30 +1323,64 @@ class DtoFtrdAutoPair(TypedDict, total=False):
     BuyEntryWait: Optional[str]
     SellEntryWait: Optional[str]
     Why: Optional[str]
+    """Why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL:
+    Blocked: gold and silver
+    budget used"), the same judgement as the admin's eligibility report.
+    """
     SYM: Optional[str]
     SYM6: Optional[str]
     EN: bool
     BuyOpenLots: float
     SellOpenLots: float
     Flat: bool
+    """Nothing is open on either side of the pair, so a settings save carries the pair defaults it
+    sends to this pair; a
+    pair holding trades keeps its own.
+    """
     Mode: Optional[str]
+    """The pair's PlexTrader mode: OFF; WATCH (Watch: PlexTrader records what it would do and sends
+    nothing); EXITS (Exits
+    only: PlexTrader manages the exits of the pair's trades); or FULL (PlexTrader, which also opens
+    trades).
+    """
     DcaOff: bool
+    """An admin turned DCA off on this pair: no DCA order goes in on it."""
     Entry: "FxsFtrdEntryRules"
     SYMSTG: "DtoEASymStg"
     Stance: Optional[str]
-    """Ftrd's own stance, overridden by live enabled Fadv advice for a selected pair."""
+    """The stance PlexTrader trades by on this pair: its own stance (OwnStance), narrowed by
+    PlexAdvisor's stance while that
+    is in force (PlexAdvisor on, the pair selected for it, its stance not lapsed). PlexAdvisor's
+    stance never widens it.
+    """
     StanceUntil: Optional[str]
     StanceWhy: Optional[str]
     Condition: Optional[str]
     ConditionWhy: Optional[str]
     Advised: Optional[List["FxsFtrdAdvised"]]
+    """The pair's fields PlexAdvisor set that still hold PlexAdvisor's value (the PlexTrader page marks
+    them "Set by
+    PlexAdvisor"), with the answer that set them.
+    """
     NLOT: Optional[float]
     """The pair's starting lot (NLOT)."""
     BrokerMaxLot: Optional[float]
     """The broker maximum from the existing symbol spec, not a clamp on saved settings."""
     Tickets: Optional[List["DtoFtrdTicket"]]
     SlHolds: Optional[List["FxsSlHold"]]
+    """The SL changes TradePlex holds back on this pair because they would close open trades at once,
+    one per side, each with
+    the trades it would close and their P/L now. Confirm (with the Trading PIN) sends one; Discard
+    puts the side's settings back
+    to what the EA has.
+    """
     BuySlOff: int
+    """How many open trades on each side (BuySlOff for BUY, SellSlOff for SELL) PlexTrader does not
+    own: trades TradePlex
+    does not own, adopted trades not handed over, Telegram copies and tickets taken back. While a
+    side holds any, it takes no
+    SL; Hand to PlexTrader hands them over.
+    """
     SellSlOff: int
 
 class DtoFtrdAutoPlaybook(TypedDict, total=False):
@@ -1170,6 +1408,12 @@ class DtoFtrdPairModeRow(TypedDict, total=False):
     Mode: Optional[str]
 
 class DtoFtrdTarget(TypedDict, total=False):
+    """Where the account's profit targets and maximum of pairs stand, for the PlexTrader page: the
+    period's P/L against each target
+    that is on (the last sync's measure, in the account's currency), the latch while a target holds
+    new trades, and the pairs
+    holding PlexTrader trades.
+    """
     DayProfit: Optional[float]
     DayTarget: Optional[float]
     WeekProfit: Optional[float]
@@ -1177,16 +1421,17 @@ class DtoFtrdTarget(TypedDict, total=False):
     MeasuredAt: Optional[str]
     Currency: Optional[str]
     Latched: Optional[str]
-    """DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise."""
+    """DAY or WEEK while a reached target holds PlexTrader's new trades; null otherwise."""
     LatchedAt: Optional[str]
     Until: Optional[str]
     """When new trades may start again (UTC; the page shows it in the member's time)."""
     Why: Optional[str]
     """The server's words for the latch, as each side's reason says it."""
     OpenPairs: int
-    """The pairs holding Ftrd trades now."""
+    """How many pairs hold PlexTrader trades now."""
 
 class DtoFtrdTicket(TypedDict, total=False):
+    """An open ticket and who manages its exits."""
     TID: int
     SYM: Optional[str]
     Side: Optional[str]
@@ -1200,13 +1445,20 @@ class DtoFtrdTicket(TypedDict, total=False):
     is Off).
     """
     Role: Optional[str]
-    """OPENED when Ftrd opened it, MANAGED when Ftrd set its exits."""
+    """OPENED when PlexTrader opened it, MANAGED when PlexTrader set its exits."""
     ExitsSet: bool
     ExitError: Optional[str]
     Adopted: bool
+    """TradePlex adopted this trade from outside. It stays true; AdoptedHanded turns true once Let
+    PlexTrader manage hands
+    it over.
+    """
     AdoptedHanded: bool
 
 class DtoFtrdTicketsView(TypedDict, total=False):
+    """The account's pairs with their PlexTrader mode, and the open tickets, for the trade lists and
+    the trade window.
+    """
     ACNO: int
     Pairs: Optional[List["DtoFtrdPairModeRow"]]
     Tickets: Optional[List["DtoFtrdTicket"]]
@@ -1235,6 +1487,13 @@ class DtoFtrdValues(TypedDict, total=False):
     TrendGuard: "TrendGuardBotPick"
     TaGuard: "TaGuardBotPick"
     Switches: Optional[Dict[str, "BooleanBotPick"]]
+    """On / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL in the symbol
+    settings, each side's
+    TP / TS switch (on: the TP arms a TS and no TP is placed at the broker; off: a hard TP). Fixed:
+    only the member may flip it.
+    My range (Opts) or Strategy: PlexAdvisor and PlexTrader (by the camp or the posture) may flip
+    it.
+    """
 
 class DtoFxsAccountState(TypedDict, total=False):
     TerminalId: Optional[str]
@@ -1244,10 +1503,14 @@ class DtoFxsAccountState(TypedDict, total=False):
     IDLETERMNAME: Optional[str]
     IDLETERMSEEN: Optional[str]
     ACNO: int
-    """The trading record's number (FxsAcct.ACNO); the Trade window's Pre-info and Make name the
-    account by it.
+    """The account's trading record number (ACNO); the trade window's preflight (Pre-info) and trade
+    (Make) requests
+    name the account by it.
     """
     ISNO: int
+    """The strategy the account follows (ISNO; 0 means none), so a member's strategy page can list its
+    accounts.
+    """
     MARGIN_CCY: Optional[str]
     Virtual: bool
     """Whether the account's broker server is a demo server."""
@@ -1269,7 +1532,9 @@ class DtoFxsAccountState(TypedDict, total=False):
     before saving.
     """
     PairPreviews: Optional[List[str]]
-    """Enabled symbols on a short Ftrd preview: they are quoted but do not count toward PairLimit."""
+    """Symbols enabled for a short PlexTrader preview: they are quoted, but do not count toward
+    PairLimit.
+    """
     AccountType: "DtoFxsAccountType"
     Symbols: Optional[List["DtoFxsSymbolSpec"]]
 
@@ -1429,6 +1694,14 @@ class DtoFxsBook(TypedDict, total=False):
     AMODE: "AMode"
 
 class DtoFxsFadvAsk(TypedDict, total=False):
+    """One PlexAdvisor ask as the member and public APIs return it. The list never carries Input and
+    ContextJson; the
+    one-ask view carries them only on request. The AI service and cost fields (such as CostUsd) are
+    null unless the
+    viewer may see the staff panel: staff always, members only while TradePlex shows members the
+    cost. A null field is left off
+    the wire.
+    """
     SourceApp: "FadvSourceApp"
     SourceApp_: "FadvSourceApp"
     Login: Optional[str]
@@ -1486,6 +1759,7 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     OutputTokens: Optional[int]
     CostUsd: Optional[float]
     ShowCost: bool
+    """The viewer may see the AI cost panel. False: every AI service and cost field above is null."""
     CanDecide: bool
     """This is the account's newest READY answer, not expired: its pairs and account block can be
     accepted or declined.
@@ -1493,8 +1767,9 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     CanCancel: bool
     """QUEUED: the member may still cancel it (refunded)."""
     CanUndo: bool
-    """This is the answer Undo reverts (FxsAcct.Fadv.UndoAskId)."""
+    """This is the answer Undo reverts: the account's last applied answer."""
     CatStopReady: bool
+    """A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept."""
     AnswerSecs: Optional[int]
     """Seconds from QueuedAt to AnsweredAt, for History's "answered in"; null while it runs."""
 
@@ -2107,6 +2382,10 @@ class DtoFxsStg(TypedDict, total=False):
     DCACooloffMins: "DecRng"
     StgLog: Optional[List[str]]
     AccountCount: int
+    """How many accounts follow this strategy; PairCount counts their enabled pairs. For a member, only
+    the member's
+    own accounts count.
+    """
     PairCount: int
     Equity: Optional[float]
     """Read-only member account facts; unavailable totals stay null, mixed currencies are never added."""
@@ -2114,7 +2393,12 @@ class DtoFxsStg(TypedDict, total=False):
     Currency: Optional[str]
     Platforms: Optional[str]
     PicFile: Optional[str]
+    """The strategy picture's file name in TradePlex's media folder; null when there is none, and the
+    screens then show
+    the strategy's initials.
+    """
     PicUrl: Optional[str]
+    """The strategy picture's path on the API's origin (`/media/stg/<file>`); null when there is none."""
     PicGlyph: Optional[str]
     Rank: "DtoFxsStgRank"
 
@@ -2139,6 +2423,7 @@ DtoFxsStgAccStg = TypedDict(
     },
     total=False,
 )
+"""A strategy's account settings (ACCSTG), with every number as a range (Min, Def, Max)."""
 
 class DtoFxsStgCascadeApplyResult(TypedDict, total=False):
     ISNO: int
@@ -2167,6 +2452,13 @@ class DtoFxsStgCascadeChange(TypedDict, total=False):
     To: Optional[str]
 
 class DtoFxsStgCascadePair(TypedDict, total=False):
+    """One pair in the preview of applying a strategy (a cascade). Ftrd lists the PlexTrader changes
+    (its mode, exit template and entry rules); FtrdRefused says why the pair's PlexTrader mode is
+    not changed;
+    ToFtrdAuto marks a pair the cascade puts on PlexTrader. The public API's strategy preview never
+    carries
+    PlexTrader settings, so there Ftrd is empty, FtrdRefused is null and ToFtrdAuto is false.
+    """
     SYM: Optional[str]
     BuyHeld: bool
     SellHeld: bool
@@ -2177,6 +2469,13 @@ class DtoFxsStgCascadePair(TypedDict, total=False):
     ToFtrdAuto: bool
 
 class DtoFxsStgCascadePreview(TypedDict, total=False):
+    """What applying a strategy (a cascade) would change on one account. FtrdLimits lists the
+    PlexTrader limits it would write; FtrdLimitsRefused says why none are written. The public API's
+    strategy
+    preview never carries PlexTrader settings, so there FtrdLimits is empty and FtrdLimitsRefused is
+    null. PlexAdvisor's settings
+    and advice time stay per account: the cascade does not change them, and AdviceTimeAlso is empty.
+    """
     ISNO: int
     ACNO: int
     AttachesStrategy: bool
@@ -2211,6 +2510,10 @@ class DtoFxsStgIReadOnlyListResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFxsStgRank(TypedDict, total=False):
+    """A strategy's ranking, as the strategy list and view routes return it: worked out from the
+    results of the accounts
+    that follow it, live and demo, over the last 30 days. A null Score reads "New".
+    """
     ISNO: int
     Followers: int
     Trades: int
@@ -2237,6 +2540,10 @@ class DtoFxsStgResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFxsStgSymRng(TypedDict, total=False):
+    """A strategy's symbol template (SYMSTG: the settings its symbols take, each with its BUY and SELL
+    side), with every
+    number as a range (Min, Def, Max).
+    """
     BAMODE: "AMode"
     SAMODE: "AMode"
     BFRATIO: "DecRng"
@@ -2437,11 +2744,15 @@ class DtoMemberActivityResPaged(TypedDict, total=False):
     errors: Optional[List[str]]
 
 class DtoMemberFtrdSummary(TypedDict, total=False):
-    """Read-only Ftrd and trade-mode summary projected onto a member account row."""
+    """A read-only summary of PlexTrader and the trade modes, shown on a member's account row."""
     Posture: "FtrdPosture"
     RssLevel: Optional[float]
     TradingLevel: float
     RssCeiling: float
+    """The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and
+    TradingLevelWhy says
+    why.
+    """
     TradingLevelWhy: Optional[str]
     State: Optional[str]
     Granted: bool
@@ -2625,17 +2936,40 @@ class DtoWaitlistStateResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 FadvAskStatus = Literal["QUEUED", "RESEARCH", "THINKING", "READY", "APPLIED", "ACCEPTED", "PARTLY", "DECLINED", "EXPIRED", "FAILED", "CANCELLED", "UNDONE", "WATCH"]
+"""Where one PlexAdvisor ask is. QUEUED, RESEARCH (searching the web) and THINKING: it is still
+running. READY: the
+answer waits for the member. The rest: how it ended.
+"""
 
 FadvChargeBasis = Literal["INCLUDED", "FLAT", "SIZE"]
+"""How an ask's charge was worked out. INCLUDED: the day's included review (free). FLAT: a fixed price
+(a standard
+review, or a Let AI choose plan at its own price). SIZE: a deep review priced by its size: the
+estimated cost in USD times
+the markup, divided by one credit's worth in USD, rounded up.
+"""
 
 FadvDecision = Literal["NONE", "ACCEPT", "DECLINE", "AUTO", "NARROWED"]
+"""What became of one pair's part of an answer, or of its account block. NONE: waiting, or a Watch
+pair. ACCEPT and
+DECLINE: the member's decision. AUTO: applied by itself under AutoProtect (on older answers, under
+the former Auto-Apply
+mode). NARROWED: AutoProtect applied the pair's protective part and the rest still waits for the
+member (on older answers, a
+narrowing applied at once under the former Ask-First mode); Decline puts the stance back.
+"""
 
 FadvDepth = Literal["STANDARD", "DEEP"]
+"""How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance,
+at a flat
+price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max
+and Ultra plans.
+"""
 
 FadvSourceApp = Literal["TRADEPLEX", "FINQUEST"]
 """The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded.
-Stored as a number with its string twin (FxsFadvAsk.SourceApp / SourceApp_); the wire uses the
-string key.
+The wire
+carries the value's name, not a number.
 """
 
 class FinRatingReading(TypedDict, total=False):
@@ -2658,13 +2992,31 @@ FrameStrength = Literal["WEAK", "MODERATE", "STRONG"]
 FrameVerdict = Literal["WITH", "AGAINST", "MIXED"]
 
 FtrdPosture = Literal["FULL", "EASED", "DEFEND", "HALT"]
+"""PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and
+daily-loss room it has
+used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED
+(Eased: new trades wait),
+DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL
+holds every DCA order.
+"""
 
 FxsCamp = Literal["DEFENSIVE", "AGGRESSIVE"]
+"""The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy,
+never My range).
+The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or
+DEFEND, the Defensive
+camp is in force and moves the settings its preset covers that are not Fixed; the posture only ever
+pushes toward
+Defensive.
+"""
 
 FxsCloseReason = Literal["UNK", "TP", "SL", "TS", "GTP", "API", "EA", "MAN", "SO", "RBL", "DAY", "ETRAIL"]
-"""Why a leg closed, as the EA reports it (`CRSN`)."""
+"""Why a trade closed, as the EA reports it (`CRSN`)."""
 
 class FxsFadvAskPair(TypedDict, total=False):
+    """One pair's answer. Decision is a summary refreshed from its changes and protective items on
+    every write.
+    """
     MarketReading: "FinRatingReading"
     SYM: Optional[str]
     SYM6: Optional[str]
@@ -2675,6 +3027,7 @@ class FxsFadvAskPair(TypedDict, total=False):
     """The FinGraph reading in this ask's input, kept when Ask-First is accepted later."""
     ConfidenceBand: Optional[str]
     Watch: bool
+    """The pair was on Watch: its answer is shown, never applied."""
     StanceBefore: Optional[str]
     """The stance in force on the pair when the answer came (the folded card's "now -> proposed")."""
     Stance: Optional[str]
@@ -2686,30 +3039,64 @@ class FxsFadvAskPair(TypedDict, total=False):
     Decision_: "FadvDecision"
     DecidedAt: Optional[str]
     DecidedBy: Optional[str]
-    """The owner or a Trader (their sign-in), or Fadv itself (AUTO and NARROWED)."""
+    """The owner or a trader (their sign-in), or the value Fadv when PlexAdvisor decided it by itself
+    (AUTO and
+    NARROWED).
+    """
     ModeChange: Optional[str]
+    """The PlexTrader mode proposed for the pair. Its MODE change must be accepted individually, under
+    AutoProtect too.
+    """
     ModeBefore: Optional[str]
     """The pair's mode when the ask was answered (what Undo and Decline put back)."""
     ModeWhy: Optional[str]
     Changes: Optional[List["FxsFadvChange"]]
     Protect: Optional[List["FxsFadvProtect"]]
+    """The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps
+    its own decision.
+    Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens
+    the side's loss limit (the
+    side has no stop yet, or the new price is tighter than its price stop); the rest waits for its
+    own change decision.
+    """
 
 class FxsFadvCap(TypedDict, total=False):
+    """PlexAdvisor's RS cap on an account, a limit that expires. While Until is ahead, PlexTrader's
+    effective RS level stays
+    at or below Level (it is the lower of the member's own level and this cap, less any penalties).
+    It never changes the
+    member's own RS level, so once it lapses the member's level applies again with nothing to undo.
+    AutoProtect sets it at most
+    one step below the level in force, for at most 4 hours; the member's Accept sets it at or below
+    the member's level, for the
+    answer's hold time, at most 24 hours. Undo of that answer clears it.
+    """
     Level: float
     Until: str
     AskId: Optional[str]
     """The answer (an fc_fadv_ask id) that set it."""
     Why: Optional[str]
     By: Optional[str]
-    """Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept)."""
+    """Who applied it: the value Fadv when PlexAdvisor's AutoProtect set it, or the member's sign-in
+    when they accepted
+    it.
+    """
     At: str
 
 class FxsFadvChange(TypedDict, total=False):
-    """One value Fadv wants changed, old to new (was FxsFtrdFadvChange).
-    FC.Com.Doms.FxsFadvChange.Refused holds the reason the
-    code refused it.
+    """One value PlexAdvisor wants changed, from Old to New. Refused, when set, says why TradePlex's
+    checks refused
+    it.
     """
     Field: Optional[str]
+    """On a pair: BTPP, STPP, BSLP, SSLP, BTSP, STSP, ENTRY.NEWSFILTER, AMODE.BUY, AMODE.SELL, NLOT,
+    LGP, GGP, LMAX,
+    GMAX, LMUL, GMUL, a pair value (BRISK …), or BADDCAP / SADDCAP, the side's DCA cap (a loss, as a
+    percent of equity, past
+    which automatic DCA orders are held). On the account: WARM.* and HOT.*, one of the account's
+    numeric values, RSS (the RS
+    cap PlexAdvisor proposes), or HEDGE, the account's hedge switch.
+    """
     Old: Optional[str]
     New: Optional[str]
     Direction: Optional[str]
@@ -2720,10 +3107,16 @@ class FxsFadvChange(TypedDict, total=False):
     Decision_: "FadvDecision"
 
 class FxsFadvProtect(TypedDict, total=False):
+    """One protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is
+    PlexAdvisor's call or the
+    member's, never PlexTrader's own rules: a close here runs even at a loss, but only on a side
+    whose trades PlexTrader owns alone.
+    Nothing here opens a trade, places a DCA order or widens what PlexTrader may do.
+    """
     Action: Optional[str]
     """CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a
-    catastrophe stop on the side's
-    book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).
+    catastrophe stop on the
+    side's trades at the price in Level).
     """
     Side: Optional[str]
     """BUY or SELL."""
@@ -2742,9 +3135,19 @@ class FxsFadvProtect(TypedDict, total=False):
     """
 
 class FxsFadvSettings(TypedDict, total=False):
+    """The account's PlexAdvisor settings, kept apart from PlexTrader's own rule-based settings (which
+    hold no PlexAdvisor
+    field). They also hold the member's notice switches, the answer Undo reverts, and the depth the
+    scheduled reviews run
+    at.
+    """
     Enabled: bool
     AdviceTime: Optional[str]
     AdviceMode: Optional[str]
+    """REVIEW (the default: advice waits for your Accept) or AUTOPROTECT (protective actions apply by
+    themselves). Any
+    other value reads as REVIEW.
+    """
     EveryFourHours: bool
     PaidReasks: bool
     Manual: bool
@@ -2755,12 +3158,16 @@ class FxsFadvSettings(TypedDict, total=False):
     IncludedUsed: bool
     LastAdviceAt: Optional[str]
     NotifyEmail: bool
+    """Email the member when an answer is ready, applied or failed. On by default."""
     NotifyBot: bool
+    """Tell the member on the TradePlex bot (Telegram). On by default."""
     UndoAskId: Optional[str]
+    """The Id of the applied answer Undo reverts; null when there is none."""
     Depth: "FadvDepth"
     Depth_: "FadvDepth"
 
 class FxsFadvSource(TypedDict, total=False):
+    """One web page the ask's research read."""
     Title: Optional[str]
     Site: Optional[str]
     Url: Optional[str]
@@ -2770,6 +3177,7 @@ class FxsFadvSource(TypedDict, total=False):
     """The pair it was read for; null for the whole market."""
 
 class FxsFtrdAdvised(TypedDict, total=False):
+    """One value PlexAdvisor set on a pair (Field and Value), and the answer that set it (AskId)."""
     Field: Optional[str]
     Value: Optional[str]
     AskId: Optional[str]
@@ -2793,12 +3201,39 @@ class FxsFtrdAutoSettings(TypedDict, total=False):
     DdClosePct: float
     DdMeasure: Optional[str]
     CurrencyNetTrades: Optional[int]
+    """The most net trades per currency; null is unlimited."""
     DayTargetPct: Optional[float]
+    """The daily profit target, % of the equity at the start of the broker's day; null is off. Once the
+    day's profit
+    reaches it, PlexTrader opens no new trade until the next broker day.
+    """
     WeekTargetPct: Optional[float]
+    """The weekly profit target, % of the equity at the start of the broker's week (broker Monday
+    00:00); null is off.
+    Once the week's profit reaches it, PlexTrader opens no new trade until the next broker week.
+    """
     MaxOpenPairs: Optional[int]
+    """The member's own maximum of pairs holding PlexTrader trades; null is no cap, the default. A new
+    pair waits until
+    one of them closes.
+    """
     DcaOff: bool
+    """An admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's
+    automatic DCA and its
+    Ask-First DCA requests are held, PlexTrader's AVL and AVG are refused); NEW, closes, TP, SL and
+    TS carry on. Default
+    false.
+    """
 
 class FxsFtrdCatStop(TypedDict, total=False):
+    """One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money
+    loss for the whole book
+    that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's
+    SL %. Only the member, staff or
+    PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so
+    Gen keeps counting. When the
+    book closes, the pair's sync clears it.
+    """
     Price: Optional[float]
     """The stop's price (below the side for a BUY, above it for a SELL); null when the stop is a money
     loss or off.
@@ -2808,8 +3243,8 @@ class FxsFtrdCatStop(TypedDict, total=False):
     when a price or off.
     """
     Gen: int
-    """Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN
-    / SCATGEN).
+    """Counts every set and clear on this side; the EA reports the generation it holds (BCATGEN /
+    SCATGEN).
     """
     By: Optional[str]
     """Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed)."""
@@ -2819,6 +3254,12 @@ class FxsFtrdCatStop(TypedDict, total=False):
     """The broker refusal last said for this generation (FleetService's pair sync), so it is said once."""
 
 FxsFtrdEntryRules = TypedDict("FxsFtrdEntryRules", {"NewsFilter": bool, "TrendGuard": "TrendGuard", "TaGuard": "TaGuard"}, total=False)
+"""When PlexTrader opens a side on a FinGraph reading change. The signal, trend, confidence and score
+minimums are in the
+account's signal sets (its WARM set, SigWarm); the pair's entry rules hold the FinNews filter
+(NewsFilter), the Trend guard
+(TrendGuard) and TA-Guard (TaGuard).
+"""
 
 class FxsFtrdOrderLink(TypedDict, total=False):
     """Value fields copied into AI audit records without depending on the mutable live account
@@ -2831,6 +3272,10 @@ class FxsFtrdOrderLink(TypedDict, total=False):
     Side: Optional[str]
 
 class FxsFtrdPreferences(TypedDict, total=False):
+    """PlexAdvisor's horizon (Horizon, such as SCALP) and the allowed exit types (AllowedExitModes,
+    from TP, SL and TS). The
+    side's method alone decides SL or ladder.
+    """
     Horizon: Optional[str]
     AllowedExitModes: Optional[List[str]]
 
@@ -2863,8 +3308,24 @@ FxsFtrdSideState = TypedDict(
     },
     total=False,
 )
+"""The reading, reversal and learning state PlexTrader stores for one book (one side of a pair),
+independent of the
+other side.
+"""
 
 class FxsFtrdStgLimits(TypedDict, total=False):
+    """The PlexTrader limits a strategy carries to the accounts on it: TradingHours and
+    MaximumHoldHours, fields of the
+    account's PlexTrader settings that a member edits on the PlexTrader page. Never the switch
+    (State), the grant, the breaker's
+    state or a counter: those stay each account's own. A null field is not part of the strategy and
+    never travels; a cascade
+    writes only the fields the strategy holds. The numbers are ranges, and a cascade sends each
+    one's Def. There is no risk dial.
+    The daily loss is DAYSL in the account's trading settings (ACCSTG), the field the EA reads.
+    There is no "most open per side"
+    limit: PlexTrader holds at most one book on each side of a pair (a NEW only on a flat side).
+    """
     TradingHours: Optional[str]
     MaximumHoldHours: "DecRng"
 
@@ -2873,6 +3334,13 @@ class FxsFtrdStgPair(TypedDict, total=False):
     Entry: "FxsFtrdEntryRules"
 
 class FxsFtrdStrategy(TypedDict, total=False):
+    """A strategy's PlexTrader block. Preferences are the New bot wizard's policy boundaries for the
+    AI, not a trade plan.
+    Limits and PairDefaults are the PlexTrader settings the strategy carries to its accounts and
+    their pairs through a cascade, as
+    its ACCSTG (the account's trading settings) and SYMSTG (the symbol settings) carry the EA
+    settings.
+    """
     Kind: Optional[str]
     Preferences: "FxsFtrdPreferences"
     PlaybookVersionId: Optional[str]
@@ -2900,6 +3368,14 @@ FxsSide = Literal["NONE", "BUY", "SELL"]
 FxsSignalStatus = Literal["NONE", "ALERT", "ACCEPT", "REJECT"]
 
 class FxsSlHold(TypedDict, total=False):
+    """A change of one side's SL that TradePlex holds back because it would close open trades at once.
+    The pair's symbol settings
+    (SYMSTG) keep the new values; the EA keeps getting what it has (the Sent fields) until the
+    member confirms the change with the
+    Trading PIN, discards it (the side's settings go back to what the EA has), or the side holds no
+    trade any more. A record with
+    Confirmed set is the member's go-ahead for exactly these values: the next sync sends them.
+    """
     Side: Optional[str]
     """BUY or SELL."""
     AMODE: "AMode"
@@ -2909,10 +3385,12 @@ class FxsSlHold(TypedDict, total=False):
     SentSLP: Optional[float]
     SentHRSL: Optional[bool]
     By: Optional[str]
-    """Who wrote the change (a name, Ftrd, Fadv, an admin, the EA) and when TradePlex held it."""
+    """Who wrote the change (a name, PlexTrader, PlexAdvisor, an admin, the EA), and when TradePlex
+    held it (At).
+    """
     At: str
     RefreshedAt: Optional[str]
-    """When the trades and P/L below were last worked out (null: at FC.Com.Doms.FxsSlHold.At)."""
+    """When the trades and P/L below were last worked out (null: at At, when the change was held)."""
     Trades: Optional[List["FxsSlHoldTrade"]]
     """The trades the change would close now, and their P/L now (the price it was checked at)."""
     Profit: float
@@ -3050,6 +3528,12 @@ TMode = Literal["NONE", "AUTO", "HYBRID", "MANUAL"]
 TRDSRC = Literal["ANY", "API", "TRM"]
 
 TaGuard = Literal["TV", "TRENDS"]
+"""What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default:
+TradingView's
+moving-average rating must agree too, where TradingView rates the pair. TRENDS: FinGraph's trends
+only. There is no choice of
+our own TA ratings: PlexAdvisor grades our TA.
+"""
 
 class TaGuardBotPick(TypedDict, total=False):
     Mode: "BotValMode"
@@ -3071,6 +3555,14 @@ class TrendBotStep(TypedDict, total=False):
     Max: Optional["Trend"]
 
 TrendGuard = Literal["METHOD", "ON", "OFF"]
+"""The Trend guard, a PlexTrader entry rule for every method: a new entry opens only when FinGraph's
+medium and long
+trends agree with the side's direction at High or above, and TradingView's moving-average rating
+agrees (FinGraph alone where
+there is no rating, or when TaGuard is TRENDS). METHOD, the default: on for FIXD, off for WDCA,
+GDCA, GRID and CONT. ON: on
+for every method. OFF: off for every method.
+"""
 
 class TrendGuardBotPick(TypedDict, total=False):
     Mode: "BotValMode"

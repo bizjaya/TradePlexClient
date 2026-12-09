@@ -72,7 +72,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One account: terminal status, balance, equity, margin, open positions, pending orders and recent orders. */
+        /** One account: terminal status, balance, equity, margin, open trades, pending orders and recent orders. */
         get: operations["AccountView"];
         put?: never;
         post?: never;
@@ -110,6 +110,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fxs/waitlist/join": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Join the caller's account waitlist. A caller can have one active place per waitlist kind. */
+        post: operations["WaitlistJoin"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/brokers": {
         parameters: {
             query?: never;
@@ -120,121 +137,6 @@ export interface paths {
         /** Searches broker servers available when adding a hosted account. */
         get: operations["Brokers"];
         put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/fadv/preview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Fadv's Review step for this account: what the next ask would send (its sections, sizes and exact text) and
-         *                 what it costs. Kind is ON_DEMAND (Ask now) or PLAN (Let AI choose); Syms are the pairs to send (empty: the scheduled
-         *                 selection). Nothing is sent or charged; TradePlex pays the preview's market research. The preview expires in fifteen
-         *                 minutes. Every paid plan; depth is STANDARD or DEEP (Max and Ultra), empty: the account's default.
-         */
-        get: operations["FadvAskSrch"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/fadv/asks": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The account's Fadv asks, newest first, with their answers, decisions and charges (without the text sent). */
-        get: operations["FadvAskList"];
-        put?: never;
-        /**
-         * Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask
-         *                 QUEUED; read it again (or follow the change feed) for its answer, usually in two to six minutes. The day's first ask is
-         *                 included; an extra ask is priced by its size and never charged more than its preview showed; a failed or cancelled ask
-         *                 is refunded. ACNO must match the route. Trade key and Idempotency-Key required.
-         */
-        post: operations["FadvAskMake"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/fadv/asks/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * One Fadv ask. sent=true adds the exact text and the readable context it sent. An id from any other account
-         *                 is not found.
-         */
-        get: operations["FadvAskView"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Accept or decline the newest waiting answer pair by pair (Pairs) and its account block (Account), or cancel an
-         *                 ask that is still queued (Cancel; refunded). A pair left out stays as it is. ACNO must match the route. Trade key and
-         *                 Idempotency-Key required.
-         */
-        patch: operations["FadvAskPtch"];
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/fadv/undo": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Undo the last applied Fadv answer: what it changed goes back. ACNO must match the route. Trade key and
-         *                 Idempotency-Key required.
-         */
-        post: operations["FadvAskRset"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/fadv/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The account's Fadv state: its settings, the entitlement, the credits and today's asks, the pairs an ask can
-         *                 send, the running ask and the newest answer.
-         */
-        get: operations["FadvStgView"];
-        /**
-         * Save the account's Fadv settings: on or off, the advice time (UTC) and mode (ASK or APPLY), the pairs left out
-         *                 of scheduled asks, the every-4-hours and paid re-asks, and the email and TradePlex bot notices. ACNO must match the route.
-         *                 Trade key and Idempotency-Key required; only the account owner's key may save.
-         */
-        put: operations["FadvStgEdit"];
         post?: never;
         delete?: never;
         options?: never;
@@ -372,7 +274,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Live orders: queued, sent to the terminal, open positions and pending orders. */
+        /** Live orders: queued, sent to the terminal, open trades and pending orders. */
         get: operations["AccountOrders"];
         put?: never;
         post?: never;
@@ -433,172 +335,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/fxs/accounts/{acno}/ftrd": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Read the account's Ftrd and AI Fadv settings and state: advice time, apply mode, paid switches,
-         *                 today's asks, included review, AI Fadv balance, latest advice, posture and hourly records.
-         *                 The balance and all Fadv charging belong to TradePlex; no second wallet or Fadv is used.
-         */
-        get: operations["FtrdView"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/state": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FtrdState"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/retune": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FtrdRetune"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FtrdSettings"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/pair-mode": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FtrdPairMode"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/pair-rules": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["FtrdPairRules"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/tickets": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FtrdTickets"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/advice": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FtrdAdvice"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/ftrd/decisions": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["FtrdDecisions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/waitlist/join": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Join the caller's account waitlist. A caller can have one active place per waitlist kind. */
-        post: operations["WaitlistJoin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/fxs/accounts/{acno}/pairs": {
         parameters: {
             query?: never;
@@ -631,8 +367,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Change one symbol's settings (SYMSTG, the DCA gates, ExternalRef), as the member screens do. Needs the Trade
-         *                 permission.
+         * Change one symbol's settings as the member's screens do: SymbolSettings (the symbol's settings, SYMSTG, each
+         *                 with its BUY and SELL side), the DCA gates and ExternalRef. Needs the Trade permission.
          */
         patch: operations["AccountPairSettings"];
         trace?: never;
@@ -812,6 +548,307 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fxs/accounts/{acno}/fadv/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PlexAdvisor's Review step for this account: what the next ask would send (its sections, their sizes and the
+         *                 exact text) and what it would cost. Kind is ON_DEMAND (Ask now, also when empty) or PLAN (Let AI choose); Syms are the
+         *                 pairs to send (empty: the scheduled selection). Nothing is sent or charged; TradePlex pays for the preview's market
+         *                 research. The preview expires in fifteen minutes. On every paid plan. Depth is STANDARD or DEEP (Max and Ultra plans
+         *                 only); empty: the account's default.
+         */
+        get: operations["FadvAskSrch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/fadv/asks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The account's PlexAdvisor asks, newest first, with their answers, decisions and charges (without the text
+         *                 sent).
+         */
+        get: operations["FadvAskList"];
+        put?: never;
+        /**
+         * Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask
+         *                 QUEUED; read it again (or follow the change feed) for its answer, usually in two to six minutes. The day's first ask is
+         *                 included; an extra ask is priced by its size and never charged more than its preview showed; a failed or cancelled ask
+         *                 is refunded. ACNO must match the route. Trade key and Idempotency-Key required.
+         */
+        post: operations["FadvAskMake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/fadv/asks/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One PlexAdvisor ask. With sent=true it also returns the exact text it sent and that text's readable context. An
+         *                 id from any other account is not found.
+         */
+        get: operations["FadvAskView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses
+         *                 the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the
+         *                 route. Trade key and Idempotency-Key required.
+         */
+        patch: operations["FadvAskPtch"];
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/fadv/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Undo the last applied PlexAdvisor answer: what it changed goes back. ACNO must match the route. Trade key and
+         *                 Idempotency-Key required.
+         */
+        post: operations["FadvAskRset"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/fadv/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The account's PlexAdvisor state: its settings, what its plan allows, the credits and today's asks, the pairs an
+         *                 ask can send, the running ask and the newest answer.
+         */
+        get: operations["FadvStgView"];
+        /**
+         * Save the account's PlexAdvisor settings: on or off, the advice time (UTC), the advice mode (REVIEW: advice waits
+         *                 for your Accept; AUTOPROTECT: protective actions apply by themselves), the review depth, the pairs left out of scheduled
+         *                 asks, the every-4-hours and paid re-asks, and the email and TradePlex bot notices. ACNO must match the route. Trade key and
+         *                 Idempotency-Key required; only the account owner's key may save.
+         */
+        put: operations["FadvStgEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read the account's PlexTrader and PlexAdvisor settings and state: the advice time, the advice mode, the paid
+         *                 switches, today's asks, the included review, the PlexAdvisor balance, the latest advice, the posture and the hourly records.
+         *                 The balance and every PlexAdvisor charge belong to TradePlex; no second wallet or advisor is used.
+         */
+        get: operations["FtrdView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch PlexTrader on the account: OFF, WATCH (it records what it would do and sends nothing) or ON. Watch and On
+         *                 need PlexTrader's trade modes granted to the account, an account PlexTrader may run on, and its breaker not tripped; On also
+         *                 needs a plan that includes PlexTrader. The switch moves each PlexTrader pair's DCA mode with it: Off and Watch put back the mode
+         *                 it had before, On sets the strategy's again. ACNO must match the route. Trade key and Idempotency-Key required.
+         */
+        post: operations["FtrdState"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/retune": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Retune the account from its strategy, as the Retune button does: PlexTrader's values on the account and its
+         *                 pairs go back to the strategy's. Refused when the account follows no strategy. ACNO must match the route. Trade key and
+         *                 Idempotency-Key required.
+         */
+        post: operations["FtrdRetune"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save the account's PlexTrader settings, as the member's PlexTrader page does; each field is described on the
+         *                 request. An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
+         */
+        post: operations["FtrdSettings"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/pair-mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set one pair's PlexTrader mode: OFF, WATCH, EXITS (it manages the pair's exits only) or FULL (it also opens
+         *                 trades). An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
+         */
+        post: operations["FtrdPairMode"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/pair-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Save one pair's rules: its own settings for each side and its entry rules, checked as the pair's settings are.
+         *                 An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
+         */
+        post: operations["FtrdPairRules"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/tickets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The account's pairs with their PlexTrader mode, and its open tickets with who manages each one's exits. */
+        get: operations["FtrdTickets"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/advice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The account's AI requests (asks) in PlexTrader's history, newest first, at most 200, each with its answer, outcome
+         *                 and credits.
+         */
+        get: operations["FtrdAdvice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * PlexTrader's latest decisions on the account, newest first, at most 300, each with the rule checks behind it. Only
+         *                 an account granted PlexTrader has them.
+         */
+        get: operations["FtrdDecisions"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fxs/accounts/{acno}/settings": {
         parameters: {
             query?: never;
@@ -820,8 +857,9 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The account's trading record: its settings (ACCSTG, the symbol template SYMSTG), mode and money. Exists from the
-         *                 account is added; until its first sync, live account data is empty.
+         * The account's trading record: its trading settings (ACCSTG), its symbol template (SYMSTG: the settings each new
+         *                 symbol starts with, each with its BUY and SELL side), its mode and its money. It exists from the moment the account is
+         *                 added; until the account's first sync, its live data is empty.
          */
         get: operations["AccountFxs"];
         put?: never;
@@ -830,9 +868,9 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Change the account's settings, as the member screens do, its three signal sets included; every change is written
-         *                 to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or SigHot) gives
-         *                 its Trading PIN in TrPin, as the member's own Ftrd settings do; an API key does not.
+         * Change the account's settings as the member's screens do, its three signal sets included; every change is
+         *                 written to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or
+         *                 SigHot) or Values gives its Trading PIN in TrPin, as the member's PlexTrader settings do; an API key does not.
          */
         patch: operations["AccountSettings"];
         trace?: never;
@@ -920,8 +958,8 @@ export interface paths {
         put?: never;
         /**
          * What applying a strategy to this account would change, per symbol, without changing anything. The strategy is
-         *                 one of your own or a TradePlex preset (list them with the strategies route). EA settings only: a strategy's Ftrd settings
-         *                 never travel through this API. Needs the Trade permission on the account.
+         *                 one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's
+         *                 PlexTrader settings never travel through this API. Needs the Trade permission on the account.
          */
         post: operations["AccountStrategyPreview"];
         delete?: never;
@@ -940,9 +978,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the strategy's settings, and a
-         *                 side that holds orders keeps what it must keep. The reply counts what changed and what was held. A strategy's Ftrd
-         *                 settings never travel this way: Ftrd is managed in TradePlex. Needs the Trade permission on the account.
+         * Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the
+         *                 strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was
+         *                 held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the
+         *                 account's PlexTrader routes. Needs the Trade permission on the account.
          */
         post: operations["AccountStrategyApply"];
         delete?: never;
@@ -1115,10 +1154,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Adopt open trades: every market position on the account that was opened outside TradePlex becomes TradePlex's own, keeping
+         * Adopt open trades: every open market trade on the account that was opened outside TradePlex becomes TradePlex's own, keeping
          *                 its ticket, lot, price and open time. TradePlex enables each trade's pair within the plan's pair limit (oldest trade first); a pair
          *                 that does not fit is refused whole and listed with its tickets. The broker TP and SL a trade holds are kept until its side gets
-         *                 an add or the symbol's TP or SL settings change. Send Preview true to see what would happen without writing anything. Send an
+         *                 a DCA order or the symbol's TP or SL settings change. Send Preview true to see what would happen without writing anything. Send an
          *                 Idempotency-Key: a retry returns the first answer. Needs the Trade permission and an EA of 2.38 or later.
          */
         post: operations["AdoptOpenTrades"];
@@ -1284,8 +1323,9 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description A side's money method. TP610 (Q505-A): number 7 (TP538's reversal martingale, then TP545's dynamic martingale) is
-         *                 retired with debt-driven sizing; it is never reused.
+         * @description A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
+         *                 (fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic martingale) is retired,
+         *                 with debt-driven sizing, and is never reused.
          * @enum {string}
          */
         AMode: "NONE" | "WDCA" | "GDCA" | "GRID" | "CONT" | "FIXD" | "COPY";
@@ -1296,7 +1336,9 @@ export interface components {
             Opts?: components["schemas"]["AMode"][] | null;
         };
         /**
-         * @description TP600 Q391-A: computed side behaviour; independent of the member's method.
+         * @description A side's behaviour as PlexTrader computes it, shown for information and independent of the member's method: NONE
+         *                 (Off), SEEK (Looking), WAIT (Waiting), PRESS (Pressing), HOLD (Holding), PROTECT (Protecting), RECOVER (Recovering), RECAP
+         *                 (Recapitulating) or DEFEND (Defending).
          * @enum {string}
          */
         BMode: "NONE" | "SEEK" | "WAIT" | "PRESS" | "HOLD" | "PROTECT" | "RECOVER" | "RECAP" | "DEFEND";
@@ -1334,12 +1376,13 @@ export interface components {
         /** @enum {string} */
         BrokerServerStatus: "Submitted" | "Verified" | "Retired";
         /**
-         * @description Public API settings patch. Account identity comes from the ACNO route. Every field is optional: absent leaves it as
-         *                 stored. SigCold, SigWarm and SigHot are the account's own signal sets (COLD, WARM and HOT), each replaced whole: per side the
-         *                 weakest signal (any step of the scale: BUY VSS-VSB, SELL mirrored VSB-VSS) and trend (any step of the scale, or null for Any)
-         *                 accepted, the lowest confidence, and on COLD and WARM a minimum score 0-10 (HOT has none). Each is checked as the member's own
-         *                 Ftrd settings are, and a change is written to the account log. A member session (the member's screens) that sends any of the
-         *                 three sets gives its Trading PIN in TrPin, as the member's own Ftrd settings do; an API key does not.
+         * @description Public API settings patch. The account comes from the ACNO in the route. Every field is optional: a field left out
+         *                 keeps its stored value. SigCold, SigWarm and SigHot are the account's own signal sets (COLD, WARM and HOT), each replaced
+         *                 whole: per side, the weakest signal accepted (any step of the scale: BUY from VSS to VSB, SELL mirrored from VSB to VSS) and
+         *                 the weakest trend (any step of the scale, or null for Any), the lowest confidence, and on COLD and WARM a minimum score from
+         *                 0 to 10 (HOT has none). Each set is checked as the member's PlexTrader settings are, and a change is written to the account
+         *                 log. A member session (the member's screens) that sends any of the three sets, or Values, gives its Trading PIN in TrPin,
+         *                 as the member's PlexTrader settings do; an API key does not.
          */
         CmdApiFxsAcctPatch: {
             Enabled?: boolean | null;
@@ -1358,8 +1401,8 @@ export interface components {
             Values?: components["schemas"]["DtoFtrdValues"];
         };
         /**
-         * @description T709 (Q257-A): press "Adopt open trades" for the account in the route. Preview returns what would happen and writes
-         *                 nothing. Send an Idempotency-Key: a second press with the same key returns the first answer.
+         * @description Press "Adopt open trades" for the account in the route. With Preview true, the reply shows what would happen and
+         *                 nothing is written. Send an Idempotency-Key: a second press with the same key returns the first answer.
          */
         CmdApiFxsAdopt: {
             Preview?: boolean;
@@ -1453,26 +1496,25 @@ export interface components {
             Depth?: components["schemas"]["FadvDepth"];
         };
         /**
-         * @description AskPtch: decide an answer pair by pair and its account block (Q848-A), or cancel a QUEUED ask. Anything accepted
-         *                 needs the Trading PIN (the member routes); a pair left out of Pairs stays as it is.
+         * @description Decide individual pair and account changes, or cancel a QUEUED ask. Anything accepted needs the Trading
+         *                 PIN (on the member routes); a change left out of Changes stays undecided.
          */
         CmdFadvAskPtch: {
             /** Format: int64 */
             ACNO?: number;
             AskId?: string | null;
-            /** @description Cancel the ask while it is QUEUED (refunded). Pairs and Account are ignored. */
+            /** @description Cancel the ask while it is QUEUED (refunded). Changes are ignored. */
             Cancel?: boolean;
-            Pairs?: components["schemas"]["DtoFadvPairDecision"][] | null;
-            Account?: components["schemas"]["FadvDecision"];
+            Changes?: components["schemas"]["DtoFadvChangeDecision"][] | null;
             TrPin?: string | null;
         };
-        /** @description AskRset: undo the last applied answer (FxsAcct.Fadv.UndoAskId). */
+        /** @description Undo the account's last applied answer (the ask whose CanUndo is true): what it changed goes back. */
         CmdFadvAskRset: {
             /** Format: int64 */
             ACNO?: number;
             TrPin?: string | null;
         };
-        /** @description StgEdit: save the account's Fadv settings. */
+        /** @description Save the account's PlexAdvisor settings. */
         CmdFadvStgEdit: {
             /** Format: int64 */
             ACNO?: number;
@@ -1480,7 +1522,10 @@ export interface components {
         };
         CmdFtrdAutoSettings: {
             HedgeOn?: boolean | null;
-            /** @description TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down"; null leaves it. */
+            /**
+             * @description "Let PlexTrader size my lot down". On: while the account's engine is CORE, a fixed lot above the risk budget is sized
+             *                 down; off: it is refused. Null leaves it.
+             */
             FtrdLotSizeDown?: boolean | null;
             Values?: components["schemas"]["DtoFtrdValues"];
             ResetDrawdown?: boolean;
@@ -1502,25 +1547,26 @@ export interface components {
             CurrencyNetTrades?: number | null;
             /**
              * Format: double
-             * @description TP610 Q508-A: the daily and weekly profit targets, % of the equity at the broker day's (week's) start; empty or 0 is
-             *                 off. Account values, sent with every save as the currency limit is.
+             * @description The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
+             *                 broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
+             *                 leaves one empty turns it off.
              */
             DayTargetPct?: number | null;
             /** Format: double */
             WeekTargetPct?: number | null;
             /**
              * Format: int32
-             * @description TP610 Q512-A: the most pairs Ftrd may hold trades on at once; empty or 0 is no cap.
+             * @description The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
              */
             MaxOpenPairs?: number | null;
             /**
-             * @description TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on the account; when sent it is saved alone (the rest
-             *                 of the command is not applied), logged with the actor. Null leaves it.
+             * @description Admin only. Turn DCA off (true) or back on (false) on the account. When sent, it is saved alone (the rest of the
+             *                 command is not applied) and logged with who changed it. Null leaves it.
              */
             DcaOff?: boolean | null;
             /**
              * Format: double
-             * @description T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL); 0 or empty turns it off.
+             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
              */
             DAYSL?: number | null;
             /** Format: double */
@@ -1531,19 +1577,20 @@ export interface components {
             AvgMode?: components["schemas"]["TMode"];
             /**
              * Format: double
-             * @description T709 (Q375-A): risk a trade per side, the account template's and every one of its pairs'; null leaves it.
+             * @description Risk a trade per side, in % of equity (BRISK for BUY, SRISK for SELL): set on the account's symbol template and on
+             *                 every one of its pairs. Null leaves it.
              */
             BRISK?: number | null;
             /** Format: double */
             SRISK?: number | null;
             /**
              * Format: int32
-             * @description Minutes between DCA requests or adds on one side; null leaves it.
+             * @description Minutes between two DCA orders on one side, DCA requests included; null leaves it.
              */
             DCACooloffMins?: number | null;
             /**
-             * @description T709: the methods Ftrd may choose per side (never COPY), the account template's and every one of its pairs'
-             *                 (SYMSTG.BALLOWED / SALLOWED); null leaves them.
+             * @description The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
+             *                 symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
              */
             BALLOWED?: components["schemas"]["AMode"][] | null;
             SALLOWED?: components["schemas"]["AMode"][] | null;
@@ -1552,15 +1599,17 @@ export interface components {
             FtrdPairDefaults?: components["schemas"]["FxsFtrdStgPair"];
             /**
              * Format: double
-             * @description Q446-A: the opening lot per side (lots).
+             * @description The opening lot per side, in lots (BNLOT for BUY, SNLOT for SELL), on the account's symbol template. Null leaves
+             *                 it.
              */
             BNLOT?: number | null;
             /** Format: double */
             SNLOT?: number | null;
             /**
              * Format: double
-             * @description Q446-A: the ladder per side: level gap (% beyond the previous fill), level multiplier, most levels, group gap (%),
-             *                 group multiplier, most groups.
+             * @description The ladder per side: level gap (BLGP / SLGP, % beyond the previous fill), level multiplier (BLMUL / SLMUL), most
+             *                 levels (BLMAX / SLMAX), group gap (BGGP / SGGP, %), group multiplier (BGMUL / SGMUL) and most groups (BGMAX /
+             *                 SGMAX).
              */
             BLGP?: number | null;
             /** Format: double */
@@ -1587,14 +1636,15 @@ export interface components {
             SGMAX?: number | null;
             /**
              * Format: double
-             * @description Q446-A: TP per side (% beyond the set's average; 0 = no TP).
+             * @description TP per side (BTPP / STPP), in % beyond the set's average price (the trades the TP covers); 0 is no TP.
              */
             BTPP?: number | null;
             /** Format: double */
             STPP?: number | null;
             /**
              * Format: double
-             * @description Q446-A: TS per side (% of the TP money) and its on/off (trailing from the TP).
+             * @description TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
+             *                 TP).
              */
             BTSP?: number | null;
             /** Format: double */
@@ -1607,8 +1657,8 @@ export interface components {
             STRAIL?: boolean | null;
             /**
              * Format: double
-             * @description TP545 (TP538 Q914-A): the early trail per side, % of the set's TP distance: the start (BETAP / SETAP; 0 = off) and
-             *                 the distance the SL field then trails by (BETDP / SETDP). No TP, no early trail.
+             * @description The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and the distance the SL
+             *                 then trails by (BETDP / SETDP). No TP, no early trail.
              */
             BETAP?: number | null;
             /** Format: double */
@@ -1619,24 +1669,25 @@ export interface components {
             SETDP?: number | null;
             /**
              * Format: double
-             * @description Q446-A: FIXD's reward ratio per side (the TP as a multiple of the SL).
+             * @description The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL.
              */
             BFRATIO?: number | null;
             /** Format: double */
             SFRATIO?: number | null;
             /**
              * Format: double
-             * @description Q446-A: the SL a new trade starts with per side (%); 0 is off (Ftrd's fallback SL applies).
+             * @description The SL a new trade starts with per side (BSLP / SSLP), in %; 0 is off (PlexTrader's fallback SL then
+             *                 applies).
              */
             BSLP?: number | null;
             /** Format: double */
             SSLP?: number | null;
-            /** @description Q446-A: the hard SL per side (the SL sits on the order at the broker). */
+            /** @description The hard SL per side (BHRSL / SHRSL): the SL sits on the order at the broker. */
             BHRSL?: boolean | null;
             SHRSL?: boolean | null;
             /**
-             * @description Q446-A: pending orders (USEPO), descending lots (USEDESC) and its multiple per side (BDMUL / SDMUL, × the opening
-             *                 lot), and DCAEXP (TradePlex's DCA exponent).
+             * @description Pending orders (USEPO), descending lots (USEDESC) and its multiple per side (BDMUL / SDMUL, times the opening lot),
+             *                 and TradePlex's DCA exponent (DCAEXP).
              */
             USEPO?: boolean | null;
             USEDESC?: boolean | null;
@@ -1654,7 +1705,7 @@ export interface components {
             State?: string | null;
             TrPin?: string | null;
         };
-        /** @description T701 (Q2-B): set one pair's Ftrd mode. */
+        /** @description Set one pair's PlexTrader mode: OFF, WATCH, EXITS or FULL. */
         CmdFtrdPairMode: {
             /** Format: int64 */
             ACNO?: number;
@@ -1663,9 +1714,9 @@ export interface components {
             TrPin?: string | null;
         };
         /**
-         * @description T701 (Q8-A): edit one pair's rules. T709 (Q396-A): the pair's own settings (its per-side TP, SL, TS, opening lot, ladder,
-         *                 trailing and hard SL, and its EntMode / AvgMode) are sent as a partial SYMSTG, checked as the pair's settings are; the entry
-         *                 rules keep only the FinNews filter.
+         * @description Edit one pair's rules. The pair's own settings (its per-side TP, SL, TS, opening lot, ladder, trailing and hard SL, and
+         *                 its EntMode / AvgMode) are sent as a partial SYMSTG (the pair's symbol settings, with fields for its BUY and SELL side) and
+         *                 checked as the pair's settings are. The entry rules (Entry) carry the FinNews filter, the Trend guard and TA-Guard.
          */
         CmdFtrdPairRules: {
             Values?: components["schemas"]["DtoFtrdValues"];
@@ -1675,11 +1726,11 @@ export interface components {
             SYMSTG?: components["schemas"]["DtoEASymStg"];
             Entry?: components["schemas"]["FxsFtrdEntryRules"];
             TrPin?: string | null;
-            /** @description T709 incident (Q459-A): the member saw the trades this save's SL would close now and confirms it. */
+            /** @description The member saw the open trades this save's SL would close now, and confirms it. */
             ConfirmClose?: boolean;
             /**
-             * @description TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on this pair; when sent it is saved alone (the rest of
-             *                 the command is not applied), logged with the actor. Null leaves it.
+             * @description Admin only. Turn DCA off (true) or back on (false) on this pair. When sent, it is saved alone (the rest of the
+             *                 command is not applied) and logged with who changed it. Null leaves it.
              */
             DcaOff?: boolean | null;
         };
@@ -1707,8 +1758,8 @@ export interface components {
             SYMSTG?: components["schemas"]["DtoEASymStg"];
         };
         /**
-         * @description Edit one ticket's own exits (MOD). TrailPercent is the ticket's own TS, % of its TP money (T701 Q3-A): null keeps
-         *                 the ticket's current TS (while it keeps a TP), 0 clears it.
+         * @description Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of the profit its
+         *                 TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
          */
         CmdFxsModify: {
             /** Format: int64 */
@@ -1736,15 +1787,22 @@ export interface components {
             PreviewOnly?: boolean | null;
         };
         /**
-         * @description TP496 Q285-A: a strategy's Ftrd settings as a save sends them. Sent, its two parts replace the strategy's limits and
-         *                 pair defaults (a null part or a null field is then not part of the strategy and never travels); not sent, both stay as they are.
-         *                 T709: Protection (SL or DCA, the ladder) is the strategy's preference; null leaves it.
+         * @description A strategy's PlexTrader settings as a save sends them. Sent, its two parts (Limits and PairDefaults) replace the
+         *                 strategy's limits and pair defaults: a null part or a null field is then not part of the strategy and never travels to its
+         *                 accounts. Not sent, both stay as they are.
          */
         CmdFxsStgFtrd: {
             Limits?: components["schemas"]["FxsFtrdStgLimits"];
             PairDefaults?: components["schemas"]["FxsFtrdStgPair"];
             Camp?: components["schemas"]["FxsCamp"];
         };
+        /**
+         * @description Creates a strategy. CopyFrom starts it as a copy of a strategy the caller can see (a preset or
+         *                 one of its own): its settings, its PlexTrader block and its switches; the name and any ACCSTG (the account settings), SYMSTG
+         *                 (the symbol template) or Ftrd sent then apply on top. Without it the strategy starts from TradePlex's
+         *                 defaults and the fields sent. Every number a strategy holds is a range (Min, Def, Max), the DCA cool-off too, and the three
+         *                 signal sets travel whole. A field or set not sent keeps the copied strategy's value, or TradePlex's preset at the risk level.
+         */
         CmdFxsStgMake: {
             StratName?: string | null;
             RiskLev?: components["schemas"]["FxsRiskLev"];
@@ -1764,9 +1822,11 @@ export interface components {
             TrPin?: string | null;
         };
         /**
-         * @description Edits a strategy: each field sent replaces the stored one (a range whole; a set whole). Clear names
-         *                 the nullable ranges to empty (back to "not part of the strategy"): ACCSTG.<field> or SYMSTG.<field> of a range field, since a
-         *                 null in ACCSTG / SYMSTG means "unchanged". TrPin: the member's Trading PIN (the member routes ask it).
+         * @description Edits a strategy: each field sent replaces the stored one (a range or a signal set is replaced whole).
+         *                 Clear lists the ranges to empty, so they are no longer part of the strategy, each written as
+         *                 ACCSTG.<field> (the account settings) or SYMSTG.<field> (the symbol template): a null inside ACCSTG or SYMSTG
+         *                 means "unchanged", so Clear is how to empty one. TrPin: the member's Trading PIN, which the member's own
+         *                 screens ask for.
          */
         CmdFxsStgPatch: {
             StratName?: string | null;
@@ -1807,9 +1867,9 @@ export interface components {
             RequestId?: string | null;
         };
         /**
-         * @description TP571 Q144-A: start the member's one free demo. A listed server (BrokerServerId) or a typed one (ServerName and an
-         *                 optional private AccessPoint), any environment. On a server that is not a known demo server RiskAccepted must be true: the
-         *                 member ticked "I accept the risk" under the red warning, and the server records the tick and its time.
+         * @description Start the member's one free demo, on a listed server (BrokerServerId) or a typed one (ServerName and an optional
+         *                 private AccessPoint), in any environment. On a server that is not a known demo server, RiskAccepted must be true: the member
+         *                 ticked "I accept the risk" under the red warning, and the server records the tick and its time.
          */
         CmdMemberDemoMake: {
             Platform?: string | null;
@@ -1948,9 +2008,9 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description What the pair's settings do with one side after adoption (adoption never changes AvgMode): its averaging mode, the next
-         *                 level the side would add, the price that add triggers at (a % beyond the newest fill), and whether today's price is already
-         *                 past it, so an automatic add would follow at once.
+         * @description What the pair's settings do with one side after adoption (adoption never changes AvgMode): its averaging mode, the side's
+         *                 next DCA level, the price its DCA order triggers at (a % beyond the newest fill), and whether today's price is already past
+         *                 it, so an automatic DCA order would follow at once.
          */
         DtoApiFxsAdoptSide: {
             AvgMode?: string | null;
@@ -2097,7 +2157,10 @@ export interface components {
             Environment?: components["schemas"]["BrokerServerEnvironment"];
             Status?: components["schemas"]["BrokerServerStatus"];
             BrokerName?: string | null;
-            /** @description TP571 Q144-A: a known demo server (DemoRules.IsKnownDemoServer); the demo needs no risk tick on it. */
+            /**
+             * @description True for a known demo server: a demo server that TradePlex lists by hand or has verified, and has not retired.
+             *                 A demo on it needs no risk tick.
+             */
             KnownDemo?: boolean;
         };
         DtoBrokerServerSearchIReadOnlyListResPonse: {
@@ -2211,7 +2274,8 @@ export interface components {
             SADDCAP?: number | null;
             /**
              * Format: double
-             * @description TP545: the early trail (start, distance; % of the TP distance). The sync sends them to EA 2.44 or later only.
+             * @description The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
+             *                 as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
              */
             BETAP?: number | null;
             /** Format: double */
@@ -2222,7 +2286,10 @@ export interface components {
             SETDP?: number | null;
             BHRSL?: boolean | null;
             SHRSL?: boolean | null;
-            /** @description TP529: BUY/SELL break-even requests, bound to the named broker tickets. Not editable settings. */
+            /**
+             * @description BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to. These are requests,
+             *                 not editable settings.
+             */
             BBE?: number[] | null;
             SBE?: number[] | null;
             T646B?: boolean | null;
@@ -2288,12 +2355,12 @@ export interface components {
              */
             Chars?: number;
             /**
-             * @description What Fadv reads, section by section, in order. Each names where its readable view is: a key of ContextJson
+             * @description What PlexAdvisor reads, section by section, in order. Each names where its readable view is: a key of ContextJson
              *                 (Ask, Account, MarketClimate, Readings, News, MayChange), one pair (Account.Pairs[SYM]), or the instructions (the text of
              *                 Input around ContextJson).
              */
             Sections?: components["schemas"]["DtoFadvSection"][] | null;
-            /** @description The exact text Fadv reads. */
+            /** @description The exact text PlexAdvisor reads. */
             Input?: string | null;
             /** @description The readable context inside Input. */
             ContextJson?: string | null;
@@ -2310,9 +2377,14 @@ export interface components {
             errors?: string[] | null;
             chksum?: string | null;
         };
+        DtoFadvChangeDecision: {
+            SYM?: string | null;
+            Field?: string | null;
+            Decision?: components["schemas"]["FadvDecision"];
+        };
         /**
-         * @description What an ask costs the member (Q849-B): the day's included ask is free; an extra ask is priced by size; a Let AI
-         *                 choose plan keeps its credit action's price.
+         * @description What an ask costs the member: the day's included review is free; another standard review has a flat price; another
+         *                 deep review is priced by its size; a Let AI choose plan has its own fixed price.
          */
         DtoFadvCharge: {
             Depth?: components["schemas"]["FadvDepth"];
@@ -2324,7 +2396,7 @@ export interface components {
             Staff?: boolean;
             /**
              * Format: double
-             * @description The member's Fadv credits now.
+             * @description The member's AI credit balance for PlexAdvisor now.
              */
             Balance?: number;
             /** Format: int32 */
@@ -2336,13 +2408,17 @@ export interface components {
              * @description When today's included ask was used; null while it is still free.
              */
             IncludedAt?: string | null;
-            /** @description One line for the member: "Included: the first ask of the day", "25 Fadv credits". */
+            /**
+             * @description One line for the member, such as "Included: the first review of the day", "25 AI credits", "No charge" or
+             *                 "Staff: no charge".
+             */
             Words?: string | null;
         };
         /**
-         * @description The staff panel's estimate (Q849-B, Q850-C): input tokens = characters ÷ 4; expected output = the average output of
-         *                 this account's last 10 completed asks (2,500 when there are none); the prompt's model prices from TradePlex's key price list;
-         *                 plus the research cap. Credits = ceil(TotalUsd × Markup ÷ CreditUsd).
+         * @description The staff panel's estimate of what the AI request costs. EstInTok is the request's size: its characters divided by 4.
+         *                 EstOutTok is the expected output: the average of this account's last 10 completed asks (2,500 when there are none). Both are
+         *                 priced at the AI service's rates on TradePlex's price list, and the research cap (ResearchUsd) is added. SizeCredits is TotalUsd
+         *                 times Markup, divided by CreditUsd, rounded up. A standard review's estimate carries its flat price instead.
          */
         DtoFadvEstimate: {
             PromptKey?: string | null;
@@ -2375,7 +2451,7 @@ export interface components {
             OutUsd?: number;
             /**
              * Format: double
-             * @description The model cost, input and output.
+             * @description The estimated AI cost in USD of the input and output, without the research cap.
              */
             EstUsd?: number;
             /** Format: double */
@@ -2392,17 +2468,17 @@ export interface components {
             SizeCredits?: number;
             /**
              * Format: int32
-             * @description Bytes the request takes on the wire to FinApi, and FinApi's body limit.
+             * @description The request's size in bytes as sent to the AI service (BodyLimit is the most the AI service accepts).
              */
             WireBytes?: number;
             /** Format: int32 */
             BodyLimit?: number;
         };
-        /** @description The Ftrd page's one Fadv line (TP538 §2.1): mode, newest status, waiting count, last applied time. */
+        /** @description The PlexTrader page's one PlexAdvisor line: mode, newest status, waiting count, last applied time. */
         DtoFadvLine: {
-            /** @description Fadv is enabled and the account's plan allows it. */
+            /** @description PlexAdvisor is on and the account's plan allows it. */
             On?: boolean;
-            /** @description TP610 Q511-A: REVIEW or AUTOPROTECT. */
+            /** @description REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). */
             Mode?: string | null;
             Manual?: boolean;
             Status?: components["schemas"]["FadvAskStatus"];
@@ -2415,20 +2491,19 @@ export interface components {
             LastAppliedAt?: string | null;
             RsCap?: components["schemas"]["FxsFadvCap"];
         };
-        DtoFadvPairDecision: {
-            SYM?: string | null;
-            Decision?: components["schemas"]["FadvDecision"];
-        };
         /** @description A pair's view of the exact reviewed context, retaining every value and the source timestamps. */
         DtoFadvPairPayload: {
             Symbol?: string | null;
             Blocks?: components["schemas"]["DtoFadvPayloadBlock"][] | null;
         };
-        /** @description Step 1's row: one pair Ftrd trades on the account. */
+        /**
+         * @description One row of the pairs an ask picks from (step 1): one of the account's enabled pairs, with PlexTrader's mode on
+         *                 it.
+         */
         DtoFadvPairRow: {
             SYM?: string | null;
             SYM6?: string | null;
-            /** @description Ftrd's mode on the pair: OFF, WATCH, EXITS or FULL. */
+            /** @description PlexTrader's mode on the pair: OFF, WATCH, EXITS or FULL. */
             Mode?: string | null;
             BuyMethod?: string | null;
             SellMethod?: string | null;
@@ -2441,11 +2516,14 @@ export interface components {
             ConfidenceBand?: string | null;
             /** Format: int32 */
             OpenTrades?: number;
-            /** @description Ftrd's last refusal or action on the pair, when it has one. */
+            /**
+             * @description Why PlexTrader is not opening a trade on the pair now (the BUY side's reason, else the SELL side's); null when
+             *                 there is none.
+             */
             LastAction?: string | null;
             /** @description The pair is in the scheduled selection (not in Fadv.ExcludedSymbols). */
             Scheduled?: boolean;
-            /** @description Fadv can send this pair (Ftrd is Watch, Exits only or PlexTrader on it). */
+            /** @description PlexAdvisor can send this pair: PlexTrader's mode on it is WATCH, EXITS or FULL. */
             Sendable?: boolean;
         };
         DtoFadvPayloadBlock: {
@@ -2457,6 +2535,9 @@ export interface components {
              * @description Time the context was assembled, distinct from a source's AsOf.
              */
             ObservedAt?: string | null;
+            /** Format: int32 */
+            WindowSeconds?: number | null;
+            Status?: string | null;
             /** @description Shared news is matched to the selected currency terms, not attributed to this pair alone. */
             Shared?: boolean;
             Values?: unknown;
@@ -2471,29 +2552,29 @@ export interface components {
             SYM?: string | null;
         };
         /**
-         * @description StgView: what the Fadv page needs about one account before an ask: the settings, the entitlement, the credits and
-         *                 the day's count, the pairs to tick, the running task and the newest answer.
+         * @description What the PlexAdvisor page needs about one account before an ask: the settings, the entitlement, the credits and the
+         *                 day's count, the pairs to tick, the running ask and the newest answer.
          */
         DtoFadvState: {
             /** Format: int64 */
             ACNO?: number;
             Login?: string | null;
-            /** @description The account's plan allows Fadv (every paid plan), or the viewer is staff. */
+            /** @description The account's plan allows PlexAdvisor (every paid plan), or the account's owner is staff. */
             Allowed?: boolean;
             Staff?: boolean;
-            /** @description TP571: the account's plan by name (Pro, Max, Ultra); empty without a paid seat. */
+            /** @description The account's plan by name (Pro, Max, Ultra); empty without a paid seat. */
             Plan?: string | null;
-            /** @description TP571: the plan has deep reviews (Max, Ultra), or the account's owner is staff. */
+            /** @description The plan has deep reviews (Max, Ultra), or the account's owner is staff. */
             DeepAllowed?: boolean;
             IncludedDepth?: components["schemas"]["FadvDepth"];
             /**
              * Format: double
-             * @description TP571: what a standard review costs, and how many pairs it reads at most.
+             * @description What a standard review costs, in credits; StandardMaxPairs is how many pairs it reads at most.
              */
             StandardCredits?: number;
             /** Format: int32 */
             StandardMaxPairs?: number;
-            /** @description Why Fadv cannot run on this account; null when it can. */
+            /** @description Why PlexAdvisor cannot run on this account; null when it can. */
             OffReason?: string | null;
             Settings?: components["schemas"]["DtoFadvStg"];
             /** Format: double */
@@ -2517,7 +2598,8 @@ export interface components {
             ShowCost?: boolean;
             /**
              * Format: double
-             * @description Q849-B: the size price's parts, for the page's "about N credits" lines.
+             * @description The markup of the price by size (with CreditUsd, one credit's worth in USD), for the page's "about N credits"
+             *                 lines.
              */
             CostMarkup?: number;
             /** Format: double */
@@ -2537,27 +2619,31 @@ export interface components {
             errors?: string[] | null;
             chksum?: string | null;
         };
-        /** @description The member's Fadv settings (FxsAcct.Fadv): what StgEdit writes. Counters and times are never taken from it. */
+        /**
+         * @description The member's PlexAdvisor settings on the account: what saving the settings writes. Counters and times are never
+         *                 taken from it.
+         */
         DtoFadvStg: {
             Enabled?: boolean;
             /** @description When the day's included ask runs, UTC, HH:mm. */
             AdviceTime?: string | null;
-            /** @description TP610 Q511-A: REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). */
+            /** @description REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). */
             AdviceMode?: string | null;
             EveryFourHours?: boolean;
             PaidReasks?: boolean;
             Manual?: boolean;
             /** @description The pairs left out of scheduled asks. */
             ExcludedSymbols?: string[] | null;
-            /** @description Q851-A: email the member when an answer is ready, applied or failed. */
+            /** @description Email the member when an answer is ready, applied or failed. */
             NotifyEmail?: boolean;
-            /** @description Q851-A: tell the member on the TradePlex bot (Telegram). */
+            /** @description Tell the member on the TradePlex bot (Telegram). */
             NotifyBot?: boolean;
             Depth?: components["schemas"]["FadvDepth"];
         };
         /**
-         * @description One ask in the member's Ftrd history. Refunded: its credits came back (a failed run, or a plan the check refused);
-         *                 ApiCredits and AiCredits still say what it was charged. Staff: asked by a staff member, so nothing was charged (T703 Q48-B).
+         * @description One AI request (an ask) in the member's PlexTrader history. Refunded: its credits came back (a failed run, or a plan
+         *                 the check refused); ApiCredits and AiCredits still say what it was charged. Staff: asked by a staff member, so nothing was
+         *                 charged.
          */
         DtoFcAdviceSummary: {
             Id?: string | null;
@@ -2643,7 +2729,8 @@ export interface components {
             TradingLevel?: number;
             /**
              * Format: double
-             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             * @description The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+             *                 why.
              */
             RssCeiling?: number;
             TradingLevelWhy?: string | null;
@@ -2683,7 +2770,7 @@ export interface components {
             DdMeasure?: string | null;
             /** Format: int32 */
             CurrencyNetTrades?: number | null;
-            /** @description TP610 Q507-A: an admin turned DCA off on the account (FxsFtrdAutoSettings.DcaOff). */
+            /** @description An admin turned DCA off on the account: no DCA order goes in on any of its pairs. */
             DcaOff?: boolean;
             CurrencyLean?: {
                 [key: string]: number;
@@ -2691,7 +2778,8 @@ export interface components {
             CurrencyLeanError?: string | null;
             /**
              * Format: double
-             * @description TP610 Q508-A, Q512-A: the account's profit targets and maximum of pairs (null: off), and where they stand.
+             * @description The account's daily and weekly profit targets (DayTargetPct, WeekTargetPct) and its maximum of pairs
+             *                 (MaxOpenPairs); null is off. Target says where they stand.
              */
             DayTargetPct?: number | null;
             /** Format: double */
@@ -2701,7 +2789,8 @@ export interface components {
             Target?: components["schemas"]["DtoFtrdTarget"];
             /**
              * Format: double
-             * @description T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL): Ftrd's Stop new trades at stage; 0 or empty is off.
+             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG): the stage at which PlexTrader stops
+             *                 new trades. 0 or empty is off.
              */
             DAYSL?: number | null;
             /** Format: double */
@@ -2714,7 +2803,7 @@ export interface components {
             AvgMode?: components["schemas"]["TMode"];
             /**
              * Format: int32
-             * @description Minutes between the terminal's DCA requests or adds on one side (sent as DCATGMINS).
+             * @description Minutes between two DCA orders on one side, the terminal's DCA requests included (sent as DCATGMINS).
              */
             DCACooloffMins?: number;
             SYMSTG?: components["schemas"]["DtoFxsStgSymStg"];
@@ -2723,7 +2812,11 @@ export interface components {
             Posture?: components["schemas"]["FtrdPosture"];
             PostureWhy?: string | null;
             HedgeOn?: boolean;
-            /** @description TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down" (FxsAcct.FtrdLotSizeDown). */
+            /**
+             * @description "Let PlexTrader size my lot down". On: while the account's engine is CORE, the member's fixed lot is a maximum,
+             *                 sized down (to the broker's lot step) to what the risk budget allows. Off: a lot above the budget is refused with the
+             *                 reason.
+             */
             LotSizeDown?: boolean;
             HourlyRecords?: components["schemas"]["DtoFtrdAutoDecision"][] | null;
             Strategy?: components["schemas"]["DtoFxsStg"];
@@ -2741,7 +2834,7 @@ export interface components {
             LookAt?: string;
             Trigger?: string | null;
             Model?: string | null;
-            /** @description The rule checks behind the decision, per pair and side (no model call). */
+            /** @description The rule checks behind the decision, per pair and side (no AI request). */
             RulesJson?: string | null;
             /** Format: int32 */
             InputTokens?: number;
@@ -2794,7 +2887,7 @@ export interface components {
             Mfe?: number;
             SetupTags?: string[] | null;
             Lesson?: string | null;
-            /** @description T701 (Q7-A): OPENED or MANAGED. */
+            /** @description OPENED (PlexTrader opened the trade) or MANAGED (PlexTrader set its exits). */
             Role?: string | null;
         };
         DtoFtrdAutoPair: {
@@ -2812,8 +2905,8 @@ export interface components {
             BuyEntryWait?: string | null;
             SellEntryWait?: string | null;
             /**
-             * @description TP610 W1-4: why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold
-             *                 and silver budget used"), the same judgement as the admin's eligibility report (FtrdEligibility).
+             * @description Why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold and silver
+             *                 budget used"), the same judgement as the admin's eligibility report.
              */
             Why?: string | null;
             SYM?: string | null;
@@ -2824,17 +2917,23 @@ export interface components {
             /** Format: double */
             SellOpenLots?: number;
             /**
-             * @description T709 Q446-A: nothing open on either side (the pair's counts, FxsPairDefaults.NothingOpen), so a settings save
-             *                 carries the pair defaults it sends to this pair; a pair holding trades keeps its own.
+             * @description Nothing is open on either side of the pair, so a settings save carries the pair defaults it sends to this pair; a
+             *                 pair holding trades keeps its own.
              */
             Flat?: boolean;
-            /** @description T701 (Q2-B): OFF, WATCH (Watch, TP523 Q556-A: recorded only), EXITS (Exits only) or FULL (PlexTrader). */
+            /**
+             * @description The pair's PlexTrader mode: OFF; WATCH (Watch: PlexTrader records what it would do and sends nothing); EXITS (Exits
+             *                 only: PlexTrader manages the exits of the pair's trades); or FULL (PlexTrader, which also opens trades).
+             */
             Mode?: string | null;
-            /** @description TP610 Q507-A: an admin turned DCA off on this pair (FxsFtrdPair.DcaOff). */
+            /** @description An admin turned DCA off on this pair: no DCA order goes in on it. */
             DcaOff?: boolean;
             Entry?: components["schemas"]["FxsFtrdEntryRules"];
             SYMSTG?: components["schemas"]["DtoEASymStg"];
-            /** @description Ftrd's own stance, overridden by live enabled Fadv advice for a selected pair. */
+            /**
+             * @description The stance PlexTrader trades by on this pair: its own stance (OwnStance), narrowed by PlexAdvisor's stance while that
+             *                 is in force (PlexAdvisor on, the pair selected for it, its stance not lapsed). PlexAdvisor's stance never widens it.
+             */
             Stance?: string | null;
             /** Format: date-time */
             StanceUntil?: string | null;
@@ -2842,8 +2941,8 @@ export interface components {
             Condition?: string | null;
             ConditionWhy?: string | null;
             /**
-             * @description TP538: the pair's fields Fadv set that still hold Fadv's value (the Ftrd page marks them "Set by Fadv"),
-             *                 with the answer that set them.
+             * @description The pair's fields PlexAdvisor set that still hold PlexAdvisor's value (the PlexTrader page marks them "Set by
+             *                 PlexAdvisor"), with the answer that set them.
              */
             Advised?: components["schemas"]["FxsFtrdAdvised"][] | null;
             /**
@@ -2858,15 +2957,16 @@ export interface components {
             BrokerMaxLot?: number | null;
             Tickets?: components["schemas"]["DtoFtrdTicket"][] | null;
             /**
-             * @description T709 incident (Q459-A): the SL changes TradePlex holds back on this pair because they would close open trades at once,
-             *                 one per side, each with the trades it would close and their P/L now; Confirm (Trading PIN) sends one, Discard puts the side's
-             *                 settings back to what the EA has.
+             * @description The SL changes TradePlex holds back on this pair because they would close open trades at once, one per side, each with
+             *                 the trades it would close and their P/L now. Confirm (with the Trading PIN) sends one; Discard puts the side's settings back
+             *                 to what the EA has.
              */
             SlHolds?: components["schemas"]["FxsSlHold"][] | null;
             /**
              * Format: int32
-             * @description T709 incident (Q460-C): the open trades on each side Ftrd does not own (trades TradePlex does not own, adopted ones not
-             *                 handed over, Telegram copies, tickets taken back). While a side holds any, it takes no SL; Hand to Ftrd hands them over.
+             * @description How many open trades on each side (BuySlOff for BUY, SellSlOff for SELL) PlexTrader does not own: trades TradePlex
+             *                 does not own, adopted trades not handed over, Telegram copies and tickets taken back. While a side holds any, it takes no
+             *                 SL; Hand to PlexTrader hands them over.
              */
             BuySlOff?: number;
             /** Format: int32 */
@@ -2903,9 +3003,9 @@ export interface components {
             Mode?: string | null;
         };
         /**
-         * @description TP610 Q508-A, Q512-A: where the account's profit targets and maximum of pairs stand, for the Ftrd page: the period's P/L against
-         *     each target that is on (the sync's last measure, in the account's currency), the latch while a target holds new trades, and the
-         *     pairs holding Ftrd trades.
+         * @description Where the account's profit targets and maximum of pairs stand, for the PlexTrader page: the period's P/L against each target
+         *     that is on (the last sync's measure, in the account's currency), the latch while a target holds new trades, and the pairs
+         *     holding PlexTrader trades.
          */
         DtoFtrdTarget: {
             /** Format: double */
@@ -2919,7 +3019,7 @@ export interface components {
             /** Format: date-time */
             MeasuredAt?: string | null;
             Currency?: string | null;
-            /** @description DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise. */
+            /** @description DAY or WEEK while a reached target holds PlexTrader's new trades; null otherwise. */
             Latched?: string | null;
             /** Format: date-time */
             LatchedAt?: string | null;
@@ -2932,11 +3032,11 @@ export interface components {
             Why?: string | null;
             /**
              * Format: int32
-             * @description The pairs holding Ftrd trades now.
+             * @description How many pairs hold PlexTrader trades now.
              */
             OpenPairs?: number;
         };
-        /** @description T701 (Q5-B, Q6-A): an open ticket and who manages its exits. */
+        /** @description An open ticket and who manages its exits. */
         DtoFtrdTicket: {
             /** Format: int64 */
             TID?: number;
@@ -2954,15 +3054,18 @@ export interface components {
             TrailPercent?: number;
             /** @description FTRD, MEMBER (the member took it back), SIGNAL (a Telegram copy, never managed) or OFF (the pair is Off). */
             Manager?: string | null;
-            /** @description OPENED when Ftrd opened it, MANAGED when Ftrd set its exits. */
+            /** @description OPENED when PlexTrader opened it, MANAGED when PlexTrader set its exits. */
             Role?: string | null;
             ExitsSet?: boolean;
             ExitError?: string | null;
-            /** @description T709: TradePlex adopted this trade from outside; true until Let Ftrd manage hands it over. */
+            /**
+             * @description TradePlex adopted this trade from outside. It stays true; AdoptedHanded turns true once Let PlexTrader manage hands
+             *                 it over.
+             */
             Adopted?: boolean;
             AdoptedHanded?: boolean;
         };
-        /** @description T701: the account's pairs with their Ftrd mode and the open tickets, for the trade lists and trade window. */
+        /** @description The account's pairs with their PlexTrader mode, and the open tickets, for the trade lists and the trade window. */
         DtoFtrdTicketsView: {
             /** Format: int64 */
             ACNO?: number;
@@ -3007,9 +3110,9 @@ export interface components {
             TrendGuard?: components["schemas"]["TrendGuardBotPick"];
             TaGuard?: components["schemas"]["TaGuardBotPick"];
             /**
-             * @description TP545 (Q930-A): on / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL, each side's TP / TS
-             *                 switch (on: the TP arms a TS, no broker TP; off: a hard TP). Fixed: only the member; My range (Opts) or Strategy: Fadv
-             *                 and Ftrd (by the camp or the posture) may flip it.
+             * @description On / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL in the symbol settings, each side's
+             *                 TP / TS switch (on: the TP arms a TS and no TP is placed at the broker; off: a hard TP). Fixed: only the member may flip it.
+             *                 My range (Opts) or Strategy: PlexAdvisor and PlexTrader (by the camp or the posture) may flip it.
              */
             Switches?: {
                 [key: string]: components["schemas"]["BooleanBotPick"];
@@ -3026,12 +3129,13 @@ export interface components {
             IDLETERMSEEN?: string | null;
             /**
              * Format: int64
-             * @description The trading record's number (FxsAcct.ACNO); the Trade window's Pre-info and Make name the account by it.
+             * @description The account's trading record number (ACNO); the trade window's preflight (Pre-info) and trade (Make) requests
+             *                 name the account by it.
              */
             ACNO?: number;
             /**
              * Format: int32
-             * @description T709: the strategy the account follows (FxsAcct.ISNO; 0 = none), so a member's strategy page lists its accounts.
+             * @description The strategy the account follows (ISNO; 0 means none), so a member's strategy page can list its accounts.
              */
             ISNO?: number;
             MARGIN_CCY?: string | null;
@@ -3056,7 +3160,7 @@ export interface components {
              *                 seat's plan); null until the account has synced. The symbols editor refuses a pair over it before saving.
              */
             PairLimit?: number | null;
-            /** @description Enabled symbols on a short Ftrd preview: they are quoted but do not count toward PairLimit. */
+            /** @description Symbols enabled for a short PlexTrader preview: they are quoted, but do not count toward PairLimit. */
             PairPreviews?: string[] | null;
             AccountType?: components["schemas"]["DtoFxsAccountType"];
             Symbols?: components["schemas"]["DtoFxsSymbolSpec"][] | null;
@@ -3084,7 +3188,8 @@ export interface components {
             TradingLevel?: number;
             /**
              * Format: double
-             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             * @description The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+             *                 why.
              */
             RssCeiling?: number;
             TradingLevelWhy?: string | null;
@@ -3093,7 +3198,12 @@ export interface components {
             RssSetAt?: string | null;
             RssReason?: string | null;
             FtrdHedgeOn?: boolean;
-            /** @description TP610 W2-4: the engine mode (FxsFtrdEngine: SHADOW or CORE) and whether the member's fixed lot may be sized down. */
+            /**
+             * @description The engine that admits and sizes PlexTrader's own new entries on this account. SHADOW, the default: today's
+             *                 engine acts and the new engine only records beside it. CORE: the new engine admits and sizes those entries from the
+             *                 account's live risk; exits, closes and DCA orders stay with today's engine. Only TradePlex staff set it. FtrdLotSizeDown
+             *                 says whether the member's fixed lot may be sized down.
+             */
             FtrdEngine?: string | null;
             FtrdLotSizeDown?: boolean;
             FtrdPosture?: components["schemas"]["FtrdPosture"];
@@ -3288,9 +3398,10 @@ export interface components {
             AMODE?: components["schemas"]["AMode"];
         };
         /**
-         * @description TP538: one Fadv ask as the member and public APIs return it. The list never carries Input and ContextJson; the
-         *                 one-ask view carries them only on request. The model and cost fields are null unless the viewer may see the staff panel
-         *                 (Q850-C: staff always, members while FcStg.FadvShowModelCost is on); a null field is left off the wire.
+         * @description One PlexAdvisor ask as the member and public APIs return it. The list never carries Input and ContextJson; the
+         *                 one-ask view carries them only on request. The AI service and cost fields (such as CostUsd) are null unless the
+         *                 viewer may see the staff panel: staff always, members only while TradePlex shows members the cost. A null field is left off
+         *                 the wire.
          */
         DtoFxsFadvAsk: {
             SourceApp?: components["schemas"]["FadvSourceApp"];
@@ -3373,18 +3484,15 @@ export interface components {
             OutputTokens?: number | null;
             /** Format: double */
             CostUsd?: number | null;
-            /** @description The viewer may see the model and cost panel (Q850-C). False: every model and cost field above is null. */
+            /** @description The viewer may see the AI cost panel. False: every AI service and cost field above is null. */
             ShowCost?: boolean;
             /** @description This is the account's newest READY answer, not expired: its pairs and account block can be accepted or declined. */
             CanDecide?: boolean;
             /** @description QUEUED: the member may still cancel it (refunded). */
             CanCancel?: boolean;
-            /** @description This is the answer Undo reverts (FxsAcct.Fadv.UndoAskId). */
+            /** @description This is the answer Undo reverts: the account's last applied answer. */
             CanUndo?: boolean;
-            /**
-             * @description TP610 Q506-A: the catastrophe stop can be set (FxsFadvOverlay.CatStopReady). False: a CATSTOP proposal is shown only,
-             *                 with no Accept.
-             */
+            /** @description A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept. */
             CatStopReady?: boolean;
             /**
              * Format: int32
@@ -3704,7 +3812,9 @@ export interface components {
             ExternalRef?: string | null;
             EN?: boolean;
             /**
-             * @description Read-only Ftrd mode: OFF (Off), WATCH (Watch), EXITS (Exits only), FULL (PlexTrader). Set through Ftrd, never /v1.
+             * @description PlexTrader's mode on this pair, read-only here: OFF (Off), WATCH (Watch: records what it would open), EXITS (Exits
+             *                 only: manages the pair's exits) or FULL (PlexTrader: opens trades and manages their exits). Change it with the account's
+             *                 ftrd/pair-mode route, not with the pair settings patch.
              * @enum {string|null}
              */
             readonly FtrdMode?: "OFF" | "WATCH" | "EXITS" | "FULL" | null;
@@ -4296,7 +4406,8 @@ export interface components {
             StgLog?: string[] | null;
             /**
              * Format: int32
-             * @description TP496 Q284-B: the accounts on this strategy and their enabled pairs (the caller's own, for a member).
+             * @description How many accounts follow this strategy; PairCount counts their enabled pairs. For a member, only the member's
+             *                 own accounts count.
              */
             AccountCount?: number;
             /** Format: int32 */
@@ -4310,14 +4421,17 @@ export interface components {
             LifetimePnl?: number | null;
             Currency?: string | null;
             Platforms?: string | null;
-            /** @description T709 Q412-A: the picture's file name in TradePlex's media folder (null: none, the screens show the initials). */
+            /**
+             * @description The strategy picture's file name in TradePlex's media folder; null when there is none, and the screens then show
+             *                 the strategy's initials.
+             */
             PicFile?: string | null;
-            /** @description T709 Q412-A: the picture's path on the API's origin (`/media/stg/<file>`); null when there is none. */
+            /** @description The strategy picture's path on the API's origin (`/media/stg/<file>`); null when there is none. */
             PicUrl?: string | null;
             PicGlyph?: string | null;
             Rank?: components["schemas"]["DtoFxsStgRank"];
         };
-        /** @description Wire twin of a strategy's ACCSTG (FxsStgAccStg): its numbers as ranges (T709 Q387-A). No BSON attributes. */
+        /** @description A strategy's account settings (ACCSTG), with every number as a range (Min, Def, Max). */
         DtoFxsStgAccStg: {
             EntMode?: components["schemas"]["TMode"];
             TRDSRC?: components["schemas"]["TRDSRC"];
@@ -4373,9 +4487,10 @@ export interface components {
             To?: string | null;
         };
         /**
-         * @description One pair in a cascade preview. TP496 Q285-A: Ftrd lists the Ftrd mode, exit template and entry rule
-         *                 changes; FtrdRefused names why the pair's Ftrd mode is not changed; ToFtrdAuto marks a pair
-         *                 the cascade puts on PlexTrader.
+         * @description One pair in the preview of applying a strategy (a cascade). Ftrd lists the PlexTrader changes
+         *                 (its mode, exit template and entry rules); FtrdRefused says why the pair's PlexTrader mode is not changed;
+         *                 ToFtrdAuto marks a pair the cascade puts on PlexTrader. The public API's strategy preview never carries
+         *                 PlexTrader settings, so there Ftrd is empty, FtrdRefused is null and ToFtrdAuto is false.
          */
         DtoFxsStgCascadePair: {
             SYM?: string | null;
@@ -4388,9 +4503,10 @@ export interface components {
             ToFtrdAuto?: boolean;
         };
         /**
-         * @description What a cascade would change on one account. TP496 Q285-A: FtrdLimits lists the Ftrd limits it writes,
-         *                 FtrdLimitsRefused names why none are written. AI Fadv settings and advice time remain per account;
-         *                 the cascade does not change them and AdviceTimeAlso is empty.
+         * @description What applying a strategy (a cascade) would change on one account. FtrdLimits lists the
+         *                 PlexTrader limits it would write; FtrdLimitsRefused says why none are written. The public API's strategy
+         *                 preview never carries PlexTrader settings, so there FtrdLimits is empty and FtrdLimitsRefused is null. PlexAdvisor's settings
+         *                 and advice time stay per account: the cascade does not change them, and AdviceTimeAlso is empty.
          */
         DtoFxsStgCascadePreview: {
             /** Format: int32 */
@@ -4437,8 +4553,8 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description T709 Q411-A: a strategy's ranking as the strategy list and view routes return it (see FC.Com.Doms.IFxsStgRank).
-         *                 Score null reads "New".
+         * @description A strategy's ranking, as the strategy list and view routes return it: worked out from the results of the accounts
+         *                 that follow it, live and demo, over the last 30 days. A null Score reads "New".
          */
         DtoFxsStgRank: {
             /** Format: int32 */
@@ -4483,8 +4599,8 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description T709: wire twin of a strategy's symbol template with ranges (FxsStgSymRng). This type deliberately has no BSON
-         *                 attributes; the ranges are BizJaya.Core's shared DecRng.
+         * @description A strategy's symbol template (SYMSTG: the settings its symbols take, each with its BUY and SELL side), with every
+         *                 number as a range (Min, Def, Max).
          */
         DtoFxsStgSymRng: {
             BAMODE?: components["schemas"]["AMode"];
@@ -4746,7 +4862,7 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
-        /** @description Read-only Ftrd and trade-mode summary projected onto a member account row. */
+        /** @description A read-only summary of PlexTrader and the trade modes, shown on a member's account row. */
         DtoMemberFtrdSummary: {
             Posture?: components["schemas"]["FtrdPosture"];
             /** Format: double */
@@ -4755,7 +4871,8 @@ export interface components {
             TradingLevel?: number;
             /**
              * Format: double
-             * @description TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+             * @description The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+             *                 why.
              */
             RssCeiling?: number;
             TradingLevelWhy?: string | null;
@@ -4992,37 +5109,35 @@ export interface components {
             chksum?: string | null;
         };
         /**
-         * @description TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).
-         *                 QUEUED, RESEARCH and THINKING are the task; READY waits on the member; the rest are its end.
+         * @description Where one PlexAdvisor ask is. QUEUED, RESEARCH (searching the web) and THINKING: it is still running. READY: the
+         *                 answer waits for the member. The rest: how it ended.
          * @enum {string}
          */
         FadvAskStatus: "QUEUED" | "RESEARCH" | "THINKING" | "READY" | "APPLIED" | "ACCEPTED" | "PARTLY" | "DECLINED" | "EXPIRED" | "FAILED" | "CANCELLED" | "UNDONE" | "WATCH";
         /**
-         * @description TP538 Q849-B: how an ask's charge was worked out. INCLUDED: the day's included ask (free). FLAT: a fixed price
-         *                 (Let AI choose keeps its credit action's price). SIZE: the estimate × FadvCostMarkup ÷ FadvCreditUsd, rounded up.
+         * @description How an ask's charge was worked out. INCLUDED: the day's included review (free). FLAT: a fixed price (a standard
+         *                 review, or a Let AI choose plan at its own price). SIZE: a deep review priced by its size: the estimated cost in USD times
+         *                 the markup, divided by one credit's worth in USD, rounded up.
          * @enum {string}
          */
         FadvChargeBasis: "INCLUDED" | "FLAT" | "SIZE";
         /**
-         * @description TP538 Q848-A: what became of one pair's part of an answer, or of its account block. TP610 Q511-A: AUTO: applied by
-         *                 AutoProtect (before TP610, by Auto-Apply). NARROWED: AutoProtect applied the pair's protective part and the rest still waits
-         *                 for the member (before TP610, a narrowing applied at once under Ask-First); Decline puts the stance back. NONE: waiting, or a
-         *                 Watch pair.
+         * @description What became of one pair's part of an answer, or of its account block. NONE: waiting, or a Watch pair. ACCEPT and
+         *                 DECLINE: the member's decision. AUTO: applied by itself under AutoProtect (on older answers, under the former Auto-Apply
+         *                 mode). NARROWED: AutoProtect applied the pair's protective part and the rest still waits for the member (on older answers, a
+         *                 narrowing applied at once under the former Ask-First mode); Decline puts the stance back.
          * @enum {string}
          */
         FadvDecision: "NONE" | "ACCEPT" | "DECLINE" | "AUTO" | "NARROWED";
         /**
-         * @description TP571 (Q142-A, Q143-A): how deep one review reads. STANDARD: a compact read of each pair's reading and stance, at a
-         *                 flat price; every paid plan. DEEP: the whole account with web research, priced by its size; Max and Ultra
-         *                 (PlanCatalog.DeepReviews). This text is published in the API docs, so it names no model or route (TP576, member copy rule);
-         *                 where each depth runs is FadvService's.
-         *                 Stored as a number with its string twin (FxsFadvAsk.Depth / Depth_, FxsFadvSettings.Depth / Depth_).
+         * @description How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance, at a flat
+         *                 price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max and Ultra plans.
          * @enum {string}
          */
         FadvDepth: "STANDARD" | "DEEP";
         /**
-         * @description The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded.
-         *                 Stored as a number with its string twin (FxsFadvAsk.SourceApp / SourceApp_); the wire uses the string key.
+         * @description The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded. The wire
+         *                 carries the value's name, not a number.
          * @enum {string}
          */
         FadvSourceApp: "TRADEPLEX" | "FINQUEST";
@@ -5049,22 +5164,26 @@ export interface components {
         /** @enum {string} */
         FrameVerdict: "WITH" | "AGAINST" | "MIXED";
         /**
-         * @description TP600 Q391-A: hourly account posture. P2 RS level work changes its policy separately.
+         * @description PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and daily-loss room it has
+         *                 used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED (Eased: new trades wait),
+         *                 DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL holds every DCA order.
          * @enum {string}
          */
         FtrdPosture: "FULL" | "EASED" | "DEFEND" | "HALT";
         /**
-         * @description TP545 (Q928-C, Q929-A, Q948-A): the account's camp, a value with its state (Fixed or Strategy, never My range). Each moves the values
-         *                 its preset names (FxsCamps.Preset) that are not Fixed; Ftrd's posture (MANAGE, DEFEND) may only push it toward Defensive.
+         * @description The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy, never My range).
+         *                 The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or DEFEND, the Defensive
+         *                 camp is in force and moves the settings its preset covers that are not Fixed; the posture only ever pushes toward
+         *                 Defensive.
          * @enum {string}
          */
         FxsCamp: "DEFENSIVE" | "AGGRESSIVE";
         /**
-         * @description Why a leg closed, as the EA reports it (`CRSN`).
+         * @description Why a trade closed, as the EA reports it (`CRSN`).
          * @enum {string}
          */
         FxsCloseReason: "UNK" | "TP" | "SL" | "TS" | "GTP" | "API" | "EA" | "MAN" | "SO" | "RBL" | "DAY" | "ETRAIL";
-        /** @description TP538 (Q848-A): one pair's answer inside an ask (was FxsFtrdFadvPair). Its changes follow its Decision. */
+        /** @description One pair's answer. Decision is a summary refreshed from its changes and protective items on every write. */
         FxsFadvAskPair: {
             MarketReading?: components["schemas"]["FinRatingReading"];
             SYM?: string | null;
@@ -5075,7 +5194,7 @@ export interface components {
             /** @description The FinGraph reading in this ask's input, kept when Ask-First is accepted later. */
             SignalSide?: string | null;
             ConfidenceBand?: string | null;
-            /** @description TP523 Q556-A: the pair was on Watch: shown, never applied. */
+            /** @description The pair was on Watch: its answer is shown, never applied. */
             Watch?: boolean;
             /** @description The stance in force on the pair when the answer came (the folded card's "now -> proposed"). */
             StanceBefore?: string | null;
@@ -5091,30 +5210,30 @@ export interface components {
             Decision_?: components["schemas"]["FadvDecision"];
             /** Format: date-time */
             DecidedAt?: string | null;
-            /** @description The owner or a Trader (their sign-in), or Fadv itself (AUTO and NARROWED). */
-            DecidedBy?: string | null;
             /**
-             * @description TP538 Q853-A: the pair's Ftrd mode Fadv proposes (WATCH, EXITS or FULL); null: no change. Lowering it applies
-             *                 at once like a narrowing stance; raising it waits for Accept, even under Auto-Apply.
+             * @description The owner or a trader (their sign-in), or the value Fadv when PlexAdvisor decided it by itself (AUTO and
+             *                 NARROWED).
              */
+            DecidedBy?: string | null;
+            /** @description The PlexTrader mode proposed for the pair. Its MODE change must be accepted individually, under AutoProtect too. */
             ModeChange?: string | null;
             /** @description The pair's mode when the ask was answered (what Undo and Decline put back). */
             ModeBefore?: string | null;
             ModeWhy?: string | null;
             Changes?: components["schemas"]["FxsFadvChange"][] | null;
             /**
-             * @description TP610 Q511-A, Q506-A: the protective actions proposed on the pair's sides (a close, or a catastrophe stop). Each keeps
-             *                 its own decision: AutoProtect applies a close by itself; otherwise it follows the pair's Accept.
+             * @description The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps its own decision.
+             *                 Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens the side's loss limit (the
+             *                 side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.
              */
             Protect?: components["schemas"]["FxsFadvProtect"][] | null;
         };
         /**
-         * @description TP610 Q511-A (audit 3.11): PlexAdvisor's RS cap on an account, an expiring overlay. While FC.Com.Doms.FxsFadvCap.Until is ahead,
-         *                 PlexTrader's effective RS stays at or below FC.Com.Doms.FxsFadvCap.Level (the RS rework reads it through FxsFadvOverlay.RsCap: effective RS =
-         *                 min(the member's ceiling, this cap) less its penalties). It never changes the member's own RS level, so once it lapses the
-         *                 member's level rules again with no write. Set by AutoProtect (one step below the level in force, for at most
-         *                 FxsFadvOverlay.ProtectHours) or by the member's Accept (at or below the member's level, for the answer's hold time, at most 24
-         *                 hours); Undo of that answer clears it.
+         * @description PlexAdvisor's RS cap on an account, a limit that expires. While Until is ahead, PlexTrader's effective RS level stays
+         *                 at or below Level (it is the lower of the member's own level and this cap, less any penalties). It never changes the
+         *                 member's own RS level, so once it lapses the member's level applies again with nothing to undo. AutoProtect sets it at most
+         *                 one step below the level in force, for at most 4 hours; the member's Accept sets it at or below the member's level, for the
+         *                 answer's hold time, at most 24 hours. Undo of that answer clears it.
          */
         FxsFadvCap: {
             /** Format: double */
@@ -5124,20 +5243,24 @@ export interface components {
             /** @description The answer (an fc_fadv_ask id) that set it. */
             AskId?: string | null;
             Why?: string | null;
-            /** @description Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept). */
+            /**
+             * @description Who applied it: the value Fadv when PlexAdvisor's AutoProtect set it, or the member's sign-in when they accepted
+             *                 it.
+             */
             By?: string | null;
             /** Format: date-time */
             At?: string;
         };
         /**
-         * @description One value Fadv wants changed, old to new (was FxsFtrdFadvChange). FC.Com.Doms.FxsFadvChange.Refused holds the reason the
-         *                 code refused it.
+         * @description One value PlexAdvisor wants changed, from Old to New. Refused, when set, says why TradePlex's checks refused
+         *                 it.
          */
         FxsFadvChange: {
             /**
-             * @description A pair's: BTPP, STPP, BSLP, SSLP, BTSP, STSP, ENTRY.NEWSFILTER, AMODE.BUY, AMODE.SELL, NLOT, LGP, GGP, LMAX, GMAX,
-             *                 LMUL, GMUL, a pair value (BRISK …) or (Q853-A) BADDCAP / SADDCAP, the per-side add cap. The account's: WARM.* and HOT.*,
-             *                 an account number, or (Q853-A) HEDGE, the account's hedge switch.
+             * @description On a pair: BTPP, STPP, BSLP, SSLP, BTSP, STSP, ENTRY.NEWSFILTER, AMODE.BUY, AMODE.SELL, NLOT, LGP, GGP, LMAX,
+             *                 GMAX, LMUL, GMUL, a pair value (BRISK …), or BADDCAP / SADDCAP, the side's DCA cap (a loss, as a percent of equity, past
+             *                 which automatic DCA orders are held). On the account: WARM.* and HOT.*, one of the account's numeric values, RSS (the RS
+             *                 cap PlexAdvisor proposes), or HEDGE, the account's hedge switch.
              */
             Field?: string | null;
             Old?: string | null;
@@ -5150,14 +5273,14 @@ export interface components {
             Decision_?: components["schemas"]["FadvDecision"];
         };
         /**
-         * @description TP610 Q511-A, Q506-A: one protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is
-         *                 PlexAdvisor's call or the member's, never PlexTrader's own maths: a close here runs even at a loss, on trades PlexTrader owns
-         *                 alone. Nothing here opens a trade, places a DCA order or widens.
+         * @description One protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is PlexAdvisor's call or the
+         *                 member's, never PlexTrader's own rules: a close here runs even at a loss, but only on a side whose trades PlexTrader owns alone.
+         *                 Nothing here opens a trade, places a DCA order or widens what PlexTrader may do.
          */
         FxsFadvProtect: {
             /**
-             * @description CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the side's
-             *                 book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).
+             * @description CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the
+             *                 side's trades at the price in Level).
              */
             Action?: string | null;
             /** @description BUY or SELL. */
@@ -5179,14 +5302,17 @@ export interface components {
             Result?: string | null;
         };
         /**
-         * @description TP529: the account's L3 module, independent of the deterministic Ftrd settings. TP538: it also holds the member's
-         *                 notice switches (Q851-A) and the answer Undo reverts (moved from FtrdAuto.UndoAdviceId, so Ftrd's block keeps no Fadv
-         *                 field). TP571: the depth its scheduled reviews run at.
+         * @description The account's PlexAdvisor settings, kept apart from PlexTrader's own rule-based settings (which hold no PlexAdvisor
+         *                 field). They also hold the member's notice switches, the answer Undo reverts, and the depth the scheduled reviews run
+         *                 at.
          */
         FxsFadvSettings: {
             Enabled?: boolean;
             AdviceTime?: string | null;
-            /** @description TP610 Q511-A: REVIEW (the default) or AUTOPROTECT (FxsFtrdAdviceMode); read it through FxsFtrdAdviceMode.Read. */
+            /**
+             * @description REVIEW (the default: advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). Any
+             *                 other value reads as REVIEW.
+             */
             AdviceMode?: string | null;
             EveryFourHours?: boolean;
             PaidReasks?: boolean;
@@ -5200,16 +5326,16 @@ export interface components {
             IncludedUsed?: boolean;
             /** Format: date-time */
             LastAdviceAt?: string | null;
-            /** @description TP538 Q851-A: email the member when an answer is ready, applied or failed. On by default. */
+            /** @description Email the member when an answer is ready, applied or failed. On by default. */
             NotifyEmail?: boolean;
-            /** @description TP538 Q851-A: tell the member on the TradePlex bot (Telegram). On by default. */
+            /** @description Tell the member on the TradePlex bot (Telegram). On by default. */
             NotifyBot?: boolean;
-            /** @description TP538: the applied answer Undo reverts (an fc_fadv_ask id); null when there is none. */
+            /** @description The Id of the applied answer Undo reverts; null when there is none. */
             UndoAskId?: string | null;
             Depth?: components["schemas"]["FadvDepth"];
             Depth_?: components["schemas"]["FadvDepth"];
         };
-        /** @description TP538 Q852-A: one web page the ask's research read. */
+        /** @description One web page the ask's research read. */
         FxsFadvSource: {
             Title?: string | null;
             Site?: string | null;
@@ -5222,7 +5348,7 @@ export interface components {
             /** @description The pair it was read for; null for the whole market. */
             SYM?: string | null;
         };
-        /** @description TP538: one value Fadv set on a pair (FxsFadvChange.Field and its New), and the answer that set it. */
+        /** @description One value PlexAdvisor set on a pair (Field and Value), and the answer that set it (AskId). */
         FxsFtrdAdvised: {
             Field?: string | null;
             Value?: string | null;
@@ -5260,39 +5386,39 @@ export interface components {
             DdMeasure?: string | null;
             /**
              * Format: int32
-             * @description TP600 Q487-B: most net trades per currency; null is unlimited.
+             * @description The most net trades per currency; null is unlimited.
              */
             CurrencyNetTrades?: number | null;
             /**
              * Format: double
-             * @description TP610 Q508-A: the daily profit target, % of the equity at the broker day's start; null is off
-             *                 (FC.Com.Services.FtrdTargetLatch).
+             * @description The daily profit target, % of the equity at the start of the broker's day; null is off. Once the day's profit
+             *                 reaches it, PlexTrader opens no new trade until the next broker day.
              */
             DayTargetPct?: number | null;
             /**
              * Format: double
-             * @description TP610 Q508-A (the operator's weekly note): the weekly profit target, % of the equity at the broker week's start
-             *                 (broker Monday 00:00); null is off.
+             * @description The weekly profit target, % of the equity at the start of the broker's week (broker Monday 00:00); null is off.
+             *                 Once the week's profit reaches it, PlexTrader opens no new trade until the next broker week.
              */
             WeekTargetPct?: number | null;
             /**
              * Format: int32
-             * @description TP610 Q512-A: the member's own maximum of pairs holding Ftrd trades; null is no cap, the default
-             *                 (FC.Com.Services.FtrdOpenPairs).
+             * @description The member's own maximum of pairs holding PlexTrader trades; null is no cap, the default. A new pair waits until
+             *                 one of them closes.
              */
             MaxOpenPairs?: number | null;
             /**
-             * @description TP610 Q507-A: an admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic
-             *                 DCA and Ask-First DCA requests are held, PlexTrader's AVL and AVG refused); NEW, closes, TP, SL and TS carry on. Default false.
-             *                 (scripts/tp610/dca-off-rename.mongosh.js carries the stored switch over from its earlier name.)
+             * @description An admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic DCA and its
+             *                 Ask-First DCA requests are held, PlexTrader's AVL and AVG are refused); NEW, closes, TP, SL and TS carry on. Default
+             *                 false.
              */
             DcaOff?: boolean;
         };
         /**
-         * @description TP610 W1-5 (AUDIT P01; operator ruling TP610 Q506): one book's catastrophe stop, the last loss bound a ladder book has. A
-         *                 price, or a money loss for the whole book that the EA (2.47) turns into a price from the side's open trades; not the side's SL %.
-         *                 Set only by the member, staff or PlexAdvisor (FtrdService.SetCatStopAsync), never by PlexTrader's engine. Off is both values
-         *                 empty; the object stays so FC.Com.Doms.FxsFtrdCatStop.Gen keeps counting. The book closing clears it (FleetService's pair sync).
+         * @description One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
+         *                 that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or
+         *                 PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the
+         *                 book closes, the pair's sync clears it.
          */
         FxsFtrdCatStop: {
             /**
@@ -5307,7 +5433,7 @@ export interface components {
             Money?: number | null;
             /**
              * Format: int32
-             * @description Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN / SCATGEN).
+             * @description Counts every set and clear on this side; the EA reports the generation it holds (BCATGEN / SCATGEN).
              */
             Gen?: number;
             /** @description Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed). */
@@ -5319,9 +5445,9 @@ export interface components {
             Alerted?: string | null;
         };
         /**
-         * @description T701 (Q8-A): when PlexTrader opens a side on a FinGraph reading change. T709 (Q378-A, Q385-A): the signal, trend,
-         *                 confidence and score minimums moved into the account's signal sets (FxsAcct.SigWarm, read through the shared SigMinsHlp.Passes);
-         *                 the pair keeps only the FinNews filter.
+         * @description When PlexTrader opens a side on a FinGraph reading change. The signal, trend, confidence and score minimums are in the
+         *                 account's signal sets (its WARM set, SigWarm); the pair's entry rules hold the FinNews filter (NewsFilter), the Trend guard
+         *                 (TrendGuard) and TA-Guard (TaGuard).
          */
         FxsFtrdEntryRules: {
             /** @description Skip a side that FinNews of the last 24 hours on the pair's currencies leans against. */
@@ -5338,12 +5464,18 @@ export interface components {
             Symbol?: string | null;
             Side?: string | null;
         };
-        /** @description The fadv horizon and allowed exit types. The side method alone decides SL versus ladder (Q461-A). */
+        /**
+         * @description PlexAdvisor's horizon (Horizon, such as SCALP) and the allowed exit types (AllowedExitModes, from TP, SL and TS). The
+         *                 side's method alone decides SL or ladder.
+         */
         FxsFtrdPreferences: {
             Horizon?: string | null;
             AllowedExitModes?: string[] | null;
         };
-        /** @description TP529: independent durable reading, reversal and learning state for one book. */
+        /**
+         * @description The reading, reversal and learning state PlexTrader stores for one book (one side of a pair), independent of the
+         *                 other side.
+         */
         FxsFtrdSideState: {
             BMode?: components["schemas"]["BMode"];
             BModeReason?: string | null;
@@ -5357,7 +5489,7 @@ export interface components {
             ReversalReadings?: number;
             HedgeDecisionId?: string | null;
             Tightened?: boolean;
-            /** @description TP529 Q729: exact tickets of this side requesting a cost-inclusive break-even SL; empty is off. */
+            /** @description The exact tickets of this side that ask for a break-even SL that covers costs; empty is off. */
             BreakEvenTickets?: number[] | null;
             /** Format: double */
             OriginalTs?: number | null;
@@ -5373,26 +5505,26 @@ export interface components {
             PreviousScore?: number | null;
             CanUndoTune?: boolean;
             /**
-             * @description TP600 Q501-A (RFA07 4 D7, D8): the code of the side's current entry refusal (FtrdRefusalCodes; its words are
-             *                 FxsFtrdPair.BuyEntryRefusal / SellEntryRefusal). A new code replaces the old reason and is said once in the pair log and
-             *                 Activity; the same code with other numbers is not said again. Null once the side opens.
+             * @description The code of the side's current entry refusal; its words are the side's refusal reason. A new code replaces the
+             *                 old reason and is said once in the pair log and Activity; the same code with other numbers is not said again. Null once
+             *                 the side opens.
              */
             RefusalCode?: string | null;
             /**
-             * @description TP600 Q501-A (RFA07 4 D13): set while the side's claim on its reading is held by a final-guard refusal: the key of
-             *                 the state that refusal's block depends on (FtrdGuardHold.Key). The side is judged again on the next new reading, or once
-             *                 that key moves; never on every pass.
+             * @description Set while the side's claim on its reading is held by a refusal from the final guard (the last check before an
+             *                 order goes out): the key of the state that refusal's block depends on. The side is judged again on the next new reading,
+             *                 or once that key changes; never on every pass.
              */
             HeldKey?: string | null;
             CatStop?: components["schemas"]["FxsFtrdCatStop"];
         };
         /**
-         * @description TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings
-         *                 a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each
-         *                 account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.
-         *                 T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A).
-         *                 The daily loss is ACCSTG.DAYSL, the field the EA reads (Q396-A). TP600 Q501-A: no "most open per side" limit; Ftrd holds at
-         *                 most one book on each side of a pair (a NEW only on a flat side).
+         * @description The PlexTrader limits a strategy carries to the accounts on it: TradingHours and MaximumHoldHours, fields of the
+         *                 account's PlexTrader settings that a member edits on the PlexTrader page. Never the switch (State), the grant, the breaker's
+         *                 state or a counter: those stay each account's own. A null field is not part of the strategy and never travels; a cascade
+         *                 writes only the fields the strategy holds. The numbers are ranges, and a cascade sends each one's Def. There is no risk dial.
+         *                 The daily loss is DAYSL in the account's trading settings (ACCSTG), the field the EA reads. There is no "most open per side"
+         *                 limit: PlexTrader holds at most one book on each side of a pair (a NEW only on a flat side).
          */
         FxsFtrdStgLimits: {
             TradingHours?: string | null;
@@ -5403,9 +5535,9 @@ export interface components {
             Entry?: components["schemas"]["FxsFtrdEntryRules"];
         };
         /**
-         * @description A strategy's Ftrd block. FC.Com.Doms.FxsFtrdStrategy.Preferences are the New bot wizard's policy boundaries for the model, not a
-         *                 trade plan. TP496 Q285-A: FC.Com.Doms.FxsFtrdStrategy.Limits and FC.Com.Doms.FxsFtrdStrategy.PairDefaults are the Ftrd settings the strategy carries to
-         *                 its accounts and their pairs through a cascade, as its ACCSTG and SYMSTG carry the EA settings.
+         * @description A strategy's PlexTrader block. Preferences are the New bot wizard's policy boundaries for the AI, not a trade plan.
+         *                 Limits and PairDefaults are the PlexTrader settings the strategy carries to its accounts and their pairs through a cascade, as
+         *                 its ACCSTG (the account's trading settings) and SYMSTG (the symbol settings) carry the EA settings.
          */
         FxsFtrdStrategy: {
             Kind?: string | null;
@@ -5437,10 +5569,10 @@ export interface components {
         /** @enum {string} */
         FxsSignalStatus: "NONE" | "ALERT" | "ACCEPT" | "REJECT";
         /**
-         * @description T709 incident (Q459-A): a change of one side's SL that TradePlex holds back because it would close open trades at once. The pair's
-         *     settings (SYMSTG) keep the new values; the EA keeps getting what it has (the Sent fields) until the member confirms the change
-         *     with the Trading PIN, discards it (the side's settings go back to what the EA has), or the side holds no trade any more.
-         *     A record with FC.Com.Doms.FxsSlHold.Confirmed set is the member's go-ahead for exactly these values: the next sync sends them.
+         * @description A change of one side's SL that TradePlex holds back because it would close open trades at once. The pair's symbol settings
+         *     (SYMSTG) keep the new values; the EA keeps getting what it has (the Sent fields) until the member confirms the change with the
+         *     Trading PIN, discards it (the side's settings go back to what the EA has), or the side holds no trade any more. A record with
+         *     Confirmed set is the member's go-ahead for exactly these values: the next sync sends them.
          */
         FxsSlHold: {
             /** @description BUY or SELL. */
@@ -5453,13 +5585,13 @@ export interface components {
             /** Format: double */
             SentSLP?: number | null;
             SentHRSL?: boolean | null;
-            /** @description Who wrote the change (a name, Ftrd, Fadv, an admin, the EA) and when TradePlex held it. */
+            /** @description Who wrote the change (a name, PlexTrader, PlexAdvisor, an admin, the EA), and when TradePlex held it (At). */
             By?: string | null;
             /** Format: date-time */
             At?: string;
             /**
              * Format: date-time
-             * @description When the trades and P/L below were last worked out (null: at FC.Com.Doms.FxsSlHold.At).
+             * @description When the trades and P/L below were last worked out (null: at At, when the change was held).
              */
             RefreshedAt?: string | null;
             /** @description The trades the change would close now, and their P/L now (the price it was checked at). */
@@ -5628,9 +5760,9 @@ export interface components {
         /** @enum {string} */
         TRDSRC: "ANY" | "API" | "TRM";
         /**
-         * @description TP545 (Q939-A): what the Trend guard reads beside FinGraph's medium and long trends (TA-Guard). TV: TradingView's
-         *                 moving-average rating must agree too, where TradingView rates the pair (today's behaviour, and the default until a replay shows
-         *                 otherwise); TRENDS: FinGraph's trends only. TP557 Q103-B: our TA is graded by Fadv, so the own-ratings choice is removed.
+         * @description What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default: TradingView's
+         *                 moving-average rating must agree too, where TradingView rates the pair. TRENDS: FinGraph's trends only. There is no choice of
+         *                 our own TA ratings: PlexAdvisor grades our TA.
          * @enum {string}
          */
         TaGuard: "TV" | "TRENDS";
@@ -5654,10 +5786,10 @@ export interface components {
             Max?: components["schemas"]["Trend"] | null;
         };
         /**
-         * @description TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium
-         *                 and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone
-         *                 where there is no rating, Q874-A). METHOD: on for FIXD, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
-         *                 every method; OFF: off for every method.
+         * @description The Trend guard, a PlexTrader entry rule for every method: a new entry opens only when FinGraph's medium and long
+         *                 trends agree with the side's direction at High or above, and TradingView's moving-average rating agrees (FinGraph alone where
+         *                 there is no rating, or when TaGuard is TRENDS). METHOD, the default: on for FIXD, off for WDCA, GDCA, GRID and CONT. ON: on
+         *                 for every method. OFF: off for every method.
          * @enum {string}
          */
         TrendGuard: "METHOD" | "ON" | "OFF";
@@ -6244,6 +6376,87 @@ export interface operations {
             };
         };
     };
+    WaitlistJoin: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdWaitlistJoin"];
+                "application/json": components["schemas"]["CmdWaitlistJoin"];
+                "text/json": components["schemas"]["CmdWaitlistJoin"];
+                "application/*+json": components["schemas"]["CmdWaitlistJoin"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoWaitlistStateResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
     Brokers: {
         parameters: {
             query?: {
@@ -6264,678 +6477,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoBrokerServerSearchIReadOnlyListResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskSrch: {
-        parameters: {
-            query?: {
-                kind?: string;
-                syms?: string[];
-                /**
-                 * @description TP571 (Q142-A, Q143-A): how deep one review reads. STANDARD: a compact read of each pair's reading and stance, at a
-                 *                 flat price; every paid plan. DEEP: the whole account with web research, priced by its size; Max and Ultra
-                 *                 (PlanCatalog.DeepReviews). This text is published in the API docs, so it names no model or route (TP576, member copy rule);
-                 *                 where each depth runs is FadvService's.
-                 *                 Stored as a number with its string twin (FxsFadvAsk.Depth / Depth_, FxsFadvSettings.Depth / Depth_).
-                 */
-                depth?: components["schemas"]["FadvDepth"];
-            };
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFadvAskPreviewResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskList: {
-        parameters: {
-            query?: {
-                PageNo?: number;
-                PageSize?: number;
-                Draw?: number;
-                Sort?: string;
-                Srch?: string;
-                SortBy?: string[][];
-                SrchBy?: string[][];
-                Include?: string[];
-            };
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsFadvAskResPaged"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskMake: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFadvAskMake"];
-                "application/json": components["schemas"]["CmdFadvAskMake"];
-                "text/json": components["schemas"]["CmdFadvAskMake"];
-                "application/*+json": components["schemas"]["CmdFadvAskMake"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskView: {
-        parameters: {
-            query?: {
-                sent?: boolean;
-            };
-            header?: never;
-            path: {
-                acno: number;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskPtch: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFadvAskPtch"];
-                "application/json": components["schemas"]["CmdFadvAskPtch"];
-                "text/json": components["schemas"]["CmdFadvAskPtch"];
-                "application/*+json": components["schemas"]["CmdFadvAskPtch"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvAskRset: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFadvAskRset"];
-                "application/json": components["schemas"]["CmdFadvAskRset"];
-                "text/json": components["schemas"]["CmdFadvAskRset"];
-                "application/*+json": components["schemas"]["CmdFadvAskRset"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvStgView: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFadvStateResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FadvStgEdit: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFadvStgEdit"];
-                "application/json": components["schemas"]["CmdFadvStgEdit"];
-                "text/json": components["schemas"]["CmdFadvStgEdit"];
-                "application/*+json": components["schemas"]["CmdFadvStgEdit"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFadvStateResPonse"];
                 };
             };
             /** @description Bad Request */
@@ -7905,821 +7446,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFxsOrdhResPaged"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdView: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdState: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFtrdAutoState"];
-                "application/json": components["schemas"]["CmdFtrdAutoState"];
-                "text/json": components["schemas"]["CmdFtrdAutoState"];
-                "application/*+json": components["schemas"]["CmdFtrdAutoState"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdRetune: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFtrdRetune"];
-                "application/json": components["schemas"]["CmdFtrdRetune"];
-                "text/json": components["schemas"]["CmdFtrdRetune"];
-                "application/*+json": components["schemas"]["CmdFtrdRetune"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdSettings: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFtrdAutoSettings"];
-                "application/json": components["schemas"]["CmdFtrdAutoSettings"];
-                "text/json": components["schemas"]["CmdFtrdAutoSettings"];
-                "application/*+json": components["schemas"]["CmdFtrdAutoSettings"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdPairMode: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFtrdPairMode"];
-                "application/json": components["schemas"]["CmdFtrdPairMode"];
-                "text/json": components["schemas"]["CmdFtrdPairMode"];
-                "application/*+json": components["schemas"]["CmdFtrdPairMode"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdPairRules: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFtrdPairRules"];
-                "application/json": components["schemas"]["CmdFtrdPairRules"];
-                "text/json": components["schemas"]["CmdFtrdPairRules"];
-                "application/*+json": components["schemas"]["CmdFtrdPairRules"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdTickets: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdTicketsViewResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdAdvice: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFcAdviceSummaryListResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    FtrdDecisions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFtrdAutoDecisionListResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    WaitlistJoin: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdWaitlistJoin"];
-                "application/json": components["schemas"]["CmdWaitlistJoin"];
-                "text/json": components["schemas"]["CmdWaitlistJoin"];
-                "application/*+json": components["schemas"]["CmdWaitlistJoin"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoWaitlistStateResPonse"];
                 };
             };
             /** @description Bad Request */
@@ -9775,6 +8501,1409 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFxsPerfBarsResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskSrch: {
+        parameters: {
+            query?: {
+                kind?: string;
+                syms?: string[];
+                /**
+                 * @description How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance, at a flat
+                 *                 price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max and Ultra plans.
+                 */
+                depth?: components["schemas"]["FadvDepth"];
+            };
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFadvAskPreviewResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskList: {
+        parameters: {
+            query?: {
+                PageNo?: number;
+                PageSize?: number;
+                Draw?: number;
+                Sort?: string;
+                Srch?: string;
+                SortBy?: string[][];
+                SrchBy?: string[][];
+                Include?: string[];
+            };
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsFadvAskResPaged"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskMake: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFadvAskMake"];
+                "application/json": components["schemas"]["CmdFadvAskMake"];
+                "text/json": components["schemas"]["CmdFadvAskMake"];
+                "application/*+json": components["schemas"]["CmdFadvAskMake"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskView: {
+        parameters: {
+            query?: {
+                sent?: boolean;
+            };
+            header?: never;
+            path: {
+                acno: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskPtch: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFadvAskPtch"];
+                "application/json": components["schemas"]["CmdFadvAskPtch"];
+                "text/json": components["schemas"]["CmdFadvAskPtch"];
+                "application/*+json": components["schemas"]["CmdFadvAskPtch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvAskRset: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFadvAskRset"];
+                "application/json": components["schemas"]["CmdFadvAskRset"];
+                "text/json": components["schemas"]["CmdFadvAskRset"];
+                "application/*+json": components["schemas"]["CmdFadvAskRset"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsFadvAskResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvStgView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFadvStateResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FadvStgEdit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFadvStgEdit"];
+                "application/json": components["schemas"]["CmdFadvStgEdit"];
+                "text/json": components["schemas"]["CmdFadvStgEdit"];
+                "application/*+json": components["schemas"]["CmdFadvStgEdit"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFadvStateResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdState: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdAutoState"];
+                "application/json": components["schemas"]["CmdFtrdAutoState"];
+                "text/json": components["schemas"]["CmdFtrdAutoState"];
+                "application/*+json": components["schemas"]["CmdFtrdAutoState"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdRetune: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdRetune"];
+                "application/json": components["schemas"]["CmdFtrdRetune"];
+                "text/json": components["schemas"]["CmdFtrdRetune"];
+                "application/*+json": components["schemas"]["CmdFtrdRetune"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdAutoSettings"];
+                "application/json": components["schemas"]["CmdFtrdAutoSettings"];
+                "text/json": components["schemas"]["CmdFtrdAutoSettings"];
+                "application/*+json": components["schemas"]["CmdFtrdAutoSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdPairMode: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdPairMode"];
+                "application/json": components["schemas"]["CmdFtrdPairMode"];
+                "text/json": components["schemas"]["CmdFtrdPairMode"];
+                "application/*+json": components["schemas"]["CmdFtrdPairMode"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdPairRules: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdPairRules"];
+                "application/json": components["schemas"]["CmdFtrdPairRules"];
+                "text/json": components["schemas"]["CmdFtrdPairRules"];
+                "application/*+json": components["schemas"]["CmdFtrdPairRules"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdTickets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdTicketsViewResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdAdvice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFcAdviceSummaryListResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdDecisions: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFtrdAutoDecisionListResPonse"];
                 };
             };
             /** @description Bad Request */

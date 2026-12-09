@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.0 (2026-12-09)
+
+PlexAdvisor decisions now use `Changes: [{ SYM, Field, Decision }]`. Empty SYM addresses an account change; omitted changes stay undecided. ACCEPT needs the Trading PIN on member and public routes. Undo restores only applied changes. Pair Decision is derived from changes and Protect. Refreshed the public OpenAPI and generated TypeScript, .NET and Python contracts.
+
 TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
 
 ## 0.20.0 (2026-12-09)

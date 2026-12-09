@@ -27,8 +27,8 @@ public sealed class FadvTests
         Assert.Equal(2, history.Paging?.PageNo);
         var detail = await accounts.FadvHistoryViewAsync(42, "ask/one", sent: true);
         Assert.Equal("ask", detail.Id);
-        await accounts.DecideFadvAsync(42, "ask/one", new CmdFadvAskPtch { ACNO = 42, Account = FadvDecision.DECLINE,
-            Pairs = [new DtoFadvPairDecision { SYM = "EURUSD", Decision = FadvDecision.ACCEPT }] }, "decide-one");
+        await accounts.DecideFadvAsync(42, "ask/one", new CmdFadvAskPtch { ACNO = 42, TrPin = "test-pin",
+            Changes = [new DtoFadvChangeDecision { SYM = "EURUSD", Field = "BTPP", Decision = FadvDecision.ACCEPT }, new DtoFadvChangeDecision { SYM = "", Field = "RSS", Decision = FadvDecision.DECLINE }] }, "decide-one");
         await accounts.UndoFadvAsync(42, new CmdFadvAskRset { ACNO = 42 }, "undo-one");
 
         Assert.Equal(new[] { "GET", "POST", "GET", "PUT", "GET", "GET", "PATCH", "POST" }, handler.Calls.Select(x => x.Method));
@@ -51,8 +51,10 @@ public sealed class FadvTests
         using var saved = JsonDocument.Parse(handler.Calls[3].Body);
         Assert.False(saved.RootElement.GetProperty("Settings").GetProperty("PaidReasks").GetBoolean());
         using var decided = JsonDocument.Parse(handler.Calls[6].Body);
-        Assert.Equal("DECLINE", decided.RootElement.GetProperty("Account").GetString());
-        Assert.Equal("ACCEPT", decided.RootElement.GetProperty("Pairs")[0].GetProperty("Decision").GetString());
+        Assert.Equal("RSS", decided.RootElement.GetProperty("Changes")[1].GetProperty("Field").GetString());
+        Assert.Equal("test-pin", decided.RootElement.GetProperty("TrPin").GetString());
+        Assert.False(decided.RootElement.TryGetProperty("Pairs", out _));
+        Assert.Equal("ACCEPT", decided.RootElement.GetProperty("Changes")[0].GetProperty("Decision").GetString());
     }
 
     [Fact]

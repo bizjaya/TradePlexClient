@@ -29,8 +29,9 @@ namespace TradePlex
     
 
     /// <summary>
-    /// A side's money method. TP610 (Q505-A): number 7 (TP538's reversal martingale, then TP545's dynamic martingale) is
-    /// <br/>            retired with debt-driven sizing; it is never reused.
+    /// A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
+    /// <br/>            (fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic martingale) is retired,
+    /// <br/>            with debt-driven sizing, and is never reused.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum AMode
@@ -82,7 +83,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP600 Q391-A: computed side behaviour; independent of the member's method.
+    /// A side's behaviour as PlexTrader computes it, shown for information and independent of the member's method: NONE
+    /// <br/>            (Off), SEEK (Looking), WAIT (Waiting), PRESS (Pressing), HOLD (Holding), PROTECT (Protecting), RECOVER (Recovering), RECAP
+    /// <br/>            (Recapitulating) or DEFEND (Defending).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum BMode
@@ -245,12 +248,13 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Public API settings patch. Account identity comes from the ACNO route. Every field is optional: absent leaves it as
-    /// <br/>            stored. SigCold, SigWarm and SigHot are the account's own signal sets (COLD, WARM and HOT), each replaced whole: per side the
-    /// <br/>            weakest signal (any step of the scale: BUY VSS-VSB, SELL mirrored VSB-VSS) and trend (any step of the scale, or null for Any)
-    /// <br/>            accepted, the lowest confidence, and on COLD and WARM a minimum score 0-10 (HOT has none). Each is checked as the member's own
-    /// <br/>            Ftrd settings are, and a change is written to the account log. A member session (the member's screens) that sends any of the
-    /// <br/>            three sets gives its Trading PIN in TrPin, as the member's own Ftrd settings do; an API key does not.
+    /// Public API settings patch. The account comes from the ACNO in the route. Every field is optional: a field left out
+    /// <br/>            keeps its stored value. SigCold, SigWarm and SigHot are the account's own signal sets (COLD, WARM and HOT), each replaced
+    /// <br/>            whole: per side, the weakest signal accepted (any step of the scale: BUY from VSS to VSB, SELL mirrored from VSB to VSS) and
+    /// <br/>            the weakest trend (any step of the scale, or null for Any), the lowest confidence, and on COLD and WARM a minimum score from
+    /// <br/>            0 to 10 (HOT has none). Each set is checked as the member's PlexTrader settings are, and a change is written to the account
+    /// <br/>            log. A member session (the member's screens) that sends any of the three sets, or Values, gives its Trading PIN in TrPin,
+    /// <br/>            as the member's PlexTrader settings do; an API key does not.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdApiFxsAcctPatch
@@ -296,8 +300,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T709 (Q257-A): press "Adopt open trades" for the account in the route. Preview returns what would happen and writes
-    /// <br/>            nothing. Send an Idempotency-Key: a second press with the same key returns the first answer.
+    /// Press "Adopt open trades" for the account in the route. With Preview true, the reply shows what would happen and
+    /// <br/>            nothing is written. Send an Idempotency-Key: a second press with the same key returns the first answer.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdApiFxsAdopt
@@ -524,8 +528,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// AskPtch: decide an answer pair by pair and its account block (Q848-A), or cancel a QUEUED ask. Anything accepted
-    /// <br/>            needs the Trading PIN (the member routes); a pair left out of Pairs stays as it is.
+    /// Decide individual pair and account changes, or cancel a QUEUED ask. Anything accepted needs the Trading
+    /// <br/>            PIN (on the member routes); a change left out of Changes stays undecided.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFadvAskPtch
@@ -538,17 +542,13 @@ namespace TradePlex
         public string? AskId { get; set; } = default!;
 
         /// <summary>
-        /// Cancel the ask while it is QUEUED (refunded). Pairs and Account are ignored.
+        /// Cancel the ask while it is QUEUED (refunded). Changes are ignored.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Cancel")]
         public bool? Cancel { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("Pairs")]
-        public System.Collections.Generic.ICollection<DtoFadvPairDecision>? Pairs { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Account")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDecision>))]
-        public FadvDecision? Account { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("Changes")]
+        public System.Collections.Generic.ICollection<DtoFadvChangeDecision>? Changes { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("TrPin")]
         public string? TrPin { get; set; } = default!;
@@ -556,7 +556,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// AskRset: undo the last applied answer (FxsAcct.Fadv.UndoAskId).
+    /// Undo the account's last applied answer (the ask whose CanUndo is true): what it changed goes back.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFadvAskRset
@@ -571,7 +571,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// StgEdit: save the account's Fadv settings.
+    /// Save the account's PlexAdvisor settings.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFadvStgEdit
@@ -593,7 +593,8 @@ namespace TradePlex
         public bool? HedgeOn { get; set; } = default!;
 
         /// <summary>
-        /// TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down"; null leaves it.
+        /// "Let PlexTrader size my lot down". On: while the account's engine is CORE, a fixed lot above the risk budget is sized
+        /// <br/>            down; off: it is refused. Null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FtrdLotSizeDown")]
         public bool? FtrdLotSizeDown { get; set; } = default!;
@@ -632,8 +633,9 @@ namespace TradePlex
         public int? CurrencyNetTrades { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q508-A: the daily and weekly profit targets, % of the equity at the broker day's (week's) start; empty or 0 is
-        /// <br/>            off. Account values, sent with every save as the currency limit is.
+        /// The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
+        /// <br/>            broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
+        /// <br/>            leaves one empty turns it off.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
         public double? DayTargetPct { get; set; } = default!;
@@ -642,20 +644,20 @@ namespace TradePlex
         public double? WeekTargetPct { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q512-A: the most pairs Ftrd may hold trades on at once; empty or 0 is no cap.
+        /// The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
         public int? MaxOpenPairs { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on the account; when sent it is saved alone (the rest
-        /// <br/>            of the command is not applied), logged with the actor. Null leaves it.
+        /// Admin only. Turn DCA off (true) or back on (false) on the account. When sent, it is saved alone (the rest of the
+        /// <br/>            command is not applied) and logged with who changed it. Null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
         public bool? DcaOff { get; set; } = default!;
 
         /// <summary>
-        /// T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL); 0 or empty turns it off.
+        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DAYSL")]
         public double? DAYSL { get; set; } = default!;
@@ -678,7 +680,8 @@ namespace TradePlex
         public TMode? AvgMode { get; set; } = default!;
 
         /// <summary>
-        /// T709 (Q375-A): risk a trade per side, the account template's and every one of its pairs'; null leaves it.
+        /// Risk a trade per side, in % of equity (BRISK for BUY, SRISK for SELL): set on the account's symbol template and on
+        /// <br/>            every one of its pairs. Null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BRISK")]
         public double? BRISK { get; set; } = default!;
@@ -687,14 +690,14 @@ namespace TradePlex
         public double? SRISK { get; set; } = default!;
 
         /// <summary>
-        /// Minutes between DCA requests or adds on one side; null leaves it.
+        /// Minutes between two DCA orders on one side, DCA requests included; null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DCACooloffMins")]
         public int? DCACooloffMins { get; set; } = default!;
 
         /// <summary>
-        /// T709: the methods Ftrd may choose per side (never COPY), the account template's and every one of its pairs'
-        /// <br/>            (SYMSTG.BALLOWED / SALLOWED); null leaves them.
+        /// The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
+        /// <br/>            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
@@ -716,7 +719,8 @@ namespace TradePlex
         public FxsFtrdStgPair? FtrdPairDefaults { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: the opening lot per side (lots).
+        /// The opening lot per side, in lots (BNLOT for BUY, SNLOT for SELL), on the account's symbol template. Null leaves
+        /// <br/>            it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BNLOT")]
         public double? BNLOT { get; set; } = default!;
@@ -725,8 +729,9 @@ namespace TradePlex
         public double? SNLOT { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: the ladder per side: level gap (% beyond the previous fill), level multiplier, most levels, group gap (%),
-        /// <br/>            group multiplier, most groups.
+        /// The ladder per side: level gap (BLGP / SLGP, % beyond the previous fill), level multiplier (BLMUL / SLMUL), most
+        /// <br/>            levels (BLMAX / SLMAX), group gap (BGGP / SGGP, %), group multiplier (BGMUL / SGMUL) and most groups (BGMAX /
+        /// <br/>            SGMAX).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BLGP")]
         public double? BLGP { get; set; } = default!;
@@ -765,7 +770,7 @@ namespace TradePlex
         public int? SGMAX { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: TP per side (% beyond the set's average; 0 = no TP).
+        /// TP per side (BTPP / STPP), in % beyond the set's average price (the trades the TP covers); 0 is no TP.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BTPP")]
         public double? BTPP { get; set; } = default!;
@@ -774,7 +779,8 @@ namespace TradePlex
         public double? STPP { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: TS per side (% of the TP money) and its on/off (trailing from the TP).
+        /// TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
+        /// <br/>            TP).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BTSP")]
         public double? BTSP { get; set; } = default!;
@@ -795,8 +801,8 @@ namespace TradePlex
         public bool? STRAIL { get; set; } = default!;
 
         /// <summary>
-        /// TP545 (TP538 Q914-A): the early trail per side, % of the set's TP distance: the start (BETAP / SETAP; 0 = off) and
-        /// <br/>            the distance the SL field then trails by (BETDP / SETDP). No TP, no early trail.
+        /// The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and the distance the SL
+        /// <br/>            then trails by (BETDP / SETDP). No TP, no early trail.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
         public double? BETAP { get; set; } = default!;
@@ -811,7 +817,7 @@ namespace TradePlex
         public double? SETDP { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: FIXD's reward ratio per side (the TP as a multiple of the SL).
+        /// The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BFRATIO")]
         public double? BFRATIO { get; set; } = default!;
@@ -820,7 +826,8 @@ namespace TradePlex
         public double? SFRATIO { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: the SL a new trade starts with per side (%); 0 is off (Ftrd's fallback SL applies).
+        /// The SL a new trade starts with per side (BSLP / SSLP), in %; 0 is off (PlexTrader's fallback SL then
+        /// <br/>            applies).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BSLP")]
         public double? BSLP { get; set; } = default!;
@@ -829,7 +836,7 @@ namespace TradePlex
         public double? SSLP { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: the hard SL per side (the SL sits on the order at the broker).
+        /// The hard SL per side (BHRSL / SHRSL): the SL sits on the order at the broker.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BHRSL")]
         public bool? BHRSL { get; set; } = default!;
@@ -838,8 +845,8 @@ namespace TradePlex
         public bool? SHRSL { get; set; } = default!;
 
         /// <summary>
-        /// Q446-A: pending orders (USEPO), descending lots (USEDESC) and its multiple per side (BDMUL / SDMUL, × the opening
-        /// <br/>            lot), and DCAEXP (TradePlex's DCA exponent).
+        /// Pending orders (USEPO), descending lots (USEDESC) and its multiple per side (BDMUL / SDMUL, times the opening lot),
+        /// <br/>            and TradePlex's DCA exponent (DCAEXP).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("USEPO")]
         public bool? USEPO { get; set; } = default!;
@@ -877,7 +884,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T701 (Q2-B): set one pair's Ftrd mode.
+    /// Set one pair's PlexTrader mode: OFF, WATCH, EXITS or FULL.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFtrdPairMode
@@ -898,9 +905,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T701 (Q8-A): edit one pair's rules. T709 (Q396-A): the pair's own settings (its per-side TP, SL, TS, opening lot, ladder,
-    /// <br/>            trailing and hard SL, and its EntMode / AvgMode) are sent as a partial SYMSTG, checked as the pair's settings are; the entry
-    /// <br/>            rules keep only the FinNews filter.
+    /// Edit one pair's rules. The pair's own settings (its per-side TP, SL, TS, opening lot, ladder, trailing and hard SL, and
+    /// <br/>            its EntMode / AvgMode) are sent as a partial SYMSTG (the pair's symbol settings, with fields for its BUY and SELL side) and
+    /// <br/>            checked as the pair's settings are. The entry rules (Entry) carry the FinNews filter, the Trend guard and TA-Guard.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFtrdPairRules
@@ -925,14 +932,14 @@ namespace TradePlex
         public string? TrPin { get; set; } = default!;
 
         /// <summary>
-        /// T709 incident (Q459-A): the member saw the trades this save's SL would close now and confirms it.
+        /// The member saw the open trades this save's SL would close now, and confirms it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ConfirmClose")]
         public bool? ConfirmClose { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q507-A: admin only. Turn DCA off (true) or back on (false) on this pair; when sent it is saved alone (the rest of
-        /// <br/>            the command is not applied), logged with the actor. Null leaves it.
+        /// Admin only. Turn DCA off (true) or back on (false) on this pair. When sent, it is saved alone (the rest of the
+        /// <br/>            command is not applied) and logged with who changed it. Null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
         public bool? DcaOff { get; set; } = default!;
@@ -998,8 +1005,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Edit one ticket's own exits (MOD). TrailPercent is the ticket's own TS, % of its TP money (T701 Q3-A): null keeps
-    /// <br/>            the ticket's current TS (while it keeps a TP), 0 clears it.
+    /// Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of the profit its
+    /// <br/>            TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFxsModify
@@ -1056,9 +1063,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP496 Q285-A: a strategy's Ftrd settings as a save sends them. Sent, its two parts replace the strategy's limits and
-    /// <br/>            pair defaults (a null part or a null field is then not part of the strategy and never travels); not sent, both stay as they are.
-    /// <br/>            T709: Protection (SL or DCA, the ladder) is the strategy's preference; null leaves it.
+    /// A strategy's PlexTrader settings as a save sends them. Sent, its two parts (Limits and PairDefaults) replace the
+    /// <br/>            strategy's limits and pair defaults: a null part or a null field is then not part of the strategy and never travels to its
+    /// <br/>            accounts. Not sent, both stay as they are.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFxsStgFtrd
@@ -1076,6 +1083,13 @@ namespace TradePlex
 
     }
 
+    /// <summary>
+    /// Creates a strategy. CopyFrom starts it as a copy of a strategy the caller can see (a preset or
+    /// <br/>            one of its own): its settings, its PlexTrader block and its switches; the name and any ACCSTG (the account settings), SYMSTG
+    /// <br/>            (the symbol template) or Ftrd sent then apply on top. Without it the strategy starts from TradePlex's
+    /// <br/>            defaults and the fields sent. Every number a strategy holds is a range (Min, Def, Max), the DCA cool-off too, and the three
+    /// <br/>            signal sets travel whole. A field or set not sent keeps the copied strategy's value, or TradePlex's preset at the risk level.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFxsStgMake
     {
@@ -1130,9 +1144,11 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Edits a strategy: each field sent replaces the stored one (a range whole; a set whole). Clear names
-    /// <br/>            the nullable ranges to empty (back to "not part of the strategy"): ACCSTG.&lt;field&gt; or SYMSTG.&lt;field&gt; of a range field, since a
-    /// <br/>            null in ACCSTG / SYMSTG means "unchanged". TrPin: the member's Trading PIN (the member routes ask it).
+    /// Edits a strategy: each field sent replaces the stored one (a range or a signal set is replaced whole).
+    /// <br/>            Clear lists the ranges to empty, so they are no longer part of the strategy, each written as
+    /// <br/>            ACCSTG.&lt;field&gt; (the account settings) or SYMSTG.&lt;field&gt; (the symbol template): a null inside ACCSTG or SYMSTG
+    /// <br/>            means "unchanged", so Clear is how to empty one. TrPin: the member's Trading PIN, which the member's own
+    /// <br/>            screens ask for.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFxsStgPatch
@@ -1251,9 +1267,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP571 Q144-A: start the member's one free demo. A listed server (BrokerServerId) or a typed one (ServerName and an
-    /// <br/>            optional private AccessPoint), any environment. On a server that is not a known demo server RiskAccepted must be true: the
-    /// <br/>            member ticked "I accept the risk" under the red warning, and the server records the tick and its time.
+    /// Start the member's one free demo, on a listed server (BrokerServerId) or a typed one (ServerName and an optional
+    /// <br/>            private AccessPoint), in any environment. On a server that is not a known demo server, RiskAccepted must be true: the member
+    /// <br/>            ticked "I accept the risk" under the red warning, and the server records the tick and its time.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdMemberDemoMake
@@ -1670,9 +1686,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// What the pair's settings do with one side after adoption (adoption never changes AvgMode): its averaging mode, the next
-    /// <br/>            level the side would add, the price that add triggers at (a % beyond the newest fill), and whether today's price is already
-    /// <br/>            past it, so an automatic add would follow at once.
+    /// What the pair's settings do with one side after adoption (adoption never changes AvgMode): its averaging mode, the side's
+    /// <br/>            next DCA level, the price its DCA order triggers at (a % beyond the newest fill), and whether today's price is already past
+    /// <br/>            it, so an automatic DCA order would follow at once.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoApiFxsAdoptSide
@@ -2009,7 +2025,8 @@ namespace TradePlex
         public string? BrokerName { get; set; } = default!;
 
         /// <summary>
-        /// TP571 Q144-A: a known demo server (DemoRules.IsKnownDemoServer); the demo needs no risk tick on it.
+        /// True for a known demo server: a demo server that TradePlex lists by hand or has verified, and has not retired.
+        /// <br/>            A demo on it needs no risk tick.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("KnownDemo")]
         public bool? KnownDemo { get; set; } = default!;
@@ -2262,7 +2279,8 @@ namespace TradePlex
         public double? SADDCAP { get; set; } = default!;
 
         /// <summary>
-        /// TP545: the early trail (start, distance; % of the TP distance). The sync sends them to EA 2.44 or later only.
+        /// The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
+        /// <br/>            as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
         public double? BETAP { get; set; } = default!;
@@ -2283,7 +2301,8 @@ namespace TradePlex
         public bool? SHRSL { get; set; } = default!;
 
         /// <summary>
-        /// TP529: BUY/SELL break-even requests, bound to the named broker tickets. Not editable settings.
+        /// BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to. These are requests,
+        /// <br/>            not editable settings.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BBE")]
         public System.Collections.Generic.ICollection<long>? BBE { get; set; } = default!;
@@ -2396,7 +2415,7 @@ namespace TradePlex
         public int? Chars { get; set; } = default!;
 
         /// <summary>
-        /// What Fadv reads, section by section, in order. Each names where its readable view is: a key of ContextJson
+        /// What PlexAdvisor reads, section by section, in order. Each names where its readable view is: a key of ContextJson
         /// <br/>            (Ask, Account, MarketClimate, Readings, News, MayChange), one pair (Account.Pairs[SYM]), or the instructions (the text of
         /// <br/>            Input around ContextJson).
         /// </summary>
@@ -2404,7 +2423,7 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<DtoFadvSection>? Sections { get; set; } = default!;
 
         /// <summary>
-        /// The exact text Fadv reads.
+        /// The exact text PlexAdvisor reads.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Input")]
         public string? Input { get; set; } = default!;
@@ -2450,9 +2469,25 @@ namespace TradePlex
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFadvChangeDecision
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("SYM")]
+        public string? SYM { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Field")]
+        public string? Field { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Decision")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDecision>))]
+        public FadvDecision? Decision { get; set; } = default!;
+
+    }
+
     /// <summary>
-    /// What an ask costs the member (Q849-B): the day's included ask is free; an extra ask is priced by size; a Let AI
-    /// <br/>            choose plan keeps its credit action's price.
+    /// What an ask costs the member: the day's included review is free; another standard review has a flat price; another
+    /// <br/>            deep review is priced by its size; a Let AI choose plan has its own fixed price.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvCharge
@@ -2479,7 +2514,7 @@ namespace TradePlex
         public bool? Staff { get; set; } = default!;
 
         /// <summary>
-        /// The member's Fadv credits now.
+        /// The member's AI credit balance for PlexAdvisor now.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Balance")]
         public double? Balance { get; set; } = default!;
@@ -2497,7 +2532,8 @@ namespace TradePlex
         public System.DateTimeOffset? IncludedAt { get; set; } = default!;
 
         /// <summary>
-        /// One line for the member: "Included: the first ask of the day", "25 Fadv credits".
+        /// One line for the member, such as "Included: the first review of the day", "25 AI credits", "No charge" or
+        /// <br/>            "Staff: no charge".
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Words")]
         public string? Words { get; set; } = default!;
@@ -2505,9 +2541,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// The staff panel's estimate (Q849-B, Q850-C): input tokens = characters ÷ 4; expected output = the average output of
-    /// <br/>            this account's last 10 completed asks (2,500 when there are none); the prompt's model prices from TradePlex's key price list;
-    /// <br/>            plus the research cap. Credits = ceil(TotalUsd × Markup ÷ CreditUsd).
+    /// The staff panel's estimate of what the AI request costs. EstInTok is the request's size: its characters divided by 4.
+    /// <br/>            EstOutTok is the expected output: the average of this account's last 10 completed asks (2,500 when there are none). Both are
+    /// <br/>            priced at the AI service's rates on TradePlex's price list, and the research cap (ResearchUsd) is added. SizeCredits is TotalUsd
+    /// <br/>            times Markup, divided by CreditUsd, rounded up. A standard review's estimate carries its flat price instead.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvEstimate
@@ -2562,7 +2599,7 @@ namespace TradePlex
         public double? OutUsd { get; set; } = default!;
 
         /// <summary>
-        /// The model cost, input and output.
+        /// The estimated AI cost in USD of the input and output, without the research cap.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("EstUsd")]
         public double? EstUsd { get; set; } = default!;
@@ -2586,7 +2623,7 @@ namespace TradePlex
         public int? SizeCredits { get; set; } = default!;
 
         /// <summary>
-        /// Bytes the request takes on the wire to FinApi, and FinApi's body limit.
+        /// The request's size in bytes as sent to the AI service (BodyLimit is the most the AI service accepts).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("WireBytes")]
         public int? WireBytes { get; set; } = default!;
@@ -2597,20 +2634,20 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// The Ftrd page's one Fadv line (TP538 §2.1): mode, newest status, waiting count, last applied time.
+    /// The PlexTrader page's one PlexAdvisor line: mode, newest status, waiting count, last applied time.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvLine
     {
 
         /// <summary>
-        /// Fadv is enabled and the account's plan allows it.
+        /// PlexAdvisor is on and the account's plan allows it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("On")]
         public bool? On { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q511-A: REVIEW or AUTOPROTECT.
+        /// REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
@@ -2639,19 +2676,6 @@ namespace TradePlex
 
     }
 
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class DtoFadvPairDecision
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("SYM")]
-        public string? SYM { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("Decision")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDecision>))]
-        public FadvDecision? Decision { get; set; } = default!;
-
-    }
-
     /// <summary>
     /// A pair's view of the exact reviewed context, retaining every value and the source timestamps.
     /// </summary>
@@ -2668,7 +2692,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Step 1's row: one pair Ftrd trades on the account.
+    /// One row of the pairs an ask picks from (step 1): one of the account's enabled pairs, with PlexTrader's mode on
+    /// <br/>            it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvPairRow
@@ -2681,7 +2706,7 @@ namespace TradePlex
         public string? SYM6 { get; set; } = default!;
 
         /// <summary>
-        /// Ftrd's mode on the pair: OFF, WATCH, EXITS or FULL.
+        /// PlexTrader's mode on the pair: OFF, WATCH, EXITS or FULL.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
@@ -2714,7 +2739,8 @@ namespace TradePlex
         public int? OpenTrades { get; set; } = default!;
 
         /// <summary>
-        /// Ftrd's last refusal or action on the pair, when it has one.
+        /// Why PlexTrader is not opening a trade on the pair now (the BUY side's reason, else the SELL side's); null when
+        /// <br/>            there is none.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LastAction")]
         public string? LastAction { get; set; } = default!;
@@ -2726,7 +2752,7 @@ namespace TradePlex
         public bool? Scheduled { get; set; } = default!;
 
         /// <summary>
-        /// Fadv can send this pair (Ftrd is Watch, Exits only or PlexTrader on it).
+        /// PlexAdvisor can send this pair: PlexTrader's mode on it is WATCH, EXITS or FULL.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Sendable")]
         public bool? Sendable { get; set; } = default!;
@@ -2748,6 +2774,12 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ObservedAt")]
         public System.DateTimeOffset? ObservedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WindowSeconds")]
+        public int? WindowSeconds { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Status")]
+        public string? Status { get; set; } = default!;
 
         /// <summary>
         /// Shared news is matched to the selected currency terms, not attributed to this pair alone.
@@ -2785,8 +2817,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// StgView: what the Fadv page needs about one account before an ask: the settings, the entitlement, the credits and
-    /// <br/>            the day's count, the pairs to tick, the running task and the newest answer.
+    /// What the PlexAdvisor page needs about one account before an ask: the settings, the entitlement, the credits and the
+    /// <br/>            day's count, the pairs to tick, the running ask and the newest answer.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvState
@@ -2799,7 +2831,7 @@ namespace TradePlex
         public string? Login { get; set; } = default!;
 
         /// <summary>
-        /// The account's plan allows Fadv (every paid plan), or the viewer is staff.
+        /// The account's plan allows PlexAdvisor (every paid plan), or the account's owner is staff.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Allowed")]
         public bool? Allowed { get; set; } = default!;
@@ -2808,13 +2840,13 @@ namespace TradePlex
         public bool? Staff { get; set; } = default!;
 
         /// <summary>
-        /// TP571: the account's plan by name (Pro, Max, Ultra); empty without a paid seat.
+        /// The account's plan by name (Pro, Max, Ultra); empty without a paid seat.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Plan")]
         public string? Plan { get; set; } = default!;
 
         /// <summary>
-        /// TP571: the plan has deep reviews (Max, Ultra), or the account's owner is staff.
+        /// The plan has deep reviews (Max, Ultra), or the account's owner is staff.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DeepAllowed")]
         public bool? DeepAllowed { get; set; } = default!;
@@ -2824,7 +2856,7 @@ namespace TradePlex
         public FadvDepth? IncludedDepth { get; set; } = default!;
 
         /// <summary>
-        /// TP571: what a standard review costs, and how many pairs it reads at most.
+        /// What a standard review costs, in credits; StandardMaxPairs is how many pairs it reads at most.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("StandardCredits")]
         public double? StandardCredits { get; set; } = default!;
@@ -2833,7 +2865,7 @@ namespace TradePlex
         public int? StandardMaxPairs { get; set; } = default!;
 
         /// <summary>
-        /// Why Fadv cannot run on this account; null when it can.
+        /// Why PlexAdvisor cannot run on this account; null when it can.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("OffReason")]
         public string? OffReason { get; set; } = default!;
@@ -2875,7 +2907,8 @@ namespace TradePlex
         public bool? ShowCost { get; set; } = default!;
 
         /// <summary>
-        /// Q849-B: the size price's parts, for the page's "about N credits" lines.
+        /// The markup of the price by size (with CreditUsd, one credit's worth in USD), for the page's "about N credits"
+        /// <br/>            lines.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CostMarkup")]
         public double? CostMarkup { get; set; } = default!;
@@ -2922,7 +2955,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// The member's Fadv settings (FxsAcct.Fadv): what StgEdit writes. Counters and times are never taken from it.
+    /// The member's PlexAdvisor settings on the account: what saving the settings writes. Counters and times are never
+    /// <br/>            taken from it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvStg
@@ -2938,7 +2972,7 @@ namespace TradePlex
         public string? AdviceTime { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q511-A: REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves).
+        /// REVIEW (advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AdviceMode")]
         public string? AdviceMode { get; set; } = default!;
@@ -2959,13 +2993,13 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<string>? ExcludedSymbols { get; set; } = default!;
 
         /// <summary>
-        /// Q851-A: email the member when an answer is ready, applied or failed.
+        /// Email the member when an answer is ready, applied or failed.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NotifyEmail")]
         public bool? NotifyEmail { get; set; } = default!;
 
         /// <summary>
-        /// Q851-A: tell the member on the TradePlex bot (Telegram).
+        /// Tell the member on the TradePlex bot (Telegram).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NotifyBot")]
         public bool? NotifyBot { get; set; } = default!;
@@ -2977,8 +3011,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// One ask in the member's Ftrd history. Refunded: its credits came back (a failed run, or a plan the check refused);
-    /// <br/>            ApiCredits and AiCredits still say what it was charged. Staff: asked by a staff member, so nothing was charged (T703 Q48-B).
+    /// One AI request (an ask) in the member's PlexTrader history. Refunded: its credits came back (a failed run, or a plan
+    /// <br/>            the check refused); ApiCredits and AiCredits still say what it was charged. Staff: asked by a staff member, so nothing was
+    /// <br/>            charged.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFcAdviceSummary
@@ -3186,7 +3221,8 @@ namespace TradePlex
         public double? TradingLevel { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+        /// <br/>            why.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
         public double? RssCeiling { get; set; } = default!;
@@ -3270,7 +3306,7 @@ namespace TradePlex
         public int? CurrencyNetTrades { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q507-A: an admin turned DCA off on the account (FxsFtrdAutoSettings.DcaOff).
+        /// An admin turned DCA off on the account: no DCA order goes in on any of its pairs.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
         public bool? DcaOff { get; set; } = default!;
@@ -3282,7 +3318,8 @@ namespace TradePlex
         public string? CurrencyLeanError { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q508-A, Q512-A: the account's profit targets and maximum of pairs (null: off), and where they stand.
+        /// The account's daily and weekly profit targets (DayTargetPct, WeekTargetPct) and its maximum of pairs
+        /// <br/>            (MaxOpenPairs); null is off. Target says where they stand.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
         public double? DayTargetPct { get; set; } = default!;
@@ -3297,7 +3334,8 @@ namespace TradePlex
         public DtoFtrdTarget? Target { get; set; } = default!;
 
         /// <summary>
-        /// T709 (Q396-A): the account's daily loss (ACCSTG.DAYSL): Ftrd's Stop new trades at stage; 0 or empty is off.
+        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG): the stage at which PlexTrader stops
+        /// <br/>            new trades. 0 or empty is off.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DAYSL")]
         public double? DAYSL { get; set; } = default!;
@@ -3327,7 +3365,7 @@ namespace TradePlex
         public TMode? AvgMode { get; set; } = default!;
 
         /// <summary>
-        /// Minutes between the terminal's DCA requests or adds on one side (sent as DCATGMINS).
+        /// Minutes between two DCA orders on one side, the terminal's DCA requests included (sent as DCATGMINS).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DCACooloffMins")]
         public int? DCACooloffMins { get; set; } = default!;
@@ -3352,7 +3390,9 @@ namespace TradePlex
         public bool? HedgeOn { get; set; } = default!;
 
         /// <summary>
-        /// TP610 W2-4 (Q510-A): "Let PlexTrader size my lot down" (FxsAcct.FtrdLotSizeDown).
+        /// "Let PlexTrader size my lot down". On: while the account's engine is CORE, the member's fixed lot is a maximum,
+        /// <br/>            sized down (to the broker's lot step) to what the risk budget allows. Off: a lot above the budget is refused with the
+        /// <br/>            reason.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LotSizeDown")]
         public bool? LotSizeDown { get; set; } = default!;
@@ -3400,7 +3440,7 @@ namespace TradePlex
         public string? Model { get; set; } = default!;
 
         /// <summary>
-        /// The rule checks behind the decision, per pair and side (no model call).
+        /// The rule checks behind the decision, per pair and side (no AI request).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RulesJson")]
         public string? RulesJson { get; set; } = default!;
@@ -3520,7 +3560,7 @@ namespace TradePlex
         public string? Lesson { get; set; } = default!;
 
         /// <summary>
-        /// T701 (Q7-A): OPENED or MANAGED.
+        /// OPENED (PlexTrader opened the trade) or MANAGED (PlexTrader set its exits).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Role")]
         public string? Role { get; set; } = default!;
@@ -3568,8 +3608,8 @@ namespace TradePlex
         public string? SellEntryWait { get; set; } = default!;
 
         /// <summary>
-        /// TP610 W1-4: why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold
-        /// <br/>            and silver budget used"), the same judgement as the admin's eligibility report (FtrdEligibility).
+        /// Why each side opens nothing right now, in plain words ("BUY: Waiting for a signal · SELL: Blocked: gold and silver
+        /// <br/>            budget used"), the same judgement as the admin's eligibility report.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Why")]
         public string? Why { get; set; } = default!;
@@ -3590,20 +3630,21 @@ namespace TradePlex
         public double? SellOpenLots { get; set; } = default!;
 
         /// <summary>
-        /// T709 Q446-A: nothing open on either side (the pair's counts, FxsPairDefaults.NothingOpen), so a settings save
-        /// <br/>            carries the pair defaults it sends to this pair; a pair holding trades keeps its own.
+        /// Nothing is open on either side of the pair, so a settings save carries the pair defaults it sends to this pair; a
+        /// <br/>            pair holding trades keeps its own.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Flat")]
         public bool? Flat { get; set; } = default!;
 
         /// <summary>
-        /// T701 (Q2-B): OFF, WATCH (Watch, TP523 Q556-A: recorded only), EXITS (Exits only) or FULL (PlexTrader).
+        /// The pair's PlexTrader mode: OFF; WATCH (Watch: PlexTrader records what it would do and sends nothing); EXITS (Exits
+        /// <br/>            only: PlexTrader manages the exits of the pair's trades); or FULL (PlexTrader, which also opens trades).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q507-A: an admin turned DCA off on this pair (FxsFtrdPair.DcaOff).
+        /// An admin turned DCA off on this pair: no DCA order goes in on it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
         public bool? DcaOff { get; set; } = default!;
@@ -3615,7 +3656,8 @@ namespace TradePlex
         public DtoEASymStg? SYMSTG { get; set; } = default!;
 
         /// <summary>
-        /// Ftrd's own stance, overridden by live enabled Fadv advice for a selected pair.
+        /// The stance PlexTrader trades by on this pair: its own stance (OwnStance), narrowed by PlexAdvisor's stance while that
+        /// <br/>            is in force (PlexAdvisor on, the pair selected for it, its stance not lapsed). PlexAdvisor's stance never widens it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Stance")]
         public string? Stance { get; set; } = default!;
@@ -3633,8 +3675,8 @@ namespace TradePlex
         public string? ConditionWhy { get; set; } = default!;
 
         /// <summary>
-        /// TP538: the pair's fields Fadv set that still hold Fadv's value (the Ftrd page marks them "Set by Fadv"),
-        /// <br/>            with the answer that set them.
+        /// The pair's fields PlexAdvisor set that still hold PlexAdvisor's value (the PlexTrader page marks them "Set by
+        /// <br/>            PlexAdvisor"), with the answer that set them.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Advised")]
         public System.Collections.Generic.ICollection<FxsFtrdAdvised>? Advised { get; set; } = default!;
@@ -3655,16 +3697,17 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<DtoFtrdTicket>? Tickets { get; set; } = default!;
 
         /// <summary>
-        /// T709 incident (Q459-A): the SL changes TradePlex holds back on this pair because they would close open trades at once,
-        /// <br/>            one per side, each with the trades it would close and their P/L now; Confirm (Trading PIN) sends one, Discard puts the side's
-        /// <br/>            settings back to what the EA has.
+        /// The SL changes TradePlex holds back on this pair because they would close open trades at once, one per side, each with
+        /// <br/>            the trades it would close and their P/L now. Confirm (with the Trading PIN) sends one; Discard puts the side's settings back
+        /// <br/>            to what the EA has.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SlHolds")]
         public System.Collections.Generic.ICollection<FxsSlHold>? SlHolds { get; set; } = default!;
 
         /// <summary>
-        /// T709 incident (Q460-C): the open trades on each side Ftrd does not own (trades TradePlex does not own, adopted ones not
-        /// <br/>            handed over, Telegram copies, tickets taken back). While a side holds any, it takes no SL; Hand to Ftrd hands them over.
+        /// How many open trades on each side (BuySlOff for BUY, SellSlOff for SELL) PlexTrader does not own: trades TradePlex
+        /// <br/>            does not own, adopted trades not handed over, Telegram copies and tickets taken back. While a side holds any, it takes no
+        /// <br/>            SL; Hand to PlexTrader hands them over.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BuySlOff")]
         public int? BuySlOff { get; set; } = default!;
@@ -3747,9 +3790,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP610 Q508-A, Q512-A: where the account's profit targets and maximum of pairs stand, for the Ftrd page: the period's P/L against
-    /// <br/>each target that is on (the sync's last measure, in the account's currency), the latch while a target holds new trades, and the
-    /// <br/>pairs holding Ftrd trades.
+    /// Where the account's profit targets and maximum of pairs stand, for the PlexTrader page: the period's P/L against each target
+    /// <br/>that is on (the last sync's measure, in the account's currency), the latch while a target holds new trades, and the pairs
+    /// <br/>holding PlexTrader trades.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFtrdTarget
@@ -3774,7 +3817,7 @@ namespace TradePlex
         public string? Currency { get; set; } = default!;
 
         /// <summary>
-        /// DAY or WEEK while a reached target holds Ftrd's new trades; null otherwise.
+        /// DAY or WEEK while a reached target holds PlexTrader's new trades; null otherwise.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Latched")]
         public string? Latched { get; set; } = default!;
@@ -3795,7 +3838,7 @@ namespace TradePlex
         public string? Why { get; set; } = default!;
 
         /// <summary>
-        /// The pairs holding Ftrd trades now.
+        /// How many pairs hold PlexTrader trades now.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("OpenPairs")]
         public int? OpenPairs { get; set; } = default!;
@@ -3803,7 +3846,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T701 (Q5-B, Q6-A): an open ticket and who manages its exits.
+    /// An open ticket and who manages its exits.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFtrdTicket
@@ -3840,7 +3883,7 @@ namespace TradePlex
         public string? Manager { get; set; } = default!;
 
         /// <summary>
-        /// OPENED when Ftrd opened it, MANAGED when Ftrd set its exits.
+        /// OPENED when PlexTrader opened it, MANAGED when PlexTrader set its exits.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Role")]
         public string? Role { get; set; } = default!;
@@ -3852,7 +3895,8 @@ namespace TradePlex
         public string? ExitError { get; set; } = default!;
 
         /// <summary>
-        /// T709: TradePlex adopted this trade from outside; true until Let Ftrd manage hands it over.
+        /// TradePlex adopted this trade from outside. It stays true; AdoptedHanded turns true once Let PlexTrader manage hands
+        /// <br/>            it over.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Adopted")]
         public bool? Adopted { get; set; } = default!;
@@ -3863,7 +3907,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T701: the account's pairs with their Ftrd mode and the open tickets, for the trade lists and trade window.
+    /// The account's pairs with their PlexTrader mode, and the open tickets, for the trade lists and the trade window.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFtrdTicketsView
@@ -3951,9 +3995,9 @@ namespace TradePlex
         public TaGuardBotPick? TaGuard { get; set; } = default!;
 
         /// <summary>
-        /// TP545 (Q930-A): on / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL, each side's TP / TS
-        /// <br/>            switch (on: the TP arms a TS, no broker TP; off: a hard TP). Fixed: only the member; My range (Opts) or Strategy: Fadv
-        /// <br/>            and Ftrd (by the camp or the posture) may flip it.
+        /// On / off values with a state, by field path: SYMSTG.BTRAIL and SYMSTG.STRAIL in the symbol settings, each side's
+        /// <br/>            TP / TS switch (on: the TP arms a TS and no TP is placed at the broker; off: a hard TP). Fixed: only the member may flip it.
+        /// <br/>            My range (Opts) or Strategy: PlexAdvisor and PlexTrader (by the camp or the posture) may flip it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Switches")]
         public System.Collections.Generic.IDictionary<string, BooleanBotPick>? Switches { get; set; } = default!;
@@ -3983,13 +4027,14 @@ namespace TradePlex
         public System.DateTimeOffset? IDLETERMSEEN { get; set; } = default!;
 
         /// <summary>
-        /// The trading record's number (FxsAcct.ACNO); the Trade window's Pre-info and Make name the account by it.
+        /// The account's trading record number (ACNO); the trade window's preflight (Pre-info) and trade (Make) requests
+        /// <br/>            name the account by it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
 
         /// <summary>
-        /// T709: the strategy the account follows (FxsAcct.ISNO; 0 = none), so a member's strategy page lists its accounts.
+        /// The strategy the account follows (ISNO; 0 means none), so a member's strategy page can list its accounts.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ISNO")]
         public int? ISNO { get; set; } = default!;
@@ -4044,7 +4089,7 @@ namespace TradePlex
         public int? PairLimit { get; set; } = default!;
 
         /// <summary>
-        /// Enabled symbols on a short Ftrd preview: they are quoted but do not count toward PairLimit.
+        /// Symbols enabled for a short PlexTrader preview: they are quoted, but do not count toward PairLimit.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PairPreviews")]
         public System.Collections.Generic.ICollection<string>? PairPreviews { get; set; } = default!;
@@ -4110,7 +4155,8 @@ namespace TradePlex
         public double? TradingLevel { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+        /// <br/>            why.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
         public double? RssCeiling { get; set; } = default!;
@@ -4131,7 +4177,10 @@ namespace TradePlex
         public bool? FtrdHedgeOn { get; set; } = default!;
 
         /// <summary>
-        /// TP610 W2-4: the engine mode (FxsFtrdEngine: SHADOW or CORE) and whether the member's fixed lot may be sized down.
+        /// The engine that admits and sizes PlexTrader's own new entries on this account. SHADOW, the default: today's
+        /// <br/>            engine acts and the new engine only records beside it. CORE: the new engine admits and sizes those entries from the
+        /// <br/>            account's live risk; exits, closes and DCA orders stay with today's engine. Only TradePlex staff set it. FtrdLotSizeDown
+        /// <br/>            says whether the member's fixed lot may be sized down.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FtrdEngine")]
         public string? FtrdEngine { get; set; } = default!;
@@ -4523,9 +4572,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538: one Fadv ask as the member and public APIs return it. The list never carries Input and ContextJson; the
-    /// <br/>            one-ask view carries them only on request. The model and cost fields are null unless the viewer may see the staff panel
-    /// <br/>            (Q850-C: staff always, members while FcStg.FadvShowModelCost is on); a null field is left off the wire.
+    /// One PlexAdvisor ask as the member and public APIs return it. The list never carries Input and ContextJson; the
+    /// <br/>            one-ask view carries them only on request. The AI service and cost fields (such as CostUsd) are null unless the
+    /// <br/>            viewer may see the staff panel: staff always, members only while TradePlex shows members the cost. A null field is left off
+    /// <br/>            the wire.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsFadvAsk
@@ -4708,7 +4758,7 @@ namespace TradePlex
         public double? CostUsd { get; set; } = default!;
 
         /// <summary>
-        /// The viewer may see the model and cost panel (Q850-C). False: every model and cost field above is null.
+        /// The viewer may see the AI cost panel. False: every AI service and cost field above is null.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ShowCost")]
         public bool? ShowCost { get; set; } = default!;
@@ -4726,14 +4776,13 @@ namespace TradePlex
         public bool? CanCancel { get; set; } = default!;
 
         /// <summary>
-        /// This is the answer Undo reverts (FxsAcct.Fadv.UndoAskId).
+        /// This is the answer Undo reverts: the account's last applied answer.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CanUndo")]
         public bool? CanUndo { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q506-A: the catastrophe stop can be set (FxsFadvOverlay.CatStopReady). False: a CATSTOP proposal is shown only,
-        /// <br/>            with no Accept.
+        /// A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CatStopReady")]
         public bool? CatStopReady { get; set; } = default!;
@@ -5434,7 +5483,9 @@ namespace TradePlex
         public bool? EN { get; set; } = default!;
 
         /// <summary>
-        /// Read-only Ftrd mode: OFF (Off), WATCH (Watch), EXITS (Exits only), FULL (PlexTrader). Set through Ftrd, never /v1.
+        /// PlexTrader's mode on this pair, read-only here: OFF (Off), WATCH (Watch: records what it would open), EXITS (Exits
+        /// <br/>            only: manages the pair's exits) or FULL (PlexTrader: opens trades and manages their exits). Change it with the account's
+        /// <br/>            ftrd/pair-mode route, not with the pair settings patch.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FtrdMode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<DtoFxsPairFtrdMode>))]
@@ -6571,7 +6622,8 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<string>? StgLog { get; set; } = default!;
 
         /// <summary>
-        /// TP496 Q284-B: the accounts on this strategy and their enabled pairs (the caller's own, for a member).
+        /// How many accounts follow this strategy; PairCount counts their enabled pairs. For a member, only the member's
+        /// <br/>            own accounts count.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AccountCount")]
         public int? AccountCount { get; set; } = default!;
@@ -6595,13 +6647,14 @@ namespace TradePlex
         public string? Platforms { get; set; } = default!;
 
         /// <summary>
-        /// T709 Q412-A: the picture's file name in TradePlex's media folder (null: none, the screens show the initials).
+        /// The strategy picture's file name in TradePlex's media folder; null when there is none, and the screens then show
+        /// <br/>            the strategy's initials.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PicFile")]
         public string? PicFile { get; set; } = default!;
 
         /// <summary>
-        /// T709 Q412-A: the picture's path on the API's origin (`/media/stg/&lt;file&gt;`); null when there is none.
+        /// The strategy picture's path on the API's origin (`/media/stg/&lt;file&gt;`); null when there is none.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PicUrl")]
         public string? PicUrl { get; set; } = default!;
@@ -6615,7 +6668,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Wire twin of a strategy's ACCSTG (FxsStgAccStg): its numbers as ranges (T709 Q387-A). No BSON attributes.
+    /// A strategy's account settings (ACCSTG), with every number as a range (Min, Def, Max).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgAccStg
@@ -6751,9 +6804,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// One pair in a cascade preview. TP496 Q285-A: Ftrd lists the Ftrd mode, exit template and entry rule
-    /// <br/>            changes; FtrdRefused names why the pair's Ftrd mode is not changed; ToFtrdAuto marks a pair
-    /// <br/>            the cascade puts on PlexTrader.
+    /// One pair in the preview of applying a strategy (a cascade). Ftrd lists the PlexTrader changes
+    /// <br/>            (its mode, exit template and entry rules); FtrdRefused says why the pair's PlexTrader mode is not changed;
+    /// <br/>            ToFtrdAuto marks a pair the cascade puts on PlexTrader. The public API's strategy preview never carries
+    /// <br/>            PlexTrader settings, so there Ftrd is empty, FtrdRefused is null and ToFtrdAuto is false.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgCascadePair
@@ -6786,9 +6840,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// What a cascade would change on one account. TP496 Q285-A: FtrdLimits lists the Ftrd limits it writes,
-    /// <br/>            FtrdLimitsRefused names why none are written. AI Fadv settings and advice time remain per account;
-    /// <br/>            the cascade does not change them and AdviceTimeAlso is empty.
+    /// What applying a strategy (a cascade) would change on one account. FtrdLimits lists the
+    /// <br/>            PlexTrader limits it would write; FtrdLimitsRefused says why none are written. The public API's strategy
+    /// <br/>            preview never carries PlexTrader settings, so there FtrdLimits is empty and FtrdLimitsRefused is null. PlexAdvisor's settings
+    /// <br/>            and advice time stay per account: the cascade does not change them, and AdviceTimeAlso is empty.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgCascadePreview
@@ -6893,8 +6948,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T709 Q411-A: a strategy's ranking as the strategy list and view routes return it (see FC.Com.Doms.IFxsStgRank).
-    /// <br/>            Score null reads "New".
+    /// A strategy's ranking, as the strategy list and view routes return it: worked out from the results of the accounts
+    /// <br/>            that follow it, live and demo, over the last 30 days. A null Score reads "New".
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgRank
@@ -6975,8 +7030,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T709: wire twin of a strategy's symbol template with ranges (FxsStgSymRng). This type deliberately has no BSON
-    /// <br/>            attributes; the ranges are BizJaya.Core's shared DecRng.
+    /// A strategy's symbol template (SYMSTG: the settings its symbols take, each with its BUY and SELL side), with every
+    /// <br/>            number as a range (Min, Def, Max).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgSymRng
@@ -7586,7 +7641,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Read-only Ftrd and trade-mode summary projected onto a member account row.
+    /// A read-only summary of PlexTrader and the trade modes, shown on a member's account row.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoMemberFtrdSummary
@@ -7603,7 +7658,8 @@ namespace TradePlex
         public double? TradingLevel { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q509: the member's RS level, the most PlexTrader will use; TradingLevel is at or below it, Why says why.
+        /// The member's RS level, the most PlexTrader will use. TradingLevel is at or below it, and TradingLevelWhy says
+        /// <br/>            why.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RssCeiling")]
         public double? RssCeiling { get; set; } = default!;
@@ -8154,8 +8210,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 §2.2: where one Fadv ask is. Stored as a number with its string twin (FxsFadvAsk.Status / Status_).
-    /// <br/>            QUEUED, RESEARCH and THINKING are the task; READY waits on the member; the rest are its end.
+    /// Where one PlexAdvisor ask is. QUEUED, RESEARCH (searching the web) and THINKING: it is still running. READY: the
+    /// <br/>            answer waits for the member. The rest: how it ended.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvAskStatus
@@ -8203,8 +8259,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 Q849-B: how an ask's charge was worked out. INCLUDED: the day's included ask (free). FLAT: a fixed price
-    /// <br/>            (Let AI choose keeps its credit action's price). SIZE: the estimate × FadvCostMarkup ÷ FadvCreditUsd, rounded up.
+    /// How an ask's charge was worked out. INCLUDED: the day's included review (free). FLAT: a fixed price (a standard
+    /// <br/>            review, or a Let AI choose plan at its own price). SIZE: a deep review priced by its size: the estimated cost in USD times
+    /// <br/>            the markup, divided by one credit's worth in USD, rounded up.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvChargeBasis
@@ -8222,10 +8279,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 Q848-A: what became of one pair's part of an answer, or of its account block. TP610 Q511-A: AUTO: applied by
-    /// <br/>            AutoProtect (before TP610, by Auto-Apply). NARROWED: AutoProtect applied the pair's protective part and the rest still waits
-    /// <br/>            for the member (before TP610, a narrowing applied at once under Ask-First); Decline puts the stance back. NONE: waiting, or a
-    /// <br/>            Watch pair.
+    /// What became of one pair's part of an answer, or of its account block. NONE: waiting, or a Watch pair. ACCEPT and
+    /// <br/>            DECLINE: the member's decision. AUTO: applied by itself under AutoProtect (on older answers, under the former Auto-Apply
+    /// <br/>            mode). NARROWED: AutoProtect applied the pair's protective part and the rest still waits for the member (on older answers, a
+    /// <br/>            narrowing applied at once under the former Ask-First mode); Decline puts the stance back.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvDecision
@@ -8249,11 +8306,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP571 (Q142-A, Q143-A): how deep one review reads. STANDARD: a compact read of each pair's reading and stance, at a
-    /// <br/>            flat price; every paid plan. DEEP: the whole account with web research, priced by its size; Max and Ultra
-    /// <br/>            (PlanCatalog.DeepReviews). This text is published in the API docs, so it names no model or route (TP576, member copy rule);
-    /// <br/>            where each depth runs is FadvService's.
-    /// <br/>            Stored as a number with its string twin (FxsFadvAsk.Depth / Depth_, FxsFadvSettings.Depth / Depth_).
+    /// How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance, at a flat
+    /// <br/>            price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max and Ultra plans.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvDepth
@@ -8268,8 +8322,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded.
-    /// <br/>            Stored as a number with its string twin (FxsFadvAsk.SourceApp / SourceApp_); the wire uses the string key.
+    /// The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded. The wire
+    /// <br/>            carries the value's name, not a number.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FadvSourceApp
@@ -8359,7 +8413,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP600 Q391-A: hourly account posture. P2 RS level work changes its policy separately.
+    /// PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and daily-loss room it has
+    /// <br/>            used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED (Eased: new trades wait),
+    /// <br/>            DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL holds every DCA order.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FtrdPosture
@@ -8380,8 +8436,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP545 (Q928-C, Q929-A, Q948-A): the account's camp, a value with its state (Fixed or Strategy, never My range). Each moves the values
-    /// <br/>            its preset names (FxsCamps.Preset) that are not Fixed; Ftrd's posture (MANAGE, DEFEND) may only push it toward Defensive.
+    /// The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy, never My range).
+    /// <br/>            The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or DEFEND, the Defensive
+    /// <br/>            camp is in force and moves the settings its preset covers that are not Fixed; the posture only ever pushes toward
+    /// <br/>            Defensive.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FxsCamp
@@ -8396,7 +8454,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Why a leg closed, as the EA reports it (`CRSN`).
+    /// Why a trade closed, as the EA reports it (`CRSN`).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FxsCloseReason
@@ -8441,7 +8499,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 (Q848-A): one pair's answer inside an ask (was FxsFtrdFadvPair). Its changes follow its Decision.
+    /// One pair's answer. Decision is a summary refreshed from its changes and protective items on every write.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvAskPair
@@ -8475,7 +8533,7 @@ namespace TradePlex
         public string? ConfidenceBand { get; set; } = default!;
 
         /// <summary>
-        /// TP523 Q556-A: the pair was on Watch: shown, never applied.
+        /// The pair was on Watch: its answer is shown, never applied.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Watch")]
         public bool? Watch { get; set; } = default!;
@@ -8513,14 +8571,14 @@ namespace TradePlex
         public System.DateTimeOffset? DecidedAt { get; set; } = default!;
 
         /// <summary>
-        /// The owner or a Trader (their sign-in), or Fadv itself (AUTO and NARROWED).
+        /// The owner or a trader (their sign-in), or the value Fadv when PlexAdvisor decided it by itself (AUTO and
+        /// <br/>            NARROWED).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DecidedBy")]
         public string? DecidedBy { get; set; } = default!;
 
         /// <summary>
-        /// TP538 Q853-A: the pair's Ftrd mode Fadv proposes (WATCH, EXITS or FULL); null: no change. Lowering it applies
-        /// <br/>            at once like a narrowing stance; raising it waits for Accept, even under Auto-Apply.
+        /// The PlexTrader mode proposed for the pair. Its MODE change must be accepted individually, under AutoProtect too.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ModeChange")]
         public string? ModeChange { get; set; } = default!;
@@ -8538,8 +8596,9 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<FxsFadvChange>? Changes { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q511-A, Q506-A: the protective actions proposed on the pair's sides (a close, or a catastrophe stop). Each keeps
-        /// <br/>            its own decision: AutoProtect applies a close by itself; otherwise it follows the pair's Accept.
+        /// The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps its own decision.
+        /// <br/>            Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens the side's loss limit (the
+        /// <br/>            side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Protect")]
         public System.Collections.Generic.ICollection<FxsFadvProtect>? Protect { get; set; } = default!;
@@ -8547,12 +8606,11 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP610 Q511-A (audit 3.11): PlexAdvisor's RS cap on an account, an expiring overlay. While FC.Com.Doms.FxsFadvCap.Until is ahead,
-    /// <br/>            PlexTrader's effective RS stays at or below FC.Com.Doms.FxsFadvCap.Level (the RS rework reads it through FxsFadvOverlay.RsCap: effective RS =
-    /// <br/>            min(the member's ceiling, this cap) less its penalties). It never changes the member's own RS level, so once it lapses the
-    /// <br/>            member's level rules again with no write. Set by AutoProtect (one step below the level in force, for at most
-    /// <br/>            FxsFadvOverlay.ProtectHours) or by the member's Accept (at or below the member's level, for the answer's hold time, at most 24
-    /// <br/>            hours); Undo of that answer clears it.
+    /// PlexAdvisor's RS cap on an account, a limit that expires. While Until is ahead, PlexTrader's effective RS level stays
+    /// <br/>            at or below Level (it is the lower of the member's own level and this cap, less any penalties). It never changes the
+    /// <br/>            member's own RS level, so once it lapses the member's level applies again with nothing to undo. AutoProtect sets it at most
+    /// <br/>            one step below the level in force, for at most 4 hours; the member's Accept sets it at or below the member's level, for the
+    /// <br/>            answer's hold time, at most 24 hours. Undo of that answer clears it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvCap
@@ -8574,7 +8632,8 @@ namespace TradePlex
         public string? Why { get; set; } = default!;
 
         /// <summary>
-        /// Who applied it: Fadv (AutoProtect) or the member's sign-in (Accept).
+        /// Who applied it: the value Fadv when PlexAdvisor's AutoProtect set it, or the member's sign-in when they accepted
+        /// <br/>            it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("By")]
         public string? By { get; set; } = default!;
@@ -8585,17 +8644,18 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// One value Fadv wants changed, old to new (was FxsFtrdFadvChange). FC.Com.Doms.FxsFadvChange.Refused holds the reason the
-    /// <br/>            code refused it.
+    /// One value PlexAdvisor wants changed, from Old to New. Refused, when set, says why TradePlex's checks refused
+    /// <br/>            it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvChange
     {
 
         /// <summary>
-        /// A pair's: BTPP, STPP, BSLP, SSLP, BTSP, STSP, ENTRY.NEWSFILTER, AMODE.BUY, AMODE.SELL, NLOT, LGP, GGP, LMAX, GMAX,
-        /// <br/>            LMUL, GMUL, a pair value (BRISK …) or (Q853-A) BADDCAP / SADDCAP, the per-side add cap. The account's: WARM.* and HOT.*,
-        /// <br/>            an account number, or (Q853-A) HEDGE, the account's hedge switch.
+        /// On a pair: BTPP, STPP, BSLP, SSLP, BTSP, STSP, ENTRY.NEWSFILTER, AMODE.BUY, AMODE.SELL, NLOT, LGP, GGP, LMAX,
+        /// <br/>            GMAX, LMUL, GMUL, a pair value (BRISK …), or BADDCAP / SADDCAP, the side's DCA cap (a loss, as a percent of equity, past
+        /// <br/>            which automatic DCA orders are held). On the account: WARM.* and HOT.*, one of the account's numeric values, RSS (the RS
+        /// <br/>            cap PlexAdvisor proposes), or HEDGE, the account's hedge switch.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Field")]
         public string? Field { get; set; } = default!;
@@ -8629,17 +8689,17 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP610 Q511-A, Q506-A: one protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is
-    /// <br/>            PlexAdvisor's call or the member's, never PlexTrader's own maths: a close here runs even at a loss, on trades PlexTrader owns
-    /// <br/>            alone. Nothing here opens a trade, places a DCA order or widens.
+    /// One protective action PlexAdvisor proposes on one side of a pair. Cutting a side's loss is PlexAdvisor's call or the
+    /// <br/>            member's, never PlexTrader's own rules: a close here runs even at a loss, but only on a side whose trades PlexTrader owns alone.
+    /// <br/>            Nothing here opens a trade, places a DCA order or widens what PlexTrader may do.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvProtect
     {
 
         /// <summary>
-        /// CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the side's
-        /// <br/>            book at FC.Com.Doms.FxsFadvProtect.Level, FxsFadvProtectAction).
+        /// CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the
+        /// <br/>            side's trades at the price in Level).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Action")]
         public string? Action { get; set; } = default!;
@@ -8688,9 +8748,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP529: the account's L3 module, independent of the deterministic Ftrd settings. TP538: it also holds the member's
-    /// <br/>            notice switches (Q851-A) and the answer Undo reverts (moved from FtrdAuto.UndoAdviceId, so Ftrd's block keeps no Fadv
-    /// <br/>            field). TP571: the depth its scheduled reviews run at.
+    /// The account's PlexAdvisor settings, kept apart from PlexTrader's own rule-based settings (which hold no PlexAdvisor
+    /// <br/>            field). They also hold the member's notice switches, the answer Undo reverts, and the depth the scheduled reviews run
+    /// <br/>            at.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvSettings
@@ -8703,7 +8763,8 @@ namespace TradePlex
         public string? AdviceTime { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q511-A: REVIEW (the default) or AUTOPROTECT (FxsFtrdAdviceMode); read it through FxsFtrdAdviceMode.Read.
+        /// REVIEW (the default: advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). Any
+        /// <br/>            other value reads as REVIEW.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AdviceMode")]
         public string? AdviceMode { get; set; } = default!;
@@ -8736,19 +8797,19 @@ namespace TradePlex
         public System.DateTimeOffset? LastAdviceAt { get; set; } = default!;
 
         /// <summary>
-        /// TP538 Q851-A: email the member when an answer is ready, applied or failed. On by default.
+        /// Email the member when an answer is ready, applied or failed. On by default.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NotifyEmail")]
         public bool? NotifyEmail { get; set; } = default!;
 
         /// <summary>
-        /// TP538 Q851-A: tell the member on the TradePlex bot (Telegram). On by default.
+        /// Tell the member on the TradePlex bot (Telegram). On by default.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NotifyBot")]
         public bool? NotifyBot { get; set; } = default!;
 
         /// <summary>
-        /// TP538: the applied answer Undo reverts (an fc_fadv_ask id); null when there is none.
+        /// The Id of the applied answer Undo reverts; null when there is none.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("UndoAskId")]
         public string? UndoAskId { get; set; } = default!;
@@ -8764,7 +8825,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 Q852-A: one web page the ask's research read.
+    /// One web page the ask's research read.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFadvSource
@@ -8794,7 +8855,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538: one value Fadv set on a pair (FxsFadvChange.Field and its New), and the answer that set it.
+    /// One value PlexAdvisor set on a pair (Field and Value), and the answer that set it (AskId).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdAdvised
@@ -8867,36 +8928,36 @@ namespace TradePlex
         public string? DdMeasure { get; set; } = default!;
 
         /// <summary>
-        /// TP600 Q487-B: most net trades per currency; null is unlimited.
+        /// The most net trades per currency; null is unlimited.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
         public int? CurrencyNetTrades { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q508-A: the daily profit target, % of the equity at the broker day's start; null is off
-        /// <br/>            (FC.Com.Services.FtrdTargetLatch).
+        /// The daily profit target, % of the equity at the start of the broker's day; null is off. Once the day's profit
+        /// <br/>            reaches it, PlexTrader opens no new trade until the next broker day.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
         public double? DayTargetPct { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q508-A (the operator's weekly note): the weekly profit target, % of the equity at the broker week's start
-        /// <br/>            (broker Monday 00:00); null is off.
+        /// The weekly profit target, % of the equity at the start of the broker's week (broker Monday 00:00); null is off.
+        /// <br/>            Once the week's profit reaches it, PlexTrader opens no new trade until the next broker week.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("WeekTargetPct")]
         public double? WeekTargetPct { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q512-A: the member's own maximum of pairs holding Ftrd trades; null is no cap, the default
-        /// <br/>            (FC.Com.Services.FtrdOpenPairs).
+        /// The member's own maximum of pairs holding PlexTrader trades; null is no cap, the default. A new pair waits until
+        /// <br/>            one of them closes.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
         public int? MaxOpenPairs { get; set; } = default!;
 
         /// <summary>
-        /// TP610 Q507-A: an admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic
-        /// <br/>            DCA and Ask-First DCA requests are held, PlexTrader's AVL and AVG refused); NEW, closes, TP, SL and TS carry on. Default false.
-        /// <br/>            (scripts/tp610/dca-off-rename.mongosh.js carries the stored switch over from its earlier name.)
+        /// An admin turned DCA off on the account: no DCA order goes in on any of its pairs (the EA's automatic DCA and its
+        /// <br/>            Ask-First DCA requests are held, PlexTrader's AVL and AVG are refused); NEW, closes, TP, SL and TS carry on. Default
+        /// <br/>            false.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DcaOff")]
         public bool? DcaOff { get; set; } = default!;
@@ -8904,10 +8965,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP610 W1-5 (AUDIT P01; operator ruling TP610 Q506): one book's catastrophe stop, the last loss bound a ladder book has. A
-    /// <br/>            price, or a money loss for the whole book that the EA (2.47) turns into a price from the side's open trades; not the side's SL %.
-    /// <br/>            Set only by the member, staff or PlexAdvisor (FtrdService.SetCatStopAsync), never by PlexTrader's engine. Off is both values
-    /// <br/>            empty; the object stays so FC.Com.Doms.FxsFtrdCatStop.Gen keeps counting. The book closing clears it (FleetService's pair sync).
+    /// One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
+    /// <br/>            that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or
+    /// <br/>            PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the
+    /// <br/>            book closes, the pair's sync clears it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdCatStop
@@ -8926,7 +8987,7 @@ namespace TradePlex
         public double? Money { get; set; } = default!;
 
         /// <summary>
-        /// Counts every set and clear on this side; the EA reports the generation it holds (FxsPair.BCATGEN / SCATGEN).
+        /// Counts every set and clear on this side; the EA reports the generation it holds (BCATGEN / SCATGEN).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Gen")]
         public int? Gen { get; set; } = default!;
@@ -8952,9 +9013,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T701 (Q8-A): when PlexTrader opens a side on a FinGraph reading change. T709 (Q378-A, Q385-A): the signal, trend,
-    /// <br/>            confidence and score minimums moved into the account's signal sets (FxsAcct.SigWarm, read through the shared SigMinsHlp.Passes);
-    /// <br/>            the pair keeps only the FinNews filter.
+    /// When PlexTrader opens a side on a FinGraph reading change. The signal, trend, confidence and score minimums are in the
+    /// <br/>            account's signal sets (its WARM set, SigWarm); the pair's entry rules hold the FinNews filter (NewsFilter), the Trend guard
+    /// <br/>            (TrendGuard) and TA-Guard (TaGuard).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdEntryRules
@@ -9001,7 +9062,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// The fadv horizon and allowed exit types. The side method alone decides SL versus ladder (Q461-A).
+    /// PlexAdvisor's horizon (Horizon, such as SCALP) and the allowed exit types (AllowedExitModes, from TP, SL and TS). The
+    /// <br/>            side's method alone decides SL or ladder.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdPreferences
@@ -9016,7 +9078,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP529: independent durable reading, reversal and learning state for one book.
+    /// The reading, reversal and learning state PlexTrader stores for one book (one side of a pair), independent of the
+    /// <br/>            other side.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdSideState
@@ -9054,7 +9117,7 @@ namespace TradePlex
         public bool? Tightened { get; set; } = default!;
 
         /// <summary>
-        /// TP529 Q729: exact tickets of this side requesting a cost-inclusive break-even SL; empty is off.
+        /// The exact tickets of this side that ask for a break-even SL that covers costs; empty is off.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BreakEvenTickets")]
         public System.Collections.Generic.ICollection<long>? BreakEvenTickets { get; set; } = default!;
@@ -9091,17 +9154,17 @@ namespace TradePlex
         public bool? CanUndoTune { get; set; } = default!;
 
         /// <summary>
-        /// TP600 Q501-A (RFA07 4 D7, D8): the code of the side's current entry refusal (FtrdRefusalCodes; its words are
-        /// <br/>            FxsFtrdPair.BuyEntryRefusal / SellEntryRefusal). A new code replaces the old reason and is said once in the pair log and
-        /// <br/>            Activity; the same code with other numbers is not said again. Null once the side opens.
+        /// The code of the side's current entry refusal; its words are the side's refusal reason. A new code replaces the
+        /// <br/>            old reason and is said once in the pair log and Activity; the same code with other numbers is not said again. Null once
+        /// <br/>            the side opens.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RefusalCode")]
         public string? RefusalCode { get; set; } = default!;
 
         /// <summary>
-        /// TP600 Q501-A (RFA07 4 D13): set while the side's claim on its reading is held by a final-guard refusal: the key of
-        /// <br/>            the state that refusal's block depends on (FtrdGuardHold.Key). The side is judged again on the next new reading, or once
-        /// <br/>            that key moves; never on every pass.
+        /// Set while the side's claim on its reading is held by a refusal from the final guard (the last check before an
+        /// <br/>            order goes out): the key of the state that refusal's block depends on. The side is judged again on the next new reading,
+        /// <br/>            or once that key changes; never on every pass.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("HeldKey")]
         public string? HeldKey { get; set; } = default!;
@@ -9112,12 +9175,12 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP496 Q285-A: the Ftrd limits a strategy carries to the accounts on it, the fields of FC.Com.Doms.FxsFtrdAutoSettings
-    /// <br/>            a member edits on the Ftrd page. Never the switch (State), the grant, the breaker's state or a counter: those stay each
-    /// <br/>            account's. A null field is not part of the strategy and never travels; a cascade writes only the fields the strategy holds.
-    /// <br/>            T709: the numbers are ranges (Q387-A), a cascade sends each one's Def (Q389-A); the risk dial and its ceiling are gone (Q375-A).
-    /// <br/>            The daily loss is ACCSTG.DAYSL, the field the EA reads (Q396-A). TP600 Q501-A: no "most open per side" limit; Ftrd holds at
-    /// <br/>            most one book on each side of a pair (a NEW only on a flat side).
+    /// The PlexTrader limits a strategy carries to the accounts on it: TradingHours and MaximumHoldHours, fields of the
+    /// <br/>            account's PlexTrader settings that a member edits on the PlexTrader page. Never the switch (State), the grant, the breaker's
+    /// <br/>            state or a counter: those stay each account's own. A null field is not part of the strategy and never travels; a cascade
+    /// <br/>            writes only the fields the strategy holds. The numbers are ranges, and a cascade sends each one's Def. There is no risk dial.
+    /// <br/>            The daily loss is DAYSL in the account's trading settings (ACCSTG), the field the EA reads. There is no "most open per side"
+    /// <br/>            limit: PlexTrader holds at most one book on each side of a pair (a NEW only on a flat side).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdStgLimits
@@ -9144,9 +9207,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// A strategy's Ftrd block. FC.Com.Doms.FxsFtrdStrategy.Preferences are the New bot wizard's policy boundaries for the model, not a
-    /// <br/>            trade plan. TP496 Q285-A: FC.Com.Doms.FxsFtrdStrategy.Limits and FC.Com.Doms.FxsFtrdStrategy.PairDefaults are the Ftrd settings the strategy carries to
-    /// <br/>            its accounts and their pairs through a cascade, as its ACCSTG and SYMSTG carry the EA settings.
+    /// A strategy's PlexTrader block. Preferences are the New bot wizard's policy boundaries for the AI, not a trade plan.
+    /// <br/>            Limits and PairDefaults are the PlexTrader settings the strategy carries to its accounts and their pairs through a cascade, as
+    /// <br/>            its ACCSTG (the account's trading settings) and SYMSTG (the symbol settings) carry the EA settings.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdStrategy
@@ -9357,10 +9420,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// T709 incident (Q459-A): a change of one side's SL that TradePlex holds back because it would close open trades at once. The pair's
-    /// <br/>settings (SYMSTG) keep the new values; the EA keeps getting what it has (the Sent fields) until the member confirms the change
-    /// <br/>with the Trading PIN, discards it (the side's settings go back to what the EA has), or the side holds no trade any more.
-    /// <br/>A record with FC.Com.Doms.FxsSlHold.Confirmed set is the member's go-ahead for exactly these values: the next sync sends them.
+    /// A change of one side's SL that TradePlex holds back because it would close open trades at once. The pair's symbol settings
+    /// <br/>(SYMSTG) keep the new values; the EA keeps getting what it has (the Sent fields) until the member confirms the change with the
+    /// <br/>Trading PIN, discards it (the side's settings go back to what the EA has), or the side holds no trade any more. A record with
+    /// <br/>Confirmed set is the member's go-ahead for exactly these values: the next sync sends them.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsSlHold
@@ -9393,7 +9456,7 @@ namespace TradePlex
         public bool? SentHRSL { get; set; } = default!;
 
         /// <summary>
-        /// Who wrote the change (a name, Ftrd, Fadv, an admin, the EA) and when TradePlex held it.
+        /// Who wrote the change (a name, PlexTrader, PlexAdvisor, an admin, the EA), and when TradePlex held it (At).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("By")]
         public string? By { get; set; } = default!;
@@ -9402,7 +9465,7 @@ namespace TradePlex
         public System.DateTimeOffset? At { get; set; } = default!;
 
         /// <summary>
-        /// When the trades and P/L below were last worked out (null: at FC.Com.Doms.FxsSlHold.At).
+        /// When the trades and P/L below were last worked out (null: at At, when the change was held).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RefreshedAt")]
         public System.DateTimeOffset? RefreshedAt { get; set; } = default!;
@@ -9941,9 +10004,9 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP545 (Q939-A): what the Trend guard reads beside FinGraph's medium and long trends (TA-Guard). TV: TradingView's
-    /// <br/>            moving-average rating must agree too, where TradingView rates the pair (today's behaviour, and the default until a replay shows
-    /// <br/>            otherwise); TRENDS: FinGraph's trends only. TP557 Q103-B: our TA is graded by Fadv, so the own-ratings choice is removed.
+    /// What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default: TradingView's
+    /// <br/>            moving-average rating must agree too, where TradingView rates the pair. TRENDS: FinGraph's trends only. There is no choice of
+    /// <br/>            our own TA ratings: PlexAdvisor grades our TA.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum TaGuard
@@ -10075,10 +10138,10 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// TP538 (Q873-A): the Trend guard, an Ftrd entry rule for every method: a new entry opens only when FinGraph's medium
-    /// <br/>            and long trends agree in the side's direction at High or above and TradingView's moving-average rating agrees (FinGraph alone
-    /// <br/>            where there is no rating, Q874-A). METHOD: on for FIXD, off for WDCA, GDCA, GRID and CONT (the default); ON: on for
-    /// <br/>            every method; OFF: off for every method.
+    /// The Trend guard, a PlexTrader entry rule for every method: a new entry opens only when FinGraph's medium and long
+    /// <br/>            trends agree with the side's direction at High or above, and TradingView's moving-average rating agrees (FinGraph alone where
+    /// <br/>            there is no rating, or when TaGuard is TRENDS). METHOD, the default: on for FIXD, off for WDCA, GDCA, GRID and CONT. ON: on
+    /// <br/>            for every method. OFF: off for every method.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum TrendGuard

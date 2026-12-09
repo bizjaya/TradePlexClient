@@ -1,6 +1,6 @@
 # TradePlexClient
 
-TradePlex's half of FinClient, 0.1.0-0.19.0, continues here. Version 0.20.0 uses TradePlex's P2 OpenAPI contract.
+TradePlex's half of FinClient, 0.1.0-0.19.0, continues here. Version 0.21.0 uses TradePlex's P2 OpenAPI contract.
 
 Install `TradePlexClient` from NuGet, `@bizjaya/tradeplexclient` from npm, or `tradeplexclient` from PyPI.
 The default host is `https://api.tradeplex.io`. Each language exposes one `TradePlexClient`; its resources are grouped
