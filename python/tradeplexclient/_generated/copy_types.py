@@ -4,12 +4,12 @@ from __future__ import annotations
 from typing import Any, Dict, List, Literal, Optional, TypedDict, Union  # noqa: F401
 
 
-AMode = Literal["NONE", "WDCA", "GDCA", "GRID", "CONT", "FIXD", "COPY"]
+AMode = Literal["NONE", "WDCA", "GDCA", "GRID", "CONT", "FIXD", "COPY", "DYNM", "HOOK"]
 """A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT
 (contra offset), FIXD
-(fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic
-martingale) is retired,
-with debt-driven sizing, and is never reused.
+(fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or
+HOOK
+(a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48).
 """
 
 class AModeBotPick(TypedDict, total=False):
@@ -1794,6 +1794,7 @@ class DtoFxsOrdh(TypedDict, total=False):
     Id: Optional[str]
     ArchDt: str
     ArchMk: int
+    News: "FxsNewsArm"
     FID: Optional[str]
     USNO: int
     OwnerEmail: Optional[str]
@@ -1884,6 +1885,7 @@ class DtoFxsOrdhResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFxsOrdr(TypedDict, total=False):
+    News: "FxsNewsArm"
     FID: Optional[str]
     USNO: int
     OwnerEmail: Optional[str]
@@ -1984,6 +1986,8 @@ class DtoFxsOrdrResPonse(TypedDict, total=False):
 DtoFxsPair = TypedDict(
     "DtoFxsPair",
     {
+        "NewsSettings": "FxsNewsSettings",
+        "NewsCycle": "FxsNewsCycle",
         "Values": "DtoFtrdValues",
         "PRNO": int,
         "ACNO": int,
@@ -2317,6 +2321,8 @@ class DtoFxsSnapshot(TypedDict, total=False):
     ServerOffsetSeconds: int
 
 class DtoFxsSpec(TypedDict, total=False):
+    CURRENCY_BASE: Optional[str]
+    CURRENCY_PROFIT: Optional[str]
     SVRNAME: Optional[str]
     SYM: Optional[str]
     SYM6: Optional[str]
@@ -3348,7 +3354,52 @@ class FxsFtrdStrategy(TypedDict, total=False):
     PairDefaults: "FxsFtrdStgPair"
     Camp: "FxsCamp"
 
-FxsOrderAction = Literal["NEW", "AVL", "AVG", "CLO", "CLA", "CLG", "STP", "CSL", "MOD", "RBL"]
+class FxsNewsArm(TypedDict, total=False):
+    """The complete immutable plan copied onto one ARM instruction."""
+    HardSL: bool
+    CycleId: int
+    ReleaseUtc: int
+    ReleaseKind: Optional[str]
+    Demo: bool
+    StopPercent: float
+    TpMultiple: float
+    TrailingMultiple: float
+    LotFactor: float
+    MaximumFlips: int
+    CapPercent: float
+    ArmMinutes: int
+    WithdrawalMinutes: int
+    CloseHours: int
+    LargestFirstLot: float
+    NFP: bool
+    FOMC: bool
+    CPI: bool
+
+class FxsNewsCycle(TypedDict, total=False):
+    """Durable staff schedule and current cycle, held on its pair."""
+    Plan: "FxsNewsArm"
+    State: Optional[str]
+    Actor: Optional[str]
+    ArmAt: str
+    LastEvent: int
+    Reason: Optional[str]
+
+class FxsNewsSettings(TypedDict, total=False):
+    StopPercent: float
+    TpMultiple: float
+    TrailingMultiple: float
+    LotFactor: float
+    MaximumFlips: int
+    CapPercent: float
+    ArmMinutes: int
+    WithdrawalMinutes: int
+    CloseHours: int
+    LargestFirstLot: float
+    NFP: bool
+    FOMC: bool
+    CPI: bool
+
+FxsOrderAction = Literal["NEW", "AVL", "AVG", "CLO", "CLA", "CLG", "STP", "CSL", "MOD", "RBL", "ARM"]
 
 FxsOrderKind = Literal["MO", "PO", "HO", "NO"]
 

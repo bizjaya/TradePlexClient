@@ -1,8 +1,12 @@
 # Changelog
 
-## 0.21.0 (2026-12-09)
+## 0.21.0 (2026-12-11)
 
 PlexAdvisor decisions now use `Changes: [{ SYM, Field, Decision }]`. Empty SYM addresses an account change; omitted changes stay undecided. ACCEPT needs the Trading PIN on member and public routes. Undo restores only applied changes. Pair Decision is derived from changes and Protect. Refreshed the public OpenAPI and generated TypeScript, .NET and Python contracts.
+
+- AMode gains DYNM (7, the gold news straddle, demo accounts only) and HOOK (8, a TradingView source opens the side's trades); FxsOrderAction gains ARM (staff arm a news release).
+- Pairs carry NewsCycle and NewsSettings; orders and settled orders carry News; symbol specs carry CURRENCY_BASE and CURRENCY_PROFIT.
+- The spec is refreshed from TradePlex as deployed on 2026-12-11.
 
 TradePlex's half of FinClient, 0.1.0-0.19.0, continues here.
 

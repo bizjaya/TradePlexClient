@@ -30,8 +30,8 @@ namespace TradePlex
 
     /// <summary>
     /// A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
-    /// <br/>            (fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic martingale) is retired,
-    /// <br/>            with debt-driven sizing, and is never reused.
+    /// <br/>            (fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or HOOK
+    /// <br/>            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48).
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum AMode
@@ -57,6 +57,12 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"COPY")]
         COPY = 6,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"DYNM")]
+        DYNM = 7,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"HOOK")]
+        HOOK = 8,
 
     }
 
@@ -4859,6 +4865,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ArchMk")]
         public long? ArchMk { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("News")]
+        public FxsNewsArm? News { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("FID")]
         public string? FID { get; set; } = default!;
 
@@ -5136,6 +5145,9 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsOrdr
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("News")]
+        public FxsNewsArm? News { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("FID")]
         public string? FID { get; set; } = default!;
@@ -5441,6 +5453,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsPair
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("NewsSettings")]
+        public FxsNewsSettings? NewsSettings { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("NewsCycle")]
+        public FxsNewsCycle? NewsCycle { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Values")]
         public DtoFtrdValues? Values { get; set; } = default!;
@@ -6426,6 +6444,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsSpec
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("CURRENCY_BASE")]
+        public string? CURRENCY_BASE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CURRENCY_PROFIT")]
+        public string? CURRENCY_PROFIT { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("SVRNAME")]
         public string? SVRNAME { get; set; } = default!;
@@ -9236,6 +9260,144 @@ namespace TradePlex
 
     }
 
+    /// <summary>
+    /// The complete immutable plan copied onto one ARM instruction.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsNewsArm
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("HardSL")]
+        public bool? HardSL { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CycleId")]
+        public long? CycleId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ReleaseUtc")]
+        public long? ReleaseUtc { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ReleaseKind")]
+        public string? ReleaseKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Demo")]
+        public bool? Demo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("StopPercent")]
+        public double? StopPercent { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TpMultiple")]
+        public double? TpMultiple { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TrailingMultiple")]
+        public double? TrailingMultiple { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LotFactor")]
+        public double? LotFactor { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MaximumFlips")]
+        public int? MaximumFlips { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CapPercent")]
+        public double? CapPercent { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ArmMinutes")]
+        public int? ArmMinutes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WithdrawalMinutes")]
+        public int? WithdrawalMinutes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CloseHours")]
+        public int? CloseHours { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LargestFirstLot")]
+        public double? LargestFirstLot { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("NFP")]
+        public bool? NFP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FOMC")]
+        public bool? FOMC { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CPI")]
+        public bool? CPI { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Durable staff schedule and current cycle, held on its pair.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsNewsCycle
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Plan")]
+        public FxsNewsArm? Plan { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("State")]
+        public string? State { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Actor")]
+        public string? Actor { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ArmAt")]
+        public System.DateTimeOffset? ArmAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LastEvent")]
+        public long? LastEvent { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reason")]
+        public string? Reason { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// TP618: pair settings, never part of the EA SYMSTG block. Percent values use member units.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsNewsSettings
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("StopPercent")]
+        public double? StopPercent { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TpMultiple")]
+        public double? TpMultiple { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TrailingMultiple")]
+        public double? TrailingMultiple { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LotFactor")]
+        public double? LotFactor { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MaximumFlips")]
+        public int? MaximumFlips { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CapPercent")]
+        public double? CapPercent { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ArmMinutes")]
+        public int? ArmMinutes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WithdrawalMinutes")]
+        public int? WithdrawalMinutes { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CloseHours")]
+        public int? CloseHours { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LargestFirstLot")]
+        public double? LargestFirstLot { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("NFP")]
+        public bool? NFP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FOMC")]
+        public bool? FOMC { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CPI")]
+        public bool? CPI { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public enum FxsOrderAction
     {
@@ -9269,6 +9431,9 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"RBL")]
         RBL = 9,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ARM")]
+        ARM = 10,
 
     }
 

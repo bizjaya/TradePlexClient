@@ -9494,10 +9494,12 @@
           "GRID",
           "CONT",
           "FIXD",
-          "COPY"
+          "COPY",
+          "DYNM",
+          "HOOK"
         ],
         "type": "string",
-        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic martingale) is retired,\n            with debt-driven sizing, and is never reused."
+        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48)."
       },
       "AModeBotPick": {
         "type": "object",
@@ -15171,6 +15173,9 @@
             "type": "integer",
             "format": "int64"
           },
+          "News": {
+            "$ref": "#/components/schemas/FxsNewsArm"
+          },
           "FID": {
             "type": "string",
             "nullable": true
@@ -15542,6 +15547,9 @@
       "DtoFxsOrdr": {
         "type": "object",
         "properties": {
+          "News": {
+            "$ref": "#/components/schemas/FxsNewsArm"
+          },
           "FID": {
             "type": "string",
             "nullable": true
@@ -15949,6 +15957,12 @@
       "DtoFxsPair": {
         "type": "object",
         "properties": {
+          "NewsSettings": {
+            "$ref": "#/components/schemas/FxsNewsSettings"
+          },
+          "NewsCycle": {
+            "$ref": "#/components/schemas/FxsNewsCycle"
+          },
           "Values": {
             "$ref": "#/components/schemas/DtoFtrdValues"
           },
@@ -17366,6 +17380,14 @@
       "DtoFxsSpec": {
         "type": "object",
         "properties": {
+          "CURRENCY_BASE": {
+            "type": "string",
+            "nullable": true
+          },
+          "CURRENCY_PROFIT": {
+            "type": "string",
+            "nullable": true
+          },
           "SVRNAME": {
             "type": "string",
             "nullable": true
@@ -20551,6 +20573,166 @@
         "additionalProperties": false,
         "description": "A strategy's PlexTrader block. Preferences are the New bot wizard's policy boundaries for the AI, not a trade plan.\n            Limits and PairDefaults are the PlexTrader settings the strategy carries to its accounts and their pairs through a cascade, as\n            its ACCSTG (the account's trading settings) and SYMSTG (the symbol settings) carry the EA settings."
       },
+      "FxsNewsArm": {
+        "type": "object",
+        "properties": {
+          "HardSL": {
+            "type": "boolean"
+          },
+          "CycleId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ReleaseUtc": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ReleaseKind": {
+            "type": "string",
+            "nullable": true
+          },
+          "Demo": {
+            "type": "boolean"
+          },
+          "StopPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "TpMultiple": {
+            "type": "number",
+            "format": "double"
+          },
+          "TrailingMultiple": {
+            "type": "number",
+            "format": "double"
+          },
+          "LotFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "MaximumFlips": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CapPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "ArmMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "WithdrawalMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CloseHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LargestFirstLot": {
+            "type": "number",
+            "format": "double"
+          },
+          "NFP": {
+            "type": "boolean"
+          },
+          "FOMC": {
+            "type": "boolean"
+          },
+          "CPI": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "The complete immutable plan copied onto one ARM instruction."
+      },
+      "FxsNewsCycle": {
+        "type": "object",
+        "properties": {
+          "Plan": {
+            "$ref": "#/components/schemas/FxsNewsArm"
+          },
+          "State": {
+            "type": "string",
+            "nullable": true
+          },
+          "Actor": {
+            "type": "string",
+            "nullable": true
+          },
+          "ArmAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "LastEvent": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Durable staff schedule and current cycle, held on its pair."
+      },
+      "FxsNewsSettings": {
+        "type": "object",
+        "properties": {
+          "StopPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "TpMultiple": {
+            "type": "number",
+            "format": "double"
+          },
+          "TrailingMultiple": {
+            "type": "number",
+            "format": "double"
+          },
+          "LotFactor": {
+            "type": "number",
+            "format": "double"
+          },
+          "MaximumFlips": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CapPercent": {
+            "type": "number",
+            "format": "double"
+          },
+          "ArmMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "WithdrawalMinutes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "CloseHours": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LargestFirstLot": {
+            "type": "number",
+            "format": "double"
+          },
+          "NFP": {
+            "type": "boolean"
+          },
+          "FOMC": {
+            "type": "boolean"
+          },
+          "CPI": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP618: pair settings, never part of the EA SYMSTG block. Percent values use member units."
+      },
       "FxsOrderAction": {
         "enum": [
           "NEW",
@@ -20562,7 +20744,8 @@
           "STP",
           "CSL",
           "MOD",
-          "RBL"
+          "RBL",
+          "ARM"
         ],
         "type": "string"
       },

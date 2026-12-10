@@ -1324,11 +1324,11 @@ export interface components {
     schemas: {
         /**
          * @description A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
-         *                 (fixed risk/reward) or COPY (copy trade). Number 7 (first the reversal martingale, then the dynamic martingale) is retired,
-         *                 with debt-driven sizing, and is never reused.
+         *                 (fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or HOOK
+         *                 (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48).
          * @enum {string}
          */
-        AMode: "NONE" | "WDCA" | "GDCA" | "GRID" | "CONT" | "FIXD" | "COPY";
+        AMode: "NONE" | "WDCA" | "GDCA" | "GRID" | "CONT" | "FIXD" | "COPY" | "DYNM" | "HOOK";
         AModeBotPick: {
             Mode?: components["schemas"]["BotValMode"];
             Mode_?: components["schemas"]["BotValMode"];
@@ -3527,6 +3527,7 @@ export interface components {
             ArchDt?: string;
             /** Format: int64 */
             ArchMk?: number;
+            News?: components["schemas"]["FxsNewsArm"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3656,6 +3657,7 @@ export interface components {
             chksum?: string | null;
         };
         DtoFxsOrdr: {
+            News?: components["schemas"]["FxsNewsArm"];
             FID?: string | null;
             /** Format: int64 */
             USNO?: number;
@@ -3795,6 +3797,8 @@ export interface components {
         };
         /** @description Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag. */
         DtoFxsPair: {
+            NewsSettings?: components["schemas"]["FxsNewsSettings"];
+            NewsCycle?: components["schemas"]["FxsNewsCycle"];
             Values?: components["schemas"]["DtoFtrdValues"];
             /** Format: int64 */
             PRNO?: number;
@@ -4305,6 +4309,8 @@ export interface components {
             ServerOffsetSeconds?: number;
         };
         DtoFxsSpec: {
+            CURRENCY_BASE?: string | null;
+            CURRENCY_PROFIT?: string | null;
             SVRNAME?: string | null;
             SYM?: string | null;
             SYM6?: string | null;
@@ -5547,8 +5553,78 @@ export interface components {
             PairDefaults?: components["schemas"]["FxsFtrdStgPair"];
             Camp?: components["schemas"]["FxsCamp"];
         };
+        /** @description The complete immutable plan copied onto one ARM instruction. */
+        FxsNewsArm: {
+            HardSL?: boolean;
+            /** Format: int64 */
+            CycleId?: number;
+            /** Format: int64 */
+            ReleaseUtc?: number;
+            ReleaseKind?: string | null;
+            Demo?: boolean;
+            /** Format: double */
+            StopPercent?: number;
+            /** Format: double */
+            TpMultiple?: number;
+            /** Format: double */
+            TrailingMultiple?: number;
+            /** Format: double */
+            LotFactor?: number;
+            /** Format: int32 */
+            MaximumFlips?: number;
+            /** Format: double */
+            CapPercent?: number;
+            /** Format: int32 */
+            ArmMinutes?: number;
+            /** Format: int32 */
+            WithdrawalMinutes?: number;
+            /** Format: int32 */
+            CloseHours?: number;
+            /** Format: double */
+            LargestFirstLot?: number;
+            NFP?: boolean;
+            FOMC?: boolean;
+            CPI?: boolean;
+        };
+        /** @description Durable staff schedule and current cycle, held on its pair. */
+        FxsNewsCycle: {
+            Plan?: components["schemas"]["FxsNewsArm"];
+            State?: string | null;
+            Actor?: string | null;
+            /** Format: date-time */
+            ArmAt?: string;
+            /** Format: int64 */
+            LastEvent?: number;
+            Reason?: string | null;
+        };
+        /** @description TP618: pair settings, never part of the EA SYMSTG block. Percent values use member units. */
+        FxsNewsSettings: {
+            /** Format: double */
+            StopPercent?: number;
+            /** Format: double */
+            TpMultiple?: number;
+            /** Format: double */
+            TrailingMultiple?: number;
+            /** Format: double */
+            LotFactor?: number;
+            /** Format: int32 */
+            MaximumFlips?: number;
+            /** Format: double */
+            CapPercent?: number;
+            /** Format: int32 */
+            ArmMinutes?: number;
+            /** Format: int32 */
+            WithdrawalMinutes?: number;
+            /** Format: int32 */
+            CloseHours?: number;
+            /** Format: double */
+            LargestFirstLot?: number;
+            NFP?: boolean;
+            FOMC?: boolean;
+            CPI?: boolean;
+        };
         /** @enum {string} */
-        FxsOrderAction: "NEW" | "AVL" | "AVG" | "CLO" | "CLA" | "CLG" | "STP" | "CSL" | "MOD" | "RBL";
+        FxsOrderAction: "NEW" | "AVL" | "AVG" | "CLO" | "CLA" | "CLG" | "STP" | "CSL" | "MOD" | "RBL" | "ARM";
         /** @enum {string} */
         FxsOrderKind: "MO" | "PO" | "HO" | "NO";
         /** @enum {string} */

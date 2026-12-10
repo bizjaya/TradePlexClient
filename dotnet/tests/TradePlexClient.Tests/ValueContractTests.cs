@@ -37,9 +37,16 @@ public sealed class ValueContractTests
         Assert.Equal([AMode.FIXD, AMode.COPY], symbol.BALLOWED);
         Assert.Equal(5, (int)AMode.FIXD);
         Assert.Contains("\"BAMODE\":\"FIXD\"", JsonSerializer.Serialize(symbol, FinHttpTransport.WriteOptions));
-        // DYNM (method 7) is retired: a server that still sends it reads as no method, never as another member.
-        var retired = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"DYNM"}""", FinHttpTransport.ReadOptions)!;
-        Assert.Null(retired.BAMODE);
+        var current = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"DYNM","SAMODE":"HOOK"}""", FinHttpTransport.ReadOptions)!;
+        Assert.Equal(AMode.DYNM, current.BAMODE);
+        Assert.Equal(AMode.HOOK, current.SAMODE);
+        Assert.Equal(7, (int)AMode.DYNM);
+        Assert.Equal(8, (int)AMode.HOOK);
+        Assert.Contains("\"BAMODE\":\"DYNM\"", JsonSerializer.Serialize(current, FinHttpTransport.WriteOptions));
+
+        var armed = JsonSerializer.Deserialize<DtoFxsOrdr>("""{"ACT":"ARM"}""", FinHttpTransport.ReadOptions)!;
+        Assert.Equal(FxsOrderAction.ARM, armed.ACT);
+        Assert.Contains("\"ACT\":\"ARM\"", JsonSerializer.Serialize(armed, FinHttpTransport.WriteOptions));
     }
 
     [Fact]
