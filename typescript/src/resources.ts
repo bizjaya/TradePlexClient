@@ -136,8 +136,8 @@ export class AccountsResource {
     return this.http.request("GET", queryPath(`${accountPath(acno)}/fadv/asks/${encodeURIComponent(id)}`, undefined, { sent: sent || undefined }), undefined, options);
   }
   /**
-   * Accepts or declines the newest waiting answer pair by pair (Pairs) and its account block (Account), or cancels an ask that
-   * is still queued (Cancel; refunded). A pair left out stays as it is. Requires a trade key and options.idempotencyKey.
+   * Accepts or declines individual Changes (SYM, Field, Decision) in the newest waiting answer, or cancels an ask that
+   * is still queued (Cancel; refunded). An omitted change stays undecided; an empty SYM addresses an account change. ACCEPT requires TrPin. Requires a trade key and options.idempotencyKey.
    */
   decideFadv(acno: number, id: string, command: CopyDto<"CmdFadvAskPtch">, options: FinRequestOptions = {}): Promise<D<"DtoFxsFadvAskResPonse">> {
     if (!id) throw new TypeError("id must not be empty.");

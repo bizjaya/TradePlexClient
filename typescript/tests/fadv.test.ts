@@ -32,7 +32,7 @@ it("keeps FinAdvisor account routes, PascalCase commands, owner key and idempote
   expect(history.items[0]?.Refunded).toBe(true);
   expect(history.paging?.pageNo).toBe(2);
   await a.fadvHistoryView(42, "ask/one", true);
-  await a.decideFadv(42, "ask/one", { ACNO: 42, Account: "DECLINE", Pairs: [{ SYM: "EURUSD", Decision: "ACCEPT" }] }, { idempotencyKey: "decide-one" });
+  await a.decideFadv(42, "ask/one", { ACNO: 42, Changes: [{ SYM: "EURUSD", Field: "BTPP", Decision: "ACCEPT" }, { SYM: "", Field: "RSS", Decision: "DECLINE" }], TrPin: "test-pin" }, { idempotencyKey: "decide-one" });
   await a.undoFadv(42, { ACNO: 42 }, { idempotencyKey: "undo-one" });
 
   expect(calls.map(x => x.method)).toEqual(["GET", "POST", "GET", "PUT", "GET", "GET", "PATCH", "POST"]);
@@ -45,7 +45,7 @@ it("keeps FinAdvisor account routes, PascalCase commands, owner key and idempote
   expect(calls[4]?.url.searchParams.get("PageNo")).toBe("2");
   expect(calls[5]?.url.search).toBe("?sent=true");
   expect(calls[1]?.body).toEqual({ ACNO: 42, PreviewId: "preview", Kind: "PLAN", Depth: "DEEP", SourceApp: "FINQUEST" });
-  expect(calls[6]?.body).toEqual({ ACNO: 42, Account: "DECLINE", Pairs: [{ SYM: "EURUSD", Decision: "ACCEPT" }] });
+  expect(calls[6]?.body).toEqual({ ACNO: 42, Changes: [{ SYM: "EURUSD", Field: "BTPP", Decision: "ACCEPT" }, { SYM: "", Field: "RSS", Decision: "DECLINE" }], TrPin: "test-pin" });
   expect(calls.filter(x => x.headers.has("Idempotency-Key")).map(x => x.headers.get("Idempotency-Key")))
     .toEqual(["send-one", "save-one", "decide-one", "undo-one"]);
   expect(calls.every(x => x.headers.get("X-Api-Key") === "owner-key")).toBe(true);

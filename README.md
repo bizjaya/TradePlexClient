@@ -1,6 +1,6 @@
 # TradePlexClient
 
-TradePlex's half of FinClient, 0.1.0-0.19.0, continues here. Version 0.20.0 uses TradePlex's P2 OpenAPI contract.
+TradePlex's half of FinClient, 0.1.0-0.19.0, continues here. Version 0.21.0 uses TradePlex's P2 OpenAPI contract.
 
 Install `TradePlexClient` from NuGet, `@bizjaya/tradeplexclient` from npm, or `tradeplexclient` from PyPI.
 The default host is `https://api.tradeplex.io`. Each language exposes one `TradePlexClient`; its resources are grouped
@@ -36,6 +36,6 @@ TradePlex's responsibility. FinAdvisor requires an API key. Streams do not recon
 change-feed cursor. Verify webhook signatures with `FinWebhook` (.NET/Python) or the npm `/webhook` export (Node only).
 
 P2 adds RS chosen/trading levels, per-side BMode with its catastrophe stop, FinAdvisor protection, profit targets and DCA
-off. The dynamic martingale (DYNM) and the retired Camp/Dyn/Tilt types leave. Read CHANGELOG.md before upgrading. Generated DTOs/types come from spec/tradeplex-v1.json; resources are
+off. The retired Camp/Dyn/Tilt types leave. Current AMode values include DYNM (7) and HOOK (8). Read CHANGELOG.md before upgrading. Generated DTOs/types come from spec/tradeplex-v1.json; resources are
 hand-written and checked against all spec operations by tests. See spec/README.md for regeneration and core/README.md
 for the pinned shared-core drift policy. No FinClient dependency is installed.
