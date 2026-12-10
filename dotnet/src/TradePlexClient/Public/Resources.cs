@@ -140,8 +140,8 @@ public sealed class AccountsResource
         _http.SendAsync<DtoFxsFadvAsk>("GET", Query(Account(acno) + "/fadv/asks/" + FinQuery.Segment(id), null,
             ("sent", sent ? true : null)), cancellationToken: cancellationToken);
 
-    /// <summary>Accepts or declines the newest waiting answer pair by pair (Pairs) and its account block (Account), or cancels an
-    /// ask that is still queued (Cancel; refunded). A pair left out stays as it is. Requires a trade key and a stable
+    /// <summary>Accepts or declines individual Changes (SYM, Field, Decision) in the newest waiting answer, or cancels an
+    /// ask that is still queued (Cancel; refunded). Omitted changes stay undecided; empty SYM is an account change. ACCEPT requires TrPin. Requires a trade key and a stable
     /// Idempotency-Key.</summary>
     public Task<DtoFxsFadvAsk> DecideFadvAsync(long acno, string id, CmdFadvAskPtch command,
         string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
