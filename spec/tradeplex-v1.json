@@ -9501,7 +9501,7 @@
           "MART"
         ],
         "type": "string",
-        "description": "A side's money method. STRA (7) is the news straddle; HOOK (8) is TradingView; DYNM (9) is the pincer.",
+        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is\n            here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends\n            it, and every write that names it is refused (FxsAModeRules.MartRefusal).",
         "x-enum-values": [
           0,
           1,
@@ -9551,7 +9551,18 @@
           "DEFEND"
         ],
         "type": "string",
-        "description": "A side's behaviour as PlexTrader computes it, shown for information and independent of the member's method: NONE\n            (Off), SEEK (Looking), WAIT (Waiting), PRESS (Pressing), HOLD (Holding), PROTECT (Protecting), RECOVER (Recovering), RECAP\n            (Recapitulating) or DEFEND (Defending)."
+        "description": "A side's behaviour as PlexTrader computes it, shown for information and independent of the member's method: NONE\n            (Off), SEEK (Looking), WAIT (Waiting), PRESS (Pressing), HOLD (Holding), PROTECT (Protecting), RECOVER (Recovering), RECAP\n            (Recapitulating) or DEFEND (Defending).",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ]
       },
       "BlockVerdict": {
         "enum": [
@@ -9559,7 +9570,12 @@
           "CONTRADICTS",
           "NONE"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          1,
+          2,
+          3
+        ]
       },
       "BooleanBotPick": {
         "type": "object",
@@ -9647,7 +9663,12 @@
           "RANGE",
           "STRAT"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "BrokerServerEnvironment": {
         "enum": [
@@ -9655,7 +9676,12 @@
           "Live",
           "Unknown"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "BrokerServerStatus": {
         "enum": [
@@ -9663,7 +9689,12 @@
           "Verified",
           "Retired"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "CmdApiFxsAcctPatch": {
         "type": "object",
@@ -10042,6 +10073,24 @@
       "CmdFtrdAutoSettings": {
         "type": "object",
         "properties": {
+          "BDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "SDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "DynmPlay": {
+            "type": "string",
+            "nullable": true
+          },
+          "CeilingsProfile": {
+            "type": "boolean",
+            "nullable": true
+          },
           "HedgeOn": {
             "type": "boolean",
             "nullable": true
@@ -10309,6 +10358,25 @@
             "nullable": true
           },
           "SETDP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "BBE": {
+            "type": "boolean",
+            "description": "TP624 (Q637-A): break-even per side: the switch (BBE / SBE) and where it starts (BBEP / SBEP, % of price beyond\n            the set's average; 0 = one SL distance from the trade's own SL). Not on Straddle or Contra Offset.",
+            "nullable": true
+          },
+          "SBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "BBEP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "SBEP": {
             "type": "number",
             "format": "double",
             "nullable": true
@@ -10885,7 +10953,15 @@
           "High",
           "VHigh"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          2,
+          4,
+          6,
+          8,
+          10
+        ]
       },
       "ConfidenceBotStep": {
         "type": "object",
@@ -10952,7 +11028,17 @@
           "Restart",
           "ChangeBrokerPassword"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ]
       },
       "DeployStatus": {
         "enum": [
@@ -10961,7 +11047,13 @@
           "Failed",
           "RolledBack"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "DesiredTermState": {
         "enum": [
@@ -10969,7 +11061,12 @@
           "Stopped",
           "Removed"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "DtoApiChange": {
         "type": "object",
@@ -11871,6 +11968,20 @@
       "DtoEASymStg": {
         "type": "object",
         "properties": {
+          "BDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "SDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "DynmPlay": {
+            "type": "string",
+            "nullable": true
+          },
           "SYM": {
             "type": "string",
             "nullable": true
@@ -12030,6 +12141,25 @@
             "format": "double",
             "nullable": true
           },
+          "BBE": {
+            "type": "boolean",
+            "description": "TP624 (Q637-A): break-even per side, the switch and where it starts (% of price beyond the set's average); the sync\n            sends them to EA 2.50 or later only (FxsBreakEven.Wire).",
+            "nullable": true
+          },
+          "SBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "BBEP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "SBEP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "BHRSL": {
             "type": "boolean",
             "nullable": true
@@ -12038,16 +12168,16 @@
             "type": "boolean",
             "nullable": true
           },
-          "BBE": {
+          "BBET": {
             "type": "array",
             "items": {
               "type": "integer",
               "format": "int64"
             },
-            "description": "BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to. These are requests,\n            not editable settings.",
+            "description": "TP529: PlexTrader's BUY (BBET) and SELL (SBET) reversal break-even requests, each naming the broker tickets it\n            applies to (FxsFtrd's BreakEvenTickets). Requests, not editable settings. TP624: the wire names them BBET / SBET for EA 2.50\n            or later and BBE / SBE below it (FxsBreakEven.Wire).",
             "nullable": true
           },
-          "SBE": {
+          "SBET": {
             "type": "array",
             "items": {
               "type": "integer",
@@ -13062,6 +13192,15 @@
       "DtoFtrdAuto": {
         "type": "object",
         "properties": {
+          "CeilingsProfile": {
+            "type": "boolean"
+          },
+          "EntriesPaused": {
+            "type": "boolean"
+          },
+          "NewExitsDemoOnly": {
+            "type": "boolean"
+          },
           "Login": {
             "type": "string",
             "nullable": true
@@ -13541,6 +13680,10 @@
       "DtoFtrdAutoPair": {
         "type": "object",
         "properties": {
+          "LimitDcaHold": {
+            "type": "string",
+            "nullable": true
+          },
           "BuyBehaviour": {
             "$ref": "#/components/schemas/FxsFtrdSideState"
           },
@@ -15270,6 +15413,12 @@
             "type": "string",
             "nullable": true
           },
+          "FAMODE": {
+            "$ref": "#/components/schemas/AMode"
+          },
+          "CAMODE": {
+            "$ref": "#/components/schemas/AMode"
+          },
           "LOT": {
             "type": "number",
             "format": "double"
@@ -15643,6 +15792,12 @@
           "CRSRC": {
             "type": "string",
             "nullable": true
+          },
+          "FAMODE": {
+            "$ref": "#/components/schemas/AMode"
+          },
+          "CAMODE": {
+            "$ref": "#/components/schemas/AMode"
           },
           "LOT": {
             "type": "number",
@@ -17078,6 +17233,9 @@
       "DtoFxsPreInfo": {
         "type": "object",
         "properties": {
+          "NewExitsDemoOnly": {
+            "type": "boolean"
+          },
           "MarketReading": {
             "$ref": "#/components/schemas/FinRatingReading"
           },
@@ -18298,6 +18456,20 @@
           "SETDP": {
             "$ref": "#/components/schemas/DecRng"
           },
+          "BBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "SBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "BBEP": {
+            "$ref": "#/components/schemas/DecRng"
+          },
+          "SBEP": {
+            "$ref": "#/components/schemas/DecRng"
+          },
           "BHRSL": {
             "type": "boolean",
             "nullable": true
@@ -18365,6 +18537,20 @@
       "DtoFxsStgSymStg": {
         "type": "object",
         "properties": {
+          "BDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "SDYNMV": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "DynmPlay": {
+            "type": "string",
+            "nullable": true
+          },
           "BAMODE": {
             "$ref": "#/components/schemas/AMode"
           },
@@ -18505,6 +18691,24 @@
             "nullable": true
           },
           "SETDP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "BBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "SBE": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "BBEP": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "SBEP": {
             "type": "number",
             "format": "double",
             "nullable": true
@@ -19729,7 +19933,22 @@
           "WATCH"
         ],
         "type": "string",
-        "description": "Where one PlexAdvisor ask is. QUEUED, RESEARCH (searching the web) and THINKING: it is still running. READY: the\n            answer waits for the member. The rest: how it ended."
+        "description": "Where one PlexAdvisor ask is. QUEUED, RESEARCH (searching the web) and THINKING: it is still running. READY: the\n            answer waits for the member. The rest: how it ended.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ]
       },
       "FadvChargeBasis": {
         "enum": [
@@ -19738,7 +19957,12 @@
           "SIZE"
         ],
         "type": "string",
-        "description": "How an ask's charge was worked out. INCLUDED: the day's included review (free). FLAT: a fixed price (a standard\n            review, or a Let AI choose plan at its own price). SIZE: a deep review priced by its size: the estimated cost in USD times\n            the markup, divided by one credit's worth in USD, rounded up."
+        "description": "How an ask's charge was worked out. INCLUDED: the day's included review (free). FLAT: a fixed price (a standard\n            review, or a Let AI choose plan at its own price). SIZE: a deep review priced by its size: the estimated cost in USD times\n            the markup, divided by one credit's worth in USD, rounded up.",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "FadvDecision": {
         "enum": [
@@ -19749,7 +19973,14 @@
           "NARROWED"
         ],
         "type": "string",
-        "description": "What became of one pair's part of an answer, or of its account block. NONE: waiting, or a Watch pair. ACCEPT and\n            DECLINE: the member's decision. AUTO: applied by itself under AutoProtect (on older answers, under the former Auto-Apply\n            mode). NARROWED: AutoProtect applied the pair's protective part and the rest still waits for the member (on older answers, a\n            narrowing applied at once under the former Ask-First mode); Decline puts the stance back."
+        "description": "What became of one pair's part of an answer, or of its account block. NONE: waiting, or a Watch pair. ACCEPT and\n            DECLINE: the member's decision. AUTO: applied by itself under AutoProtect (on older answers, under the former Auto-Apply\n            mode). NARROWED: AutoProtect applied the pair's protective part and the rest still waits for the member (on older answers, a\n            narrowing applied at once under the former Ask-First mode); Decline puts the stance back.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
       },
       "FadvDepth": {
         "enum": [
@@ -19757,7 +19988,11 @@
           "DEEP"
         ],
         "type": "string",
-        "description": "How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance, at a flat\n            price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max and Ultra plans."
+        "description": "How deep one PlexAdvisor review reads. STANDARD: a compact read of each pair's reading and stance, at a flat\n            price, on every paid plan. DEEP: the whole account with web research, priced by its size, on the Max and Ultra plans.",
+        "x-enum-values": [
+          0,
+          1
+        ]
       },
       "FadvSourceApp": {
         "enum": [
@@ -19765,7 +20000,11 @@
           "FINQUEST"
         ],
         "type": "string",
-        "description": "The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded. The wire\n            carries the value's name, not a number."
+        "description": "The app that sent a PlexAdvisor ask and owns its email and bot notices. Activity is always recorded. The wire\n            carries the value's name, not a number.",
+        "x-enum-values": [
+          0,
+          1
+        ]
       },
       "FinRatingReading": {
         "type": "object",
@@ -19832,7 +20071,12 @@
           "MODERATE",
           "STRONG"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          1,
+          2,
+          3
+        ]
       },
       "FrameVerdict": {
         "enum": [
@@ -19840,7 +20084,12 @@
           "AGAINST",
           "MIXED"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          1,
+          2,
+          3
+        ]
       },
       "FtrdPosture": {
         "enum": [
@@ -19850,7 +20099,13 @@
           "HALT"
         ],
         "type": "string",
-        "description": "PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and daily-loss room it has\n            used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED (Eased: new trades wait),\n            DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL holds every DCA order."
+        "description": "PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and daily-loss room it has\n            used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED (Eased: new trades wait),\n            DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL holds every DCA order.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "FxsCamp": {
         "enum": [
@@ -19858,7 +20113,11 @@
           "AGGRESSIVE"
         ],
         "type": "string",
-        "description": "The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy, never My range).\n            The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or DEFEND, the Defensive\n            camp is in force and moves the settings its preset covers that are not Fixed; the posture only ever pushes toward\n            Defensive."
+        "description": "The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy, never My range).\n            The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or DEFEND, the Defensive\n            camp is in force and moves the settings its preset covers that are not Fixed; the posture only ever pushes toward\n            Defensive.",
+        "x-enum-values": [
+          1,
+          2
+        ]
       },
       "FxsCloseReason": {
         "enum": [
@@ -20251,6 +20510,12 @@
       "FxsFtrdAutoSettings": {
         "type": "object",
         "properties": {
+          "CeilingsProfile": {
+            "type": "boolean"
+          },
+          "EntriesPaused": {
+            "type": "boolean"
+          },
           "DdStartBalance": {
             "type": "number",
             "format": "double"
@@ -20778,7 +21043,20 @@
           "RBL",
           "ARM"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          11
+        ]
       },
       "FxsOrderKind": {
         "enum": [
@@ -20787,7 +21065,13 @@
           "HO",
           "NO"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "FxsOrderStatus": {
         "enum": [
@@ -20798,7 +21082,15 @@
           "REJ",
           "CLD"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "FxsOrderType": {
         "enum": [
@@ -20810,7 +21102,16 @@
           "OP_SELLSTOP",
           "OP_UNKNOWN"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "FxsPlatform": {
         "enum": [
@@ -20818,7 +21119,12 @@
           "MT4",
           "MT5"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "FxsRiskLev": {
         "enum": [
@@ -20826,7 +21132,12 @@
           "MID",
           "HIGH"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "FxsShareRole": {
         "enum": [
@@ -20834,7 +21145,11 @@
           "TRADE"
         ],
         "type": "string",
-        "description": "An absent or unrecognised role has no trading permission."
+        "description": "An absent or unrecognised role has no trading permission.",
+        "x-enum-values": [
+          0,
+          1
+        ]
       },
       "FxsSide": {
         "enum": [
@@ -20842,7 +21157,12 @@
           "BUY",
           "SELL"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "FxsSignalStatus": {
         "enum": [
@@ -20851,7 +21171,13 @@
           "ACCEPT",
           "REJECT"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "FxsSlHold": {
         "type": "object",
@@ -21028,7 +21354,15 @@
           "Faulted",
           "Removed"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "RatingCalendar": {
         "type": "object",
@@ -21234,7 +21568,12 @@
           "AUTO",
           "MANUAL"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "ResGrp": {
         "type": "object",
@@ -21365,7 +21704,18 @@
           "S",
           "NS"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          2,
+          4,
+          7,
+          10,
+          -10,
+          -7,
+          -4,
+          -2
+        ]
       },
       "SignalBotStep": {
         "type": "object",
@@ -21437,7 +21787,11 @@
           "TRENDS"
         ],
         "type": "string",
-        "description": "What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default: TradingView's\n            moving-average rating must agree too, where TradingView rates the pair. TRENDS: FinGraph's trends only. There is no choice of\n            our own TA ratings: PlexAdvisor grades our TA."
+        "description": "What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default: TradingView's\n            moving-average rating must agree too, where TradingView rates the pair. TRENDS: FinGraph's trends only. There is no choice of\n            our own TA ratings: PlexAdvisor grades our TA.",
+        "x-enum-values": [
+          0,
+          1
+        ]
       },
       "TaGuardBotPick": {
         "type": "object",
@@ -21466,7 +21820,11 @@
           "Customer",
           "Demo"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1
+        ]
       },
       "TerminalConnectionState": {
         "enum": [
@@ -21477,7 +21835,15 @@
           "LoginFailed",
           "CredentialsMissing"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "Trend": {
         "enum": [
@@ -21491,7 +21857,18 @@
           "D",
           "ND"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          2,
+          4,
+          7,
+          10,
+          -10,
+          -7,
+          -4,
+          -2
+        ]
       },
       "TrendBotStep": {
         "type": "object",
@@ -21536,7 +21913,12 @@
           "OFF"
         ],
         "type": "string",
-        "description": "The Trend guard, a PlexTrader entry rule for every method: a new entry opens only when FinGraph's medium and long\n            trends agree with the side's direction at High or above, and TradingView's moving-average rating agrees (FinGraph alone where\n            there is no rating, or when TaGuard is TRENDS). METHOD, the default: on for FIXD, off for WDCA, GDCA, GRID and CONT. ON: on\n            for every method. OFF: off for every method."
+        "description": "The Trend guard, a PlexTrader entry rule for every method: a new entry opens only when FinGraph's medium and long\n            trends agree with the side's direction at High or above, and TradingView's moving-average rating agrees (FinGraph alone where\n            there is no rating, or when TaGuard is TRENDS). METHOD, the default: on for FIXD, off for WDCA, GDCA, GRID and CONT. ON: on\n            for every method. OFF: off for every method.",
+        "x-enum-values": [
+          0,
+          1,
+          2
+        ]
       },
       "TrendGuardBotPick": {
         "type": "object",

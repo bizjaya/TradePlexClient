@@ -557,6 +557,18 @@ namespace TradePlex
     public partial class CmdFtrdAutoSettings
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("BDYNMV")]
+        public int? BDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SDYNMV")]
+        public int? SDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DynmPlay")]
+        public string? DynmPlay { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CeilingsProfile")]
+        public bool? CeilingsProfile { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("HedgeOn")]
         public bool? HedgeOn { get; set; } = default!;
 
@@ -783,6 +795,22 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
         public double? SETDP { get; set; } = default!;
+
+        /// <summary>
+        /// TP624 (Q637-A): break-even per side: the switch (BBE / SBE) and where it starts (BBEP / SBEP, % of price beyond
+        /// <br/>            the set's average; 0 = one SL distance from the trade's own SL). Not on Straddle or Contra Offset.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("BBE")]
+        public bool? BBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBE")]
+        public bool? SBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BBEP")]
+        public double? BBEP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBEP")]
+        public double? SBEP { get; set; } = default!;
 
         /// <summary>
         /// The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL.
@@ -2145,6 +2173,15 @@ namespace TradePlex
     public partial class DtoEASymStg
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("BDYNMV")]
+        public int? BDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SDYNMV")]
+        public int? SDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DynmPlay")]
+        public string? DynmPlay { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("SYM")]
         public string? SYM { get; set; } = default!;
 
@@ -2262,6 +2299,22 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
         public double? SETDP { get; set; } = default!;
 
+        /// <summary>
+        /// TP624 (Q637-A): break-even per side, the switch and where it starts (% of price beyond the set's average); the sync
+        /// <br/>            sends them to EA 2.50 or later only (FxsBreakEven.Wire).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("BBE")]
+        public bool? BBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBE")]
+        public bool? SBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BBEP")]
+        public double? BBEP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBEP")]
+        public double? SBEP { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BHRSL")]
         public bool? BHRSL { get; set; } = default!;
 
@@ -2269,14 +2322,15 @@ namespace TradePlex
         public bool? SHRSL { get; set; } = default!;
 
         /// <summary>
-        /// BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to. These are requests,
-        /// <br/>            not editable settings.
+        /// TP529: PlexTrader's BUY (BBET) and SELL (SBET) reversal break-even requests, each naming the broker tickets it
+        /// <br/>            applies to (FxsFtrd's BreakEvenTickets). Requests, not editable settings. TP624: the wire names them BBET / SBET for EA 2.50
+        /// <br/>            or later and BBE / SBE below it (FxsBreakEven.Wire).
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("BBE")]
-        public System.Collections.Generic.ICollection<long>? BBE { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("BBET")]
+        public System.Collections.Generic.ICollection<long>? BBET { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("SBE")]
-        public System.Collections.Generic.ICollection<long>? SBE { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("SBET")]
+        public System.Collections.Generic.ICollection<long>? SBET { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("T646B")]
         public bool? T646B { get; set; } = default!;
@@ -3170,6 +3224,15 @@ namespace TradePlex
     public partial class DtoFtrdAuto
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("CeilingsProfile")]
+        public bool? CeilingsProfile { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("EntriesPaused")]
+        public bool? EntriesPaused { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("NewExitsDemoOnly")]
+        public bool? NewExitsDemoOnly { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("Login")]
         public string? Login { get; set; } = default!;
 
@@ -3538,6 +3601,9 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFtrdAutoPair
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("LimitDcaHold")]
+        public string? LimitDcaHold { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BuyBehaviour")]
         public FxsFtrdSideState? BuyBehaviour { get; set; } = default!;
@@ -4901,6 +4967,14 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("CRSRC")]
         public string? CRSRC { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("FAMODE")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
+        public AMode? FAMODE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CAMODE")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
+        public AMode? CAMODE { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("LOT")]
         public double? LOT { get; set; } = default!;
 
@@ -5181,6 +5255,14 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("CRSRC")]
         public string? CRSRC { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FAMODE")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
+        public AMode? FAMODE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CAMODE")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
+        public AMode? CAMODE { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("LOT")]
         public double? LOT { get; set; } = default!;
@@ -6172,6 +6254,9 @@ namespace TradePlex
     public partial class DtoFxsPreInfo
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("NewExitsDemoOnly")]
+        public bool? NewExitsDemoOnly { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("MarketReading")]
         public FinRatingReading? MarketReading { get; set; } = default!;
 
@@ -7122,6 +7207,18 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
         public DecRng? SETDP { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("BBE")]
+        public bool? BBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBE")]
+        public bool? SBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BBEP")]
+        public DecRng? BBEP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBEP")]
+        public DecRng? SBEP { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BHRSL")]
         public bool? BHRSL { get; set; } = default!;
 
@@ -7187,6 +7284,15 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsStgSymStg
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("BDYNMV")]
+        public int? BDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SDYNMV")]
+        public int? SDYNMV { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DynmPlay")]
+        public string? DynmPlay { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BAMODE")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
@@ -7286,6 +7392,18 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
         public double? SETDP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BBE")]
+        public bool? BBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBE")]
+        public bool? SBE { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BBEP")]
+        public double? BBEP { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SBEP")]
+        public double? SBEP { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BHRSL")]
         public bool? BHRSL { get; set; } = default!;
@@ -8819,6 +8937,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class FxsFtrdAutoSettings
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("CeilingsProfile")]
+        public bool? CeilingsProfile { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("EntriesPaused")]
+        public bool? EntriesPaused { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("DdStartBalance")]
         public double? DdStartBalance { get; set; } = default!;

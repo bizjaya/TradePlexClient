@@ -187,6 +187,10 @@ class CmdFadvStgEdit(TypedDict, total=False):
     Settings: "DtoFadvStg"
 
 class CmdFtrdAutoSettings(TypedDict, total=False):
+    BDYNMV: Optional[int]
+    SDYNMV: Optional[int]
+    DynmPlay: Optional[str]
+    CeilingsProfile: Optional[bool]
     HedgeOn: Optional[bool]
     FtrdLotSizeDown: Optional[bool]
     """"Let PlexTrader size my lot down". On: while the account's engine is CORE, a fixed lot above the
@@ -293,6 +297,10 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     SETAP: Optional[float]
     BETDP: Optional[float]
     SETDP: Optional[float]
+    BBE: Optional[bool]
+    SBE: Optional[bool]
+    BBEP: Optional[float]
+    SBEP: Optional[float]
     BFRATIO: Optional[float]
     """The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL."""
     SFRATIO: Optional[float]
@@ -784,6 +792,9 @@ DtoEAAccStg = TypedDict(
 
 class DtoEASymStg(TypedDict, total=False):
     """Wire twin of pair settings. This type deliberately has no BSON attributes."""
+    BDYNMV: Optional[int]
+    SDYNMV: Optional[int]
+    DynmPlay: Optional[str]
     SYM: Optional[str]
     SYM6: Optional[str]
     EntMode: "TMode"
@@ -823,14 +834,14 @@ class DtoEASymStg(TypedDict, total=False):
     SETAP: Optional[float]
     BETDP: Optional[float]
     SETDP: Optional[float]
+    BBE: Optional[bool]
+    SBE: Optional[bool]
+    BBEP: Optional[float]
+    SBEP: Optional[float]
     BHRSL: Optional[bool]
     SHRSL: Optional[bool]
-    BBE: Optional[List[int]]
-    """BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to.
-    These are requests,
-    not editable settings.
-    """
-    SBE: Optional[List[int]]
+    BBET: Optional[List[int]]
+    SBET: Optional[List[int]]
     T646B: Optional[bool]
     T646S: Optional[bool]
     LOGEXP: Optional[float]
@@ -1168,6 +1179,9 @@ class DtoFleetAccountResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFtrdAuto(TypedDict, total=False):
+    CeilingsProfile: bool
+    EntriesPaused: bool
+    NewExitsDemoOnly: bool
     Login: Optional[str]
     AccountName: Optional[str]
     Server: Optional[str]
@@ -1304,6 +1318,7 @@ class DtoFtrdAutoOutcome(TypedDict, total=False):
     """OPENED (PlexTrader opened the trade) or MANAGED (PlexTrader set its exits)."""
 
 class DtoFtrdAutoPair(TypedDict, total=False):
+    LimitDcaHold: Optional[str]
     BuyBehaviour: "FxsFtrdSideState"
     SellBehaviour: "FxsFtrdSideState"
     PendingStance: Optional[str]
@@ -1810,6 +1825,8 @@ class DtoFxsOrdh(TypedDict, total=False):
     ERR: Optional[str]
     CRSN: "FxsCloseReason"
     CRSRC: Optional[str]
+    FAMODE: "AMode"
+    CAMODE: "AMode"
     LOT: float
     PRC: float
     CMP: float
@@ -1901,6 +1918,8 @@ class DtoFxsOrdr(TypedDict, total=False):
     ERR: Optional[str]
     CRSN: "FxsCloseReason"
     CRSRC: Optional[str]
+    FAMODE: "AMode"
+    CAMODE: "AMode"
     LOT: float
     PRC: float
     CMP: float
@@ -2235,6 +2254,7 @@ class DtoFxsPosition(TypedDict, total=False):
 DtoFxsPreInfo = TypedDict(
     "DtoFxsPreInfo",
     {
+        "NewExitsDemoOnly": bool,
         "MarketReading": "FinRatingReading",
         "ACNO": int,
         "PRNO": int,
@@ -2575,6 +2595,10 @@ class DtoFxsStgSymRng(TypedDict, total=False):
     SETAP: "DecRng"
     BETDP: "DecRng"
     SETDP: "DecRng"
+    BBE: Optional[bool]
+    SBE: Optional[bool]
+    BBEP: "DecRng"
+    SBEP: "DecRng"
     BHRSL: Optional[bool]
     SHRSL: Optional[bool]
     LOGEXP: "DecRng"
@@ -2597,6 +2621,9 @@ class DtoFxsStgSymRng(TypedDict, total=False):
 
 class DtoFxsStgSymStg(TypedDict, total=False):
     """Wire twin of the account symbol template. This type deliberately has no BSON attributes."""
+    BDYNMV: Optional[int]
+    SDYNMV: Optional[int]
+    DynmPlay: Optional[str]
     BAMODE: "AMode"
     SAMODE: "AMode"
     BFRATIO: Optional[float]
@@ -2628,6 +2655,10 @@ class DtoFxsStgSymStg(TypedDict, total=False):
     SETAP: Optional[float]
     BETDP: Optional[float]
     SETDP: Optional[float]
+    BBE: Optional[bool]
+    SBE: Optional[bool]
+    BBEP: Optional[float]
+    SBEP: Optional[float]
     BHRSL: Optional[bool]
     SHRSL: Optional[bool]
     LOGEXP: Optional[float]
@@ -3181,6 +3212,8 @@ class FxsFtrdAdvised(TypedDict, total=False):
     At: str
 
 class FxsFtrdAutoSettings(TypedDict, total=False):
+    CeilingsProfile: bool
+    EntriesPaused: bool
     DdStartBalance: float
     DdPeakEquity: float
     Granted: bool
