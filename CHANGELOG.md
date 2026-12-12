@@ -1,11 +1,19 @@
 # Changelog
 
-## 0.22.0 (2026-12-13)
+## 0.22.0 (2026-12-12)
 
 - Share AMode, TMode, TRDSRC, FxsStatus and FxsCloseReason as hand-kept .NET, TypeScript and Python types. Generated DTOs reuse them.
 - Fix STRA at 7, HOOK at 8 and DYNM (the pincer) at 9. Keep string keys on the wire and check every name and storage number against the snapshot before release.
-- This phase updates the AMode snapshot by hand; regenerate from TradePlex after TP624-fc merges.
 - AMode gains MART (10, FinQuest's spot martingale recovery, DAX and EQT only; TradePlex refuses it). FxsCloseReason gains BE (12, the break-even SL closed the trade; EA 2.50 reports `CRSN` "BE").
+- The spec is refreshed from TradePlex as deployed on 2026-12-12, and the .NET, TypeScript and Python models are regenerated from it.
+- Break-even per side: BBE / SBE (the switch) and BBEP / SBEP (where it starts, % of price beyond the set's average) on
+  CmdFtrdAutoSettings, DtoFxsStgSymStg, DtoFxsStgSymRng and DtoEASymStg.
+- Breaking: on DtoEASymStg, BBE and SBE are now the break-even switches (boolean). PlexTrader's reversal break-even ticket
+  requests moved to BBET and SBET (arrays of broker tickets).
+- The pincer's settings: DynmPlay, BDYNMV and SDYNMV on CmdFtrdAutoSettings, DtoFxsStgSymStg and DtoEASymStg.
+- PlexTrader: CeilingsProfile on CmdFtrdAutoSettings, FxsFtrdAutoSettings and DtoFtrdAuto; EntriesPaused on FxsFtrdAutoSettings and
+  DtoFtrdAuto; NewExitsDemoOnly on DtoFtrdAuto and DtoFxsPreInfo; LimitDcaHold on DtoFtrdAutoPair.
+- Orders and settled orders (DtoFxsOrdr, DtoFxsOrdh) carry FAMODE and CAMODE, the side's method when the order opened and when it closed.
 
 ## 0.21.0 (2026-12-11)
 

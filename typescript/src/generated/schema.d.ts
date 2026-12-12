@@ -1325,7 +1325,11 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
-         * @description A side's money method. STRA (7) is the news straddle; HOOK (8) is TradingView; DYNM (9) is the pincer.
+         * @description A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
+         *                 (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK
+         *                 (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is
+         *                 here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends
+         *                 it, and every write that names it is refused (FxsAModeRules.MartRefusal).
          * @enum {string}
          */
         AMode: AMode;
@@ -1521,6 +1525,12 @@ export interface components {
             Settings?: components["schemas"]["DtoFadvStg"];
         };
         CmdFtrdAutoSettings: {
+            /** Format: int32 */
+            BDYNMV?: number | null;
+            /** Format: int32 */
+            SDYNMV?: number | null;
+            DynmPlay?: string | null;
+            CeilingsProfile?: boolean | null;
             HedgeOn?: boolean | null;
             /**
              * @description "Let PlexTrader size my lot down". On: while the account's engine is CORE, a fixed lot above the risk budget is sized
@@ -1667,6 +1677,16 @@ export interface components {
             BETDP?: number | null;
             /** Format: double */
             SETDP?: number | null;
+            /**
+             * @description TP624 (Q637-A): break-even per side: the switch (BBE / SBE) and where it starts (BBEP / SBEP, % of price beyond
+             *                 the set's average; 0 = one SL distance from the trade's own SL). Not on Straddle or Contra Offset.
+             */
+            BBE?: boolean | null;
+            SBE?: boolean | null;
+            /** Format: double */
+            BBEP?: number | null;
+            /** Format: double */
+            SBEP?: number | null;
             /**
              * Format: double
              * @description The FIXD method's reward ratio per side (BFRATIO / SFRATIO): the TP as a multiple of the SL.
@@ -2227,6 +2247,11 @@ export interface components {
         };
         /** @description Wire twin of pair settings. This type deliberately has no BSON attributes. */
         DtoEASymStg: {
+            /** Format: int32 */
+            BDYNMV?: number | null;
+            /** Format: int32 */
+            SDYNMV?: number | null;
+            DynmPlay?: string | null;
             SYM?: string | null;
             SYM6?: string | null;
             EntMode?: components["schemas"]["TMode"];
@@ -2284,14 +2309,25 @@ export interface components {
             BETDP?: number | null;
             /** Format: double */
             SETDP?: number | null;
+            /**
+             * @description TP624 (Q637-A): break-even per side, the switch and where it starts (% of price beyond the set's average); the sync
+             *                 sends them to EA 2.50 or later only (FxsBreakEven.Wire).
+             */
+            BBE?: boolean | null;
+            SBE?: boolean | null;
+            /** Format: double */
+            BBEP?: number | null;
+            /** Format: double */
+            SBEP?: number | null;
             BHRSL?: boolean | null;
             SHRSL?: boolean | null;
             /**
-             * @description BUY (BBE) and SELL (SBE) break-even requests, each naming the broker tickets it applies to. These are requests,
-             *                 not editable settings.
+             * @description TP529: PlexTrader's BUY (BBET) and SELL (SBET) reversal break-even requests, each naming the broker tickets it
+             *                 applies to (FxsFtrd's BreakEvenTickets). Requests, not editable settings. TP624: the wire names them BBET / SBET for EA 2.50
+             *                 or later and BBE / SBE below it (FxsBreakEven.Wire).
              */
-            BBE?: number[] | null;
-            SBE?: number[] | null;
+            BBET?: number[] | null;
+            SBET?: number[] | null;
             T646B?: boolean | null;
             T646S?: boolean | null;
             /** Format: double */
@@ -2718,6 +2754,9 @@ export interface components {
             chksum?: string | null;
         };
         DtoFtrdAuto: {
+            CeilingsProfile?: boolean;
+            EntriesPaused?: boolean;
+            NewExitsDemoOnly?: boolean;
             Login?: string | null;
             AccountName?: string | null;
             Server?: string | null;
@@ -2891,6 +2930,7 @@ export interface components {
             Role?: string | null;
         };
         DtoFtrdAutoPair: {
+            LimitDcaHold?: string | null;
             BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
             SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
             PendingStance?: string | null;
@@ -3557,6 +3597,8 @@ export interface components {
             ERR?: string | null;
             CRSN?: components["schemas"]["FxsCloseReason"];
             CRSRC?: string | null;
+            FAMODE?: components["schemas"]["AMode"];
+            CAMODE?: components["schemas"]["AMode"];
             /** Format: double */
             LOT?: number;
             /** Format: double */
@@ -3687,6 +3729,8 @@ export interface components {
             ERR?: string | null;
             CRSN?: components["schemas"]["FxsCloseReason"];
             CRSRC?: string | null;
+            FAMODE?: components["schemas"]["AMode"];
+            CAMODE?: components["schemas"]["AMode"];
             /** Format: double */
             LOT?: number;
             /** Format: double */
@@ -4196,6 +4240,7 @@ export interface components {
             OrderType?: string | null;
         };
         DtoFxsPreInfo: {
+            NewExitsDemoOnly?: boolean;
             MarketReading?: components["schemas"]["FinRatingReading"];
             /** Format: int64 */
             ACNO?: number;
@@ -4640,6 +4685,10 @@ export interface components {
             SETAP?: components["schemas"]["DecRng"];
             BETDP?: components["schemas"]["DecRng"];
             SETDP?: components["schemas"]["DecRng"];
+            BBE?: boolean | null;
+            SBE?: boolean | null;
+            BBEP?: components["schemas"]["DecRng"];
+            SBEP?: components["schemas"]["DecRng"];
             BHRSL?: boolean | null;
             SHRSL?: boolean | null;
             LOGEXP?: components["schemas"]["DecRng"];
@@ -4662,6 +4711,11 @@ export interface components {
         };
         /** @description Wire twin of the account symbol template. This type deliberately has no BSON attributes. */
         DtoFxsStgSymStg: {
+            /** Format: int32 */
+            BDYNMV?: number | null;
+            /** Format: int32 */
+            SDYNMV?: number | null;
+            DynmPlay?: string | null;
             BAMODE?: components["schemas"]["AMode"];
             SAMODE?: components["schemas"]["AMode"];
             /** Format: double */
@@ -4711,6 +4765,12 @@ export interface components {
             BETDP?: number | null;
             /** Format: double */
             SETDP?: number | null;
+            BBE?: boolean | null;
+            SBE?: boolean | null;
+            /** Format: double */
+            BBEP?: number | null;
+            /** Format: double */
+            SBEP?: number | null;
             BHRSL?: boolean | null;
             SHRSL?: boolean | null;
             /** Format: double */
@@ -5363,6 +5423,8 @@ export interface components {
             At?: string;
         };
         FxsFtrdAutoSettings: {
+            CeilingsProfile?: boolean;
+            EntriesPaused?: boolean;
             /** Format: double */
             DdStartBalance?: number;
             /** Format: double */
