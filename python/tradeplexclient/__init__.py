@@ -18,8 +18,14 @@ from ._transport import HttpRequest, HttpResponse, StreamResponse, Transport, Tr
 from ._version import __version__
 from .client import ServiceOptions, TradePlexClient
 from .copy import FinWebhook, StreamEvent, verify_signature
+from .trading_enums import TRDSRC, AMode, FxsCloseReason, FxsStatus, TMode
 
 __all__ = [
+    "AMode",
+    "TMode",
+    "TRDSRC",
+    "FxsStatus",
+    "FxsCloseReason",
     "ApiConnectionError",
     "ApiResponseError",
     "AuthenticationError",

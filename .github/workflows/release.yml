@@ -70,6 +70,7 @@ jobs:
 
       - name: Build, test and pack the .NET package
         run: |
+          node scripts/check-shared-enums.mjs
           dotnet restore dotnet/TradePlexClient.slnx
           dotnet test dotnet/TradePlexClient.slnx --configuration Release --no-restore
           dotnet pack dotnet/src/TradePlexClient/TradePlexClient.csproj --configuration Release --no-restore --output "$RUNNER_TEMP/nuget" /p:Version=${{ steps.version.outputs.value }}
