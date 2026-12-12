@@ -9497,7 +9497,8 @@
           "COPY",
           "STRA",
           "HOOK",
-          "DYNM"
+          "DYNM",
+          "MART"
         ],
         "type": "string",
         "description": "A side's money method. STRA (7) is the news straddle; HOOK (8) is TradingView; DYNM (9) is the pincer.",
@@ -9511,7 +9512,8 @@
           6,
           7,
           8,
-          9
+          9,
+          10
         ]
       },
       "AModeBotPick": {
@@ -19871,7 +19873,8 @@
           "SO",
           "RBL",
           "DAY",
-          "ETRAIL"
+          "ETRAIL",
+          "BE"
         ],
         "type": "string",
         "description": "Why a trade closed, as the EA reports it (`CRSN`).",
@@ -19887,7 +19890,8 @@
           8,
           9,
           10,
-          11
+          11,
+          12
         ]
       },
       "FxsFadvAskPair": {

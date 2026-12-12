@@ -30,6 +30,7 @@ class AMode(_TradingEnum):
     STRA = ("STRA", 7)
     HOOK = ("HOOK", 8)
     DYNM = ("DYNM", 9)
+    MART = ("MART", 10)
 
 
 class TMode(_TradingEnum):
@@ -76,3 +77,4 @@ class FxsCloseReason(_TradingEnum):
     RBL = ("RBL", 9)
     DAY = ("DAY", 10)
     ETRAIL = ("ETRAIL", 11)
+    BE = ("BE", 12)

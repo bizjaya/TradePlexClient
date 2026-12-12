@@ -11,6 +11,7 @@ export const AMode = {
   STRA: "STRA",
   HOOK: "HOOK",
   DYNM: "DYNM",
+  MART: "MART",
 } as const;
 export type AMode = typeof AMode[keyof typeof AMode];
 
@@ -53,6 +54,7 @@ export const FxsCloseReason = {
   RBL: "RBL",
   DAY: "DAY",
   ETRAIL: "ETRAIL",
+  BE: "BE",
 } as const;
 export type FxsCloseReason = typeof FxsCloseReason[keyof typeof FxsCloseReason];
 
@@ -68,6 +70,7 @@ export const TradingEnumValues = {
     STRA: 7,
     HOOK: 8,
     DYNM: 9,
+    MART: 10,
   },
   TMode: {
     NONE: 0,
@@ -102,5 +105,6 @@ export const TradingEnumValues = {
     RBL: 9,
     DAY: 10,
     ETRAIL: 11,
+    BE: 12,
   },
 } as const;

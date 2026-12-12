@@ -28,6 +28,8 @@ public enum AMode : byte
     HOOK = 8,
     /// <summary>DYNM.</summary>
     DYNM = 9,
+    /// <summary>MART: FinQuest's spot martingale recovery (DAX and EQT only); TradePlex refuses it.</summary>
+    MART = 10,
 }
 
 /// <summary>Shared TMode wire keys and fixed storage values.</summary>
@@ -104,4 +106,6 @@ public enum FxsCloseReason
     DAY = 10,
     /// <summary>ETRAIL.</summary>
     ETRAIL = 11,
+    /// <summary>BE: the break-even SL closed it.</summary>
+    BE = 12,
 }
