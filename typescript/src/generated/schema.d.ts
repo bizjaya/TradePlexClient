@@ -2326,8 +2326,8 @@ export interface components {
              *                 applies to (FxsFtrd's BreakEvenTickets). Requests, not editable settings. TP624: the wire names them BBET / SBET for EA 2.50
              *                 or later and BBE / SBE below it (FxsBreakEven.Wire).
              */
-            BBET?: number[] | null;
-            SBET?: number[] | null;
+            readonly BBET?: number[] | null;
+            readonly SBET?: number[] | null;
             T646B?: boolean | null;
             T646S?: boolean | null;
             /** Format: double */
@@ -4261,6 +4261,7 @@ export interface components {
             BuyBook?: components["schemas"]["DtoFxsBook"];
             SellBook?: components["schemas"]["DtoFxsBook"];
             SYMSTG?: components["schemas"]["DtoEASymStg"];
+            DcaSettings?: components["schemas"]["DtoEASymStg"];
             BuyLegs?: components["schemas"]["DtoFxsPreInfoLeg"][] | null;
             SellLegs?: components["schemas"]["DtoFxsPreInfoLeg"][] | null;
             PendingOrders?: components["schemas"]["DtoFxsOrdr"][] | null;
