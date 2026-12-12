@@ -2269,6 +2269,7 @@ DtoFxsPreInfo = TypedDict(
         "BuyBook": "DtoFxsBook",
         "SellBook": "DtoFxsBook",
         "SYMSTG": "DtoEASymStg",
+        "DcaSettings": "DtoEASymStg",
         "BuyLegs": Optional[List["DtoFxsPreInfoLeg"]],
         "SellLegs": Optional[List["DtoFxsPreInfoLeg"]],
         "PendingOrders": Optional[List["DtoFxsOrdr"]],

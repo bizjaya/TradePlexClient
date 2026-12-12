@@ -1,11 +1,13 @@
 # Changelog
 
-## 0.22.0 (2026-12-12)
+## 0.22.0 (2026-12-13)
 
 - Share AMode, TMode, TRDSRC, FxsStatus and FxsCloseReason as hand-kept .NET, TypeScript and Python types. Generated DTOs reuse them.
 - Fix STRA at 7, HOOK at 8 and DYNM (the pincer) at 9. Keep string keys on the wire and check every name and storage number against the snapshot before release.
 - AMode gains MART (10, FinQuest's spot martingale recovery, DAX and EQT only; TradePlex refuses it). FxsCloseReason gains BE (12, the break-even SL closed the trade; EA 2.50 reports `CRSN` "BE").
-- The spec is refreshed from TradePlex as deployed on 2026-12-12, and the .NET, TypeScript and Python models are regenerated from it.
+- The spec is refreshed from TradePlex as deployed on 2026-12-13, and the .NET, TypeScript and Python models are regenerated from it.
+- DtoFxsPreInfo carries DcaSettings: the settings the EA uses for DCA orders, with the DCA multiplier capped at the account's
+  effective RS level. On DtoEASymStg, BBET and SBET are read-only (requests, never editable settings).
 - Break-even per side: BBE / SBE (the switch) and BBEP / SBEP (where it starts, % of price beyond the set's average) on
   CmdFtrdAutoSettings, DtoFxsStgSymStg, DtoFxsStgSymRng and DtoEASymStg.
 - Breaking: on DtoEASymStg, BBE and SBE are now the break-even switches (boolean). PlexTrader's reversal break-even ticket

@@ -6299,6 +6299,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SYMSTG")]
         public DtoEASymStg? SYMSTG { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("DcaSettings")]
+        public DtoEASymStg? DcaSettings { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BuyLegs")]
         public System.Collections.Generic.ICollection<DtoFxsPreInfoLeg>? BuyLegs { get; set; } = default!;
 

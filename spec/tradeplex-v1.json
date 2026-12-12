@@ -12175,7 +12175,8 @@
               "format": "int64"
             },
             "description": "TP529: PlexTrader's BUY (BBET) and SELL (SBET) reversal break-even requests, each naming the broker tickets it\n            applies to (FxsFtrd's BreakEvenTickets). Requests, not editable settings. TP624: the wire names them BBET / SBET for EA 2.50\n            or later and BBE / SBE below it (FxsBreakEven.Wire).",
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
           },
           "SBET": {
             "type": "array",
@@ -12183,7 +12184,8 @@
               "type": "integer",
               "format": "int64"
             },
-            "nullable": true
+            "nullable": true,
+            "readOnly": true
           },
           "T646B": {
             "type": "boolean",
@@ -17288,6 +17290,9 @@
             "$ref": "#/components/schemas/DtoFxsBook"
           },
           "SYMSTG": {
+            "$ref": "#/components/schemas/DtoEASymStg"
+          },
+          "DcaSettings": {
             "$ref": "#/components/schemas/DtoEASymStg"
           },
           "BuyLegs": {
