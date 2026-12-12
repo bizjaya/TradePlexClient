@@ -30,6 +30,7 @@ SERVICES = [
 INTERNAL = re.compile(r"\b(TP?\d{2,4}|Q\d{2,4}-[A-D])\b")
 HTTP_METHODS = ("get", "post", "put", "patch", "delete")
 WIDTH = 100
+SHARED_ENUMS = ("AMode", "TMode", "TRDSRC", "FxsStatus", "FxsCloseReason")
 
 
 def snake(name: str) -> str:
@@ -142,8 +143,12 @@ def emit_types(service: str, spec: dict[str, Any], source: str) -> str:
         "",
         "from typing import Any, Dict, List, Literal, Optional, TypedDict, Union  # noqa: F401",
         "",
+        "from ..trading_enums import (" + ", ".join(f"{n} as {n}" for n in SHARED_ENUMS) + ")",
+        "",
     ]
     for name in sorted(schemas):
+        if name in SHARED_ENUMS:
+            continue
         schema = schemas[name]
         description = clean(schema.get("description"))
         out.append("")

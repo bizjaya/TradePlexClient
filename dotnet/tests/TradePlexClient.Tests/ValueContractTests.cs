@@ -40,9 +40,13 @@ public sealed class ValueContractTests
         var current = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"DYNM","SAMODE":"HOOK"}""", FinHttpTransport.ReadOptions)!;
         Assert.Equal(AMode.DYNM, current.BAMODE);
         Assert.Equal(AMode.HOOK, current.SAMODE);
-        Assert.Equal(7, (int)AMode.DYNM);
+        Assert.Equal(9, (int)AMode.DYNM);
         Assert.Equal(8, (int)AMode.HOOK);
         Assert.Contains("\"BAMODE\":\"DYNM\"", JsonSerializer.Serialize(current, FinHttpTransport.WriteOptions));
+        var straddle = JsonSerializer.Deserialize<DtoEASymStg>("""{"BAMODE":"STRA"}""", FinHttpTransport.ReadOptions)!;
+        Assert.Equal(AMode.STRA, straddle.BAMODE);
+        Assert.Equal(7, (int)AMode.STRA);
+        Assert.Contains("\"BAMODE\":\"STRA\"", JsonSerializer.Serialize(straddle, FinHttpTransport.WriteOptions));
 
         var armed = JsonSerializer.Deserialize<DtoFxsOrdr>("""{"ACT":"ARM"}""", FinHttpTransport.ReadOptions)!;
         Assert.Equal(FxsOrderAction.ARM, armed.ACT);

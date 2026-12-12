@@ -3,14 +3,8 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Literal, Optional, TypedDict, Union  # noqa: F401
 
+from ..trading_enums import (AMode as AMode, TMode as TMode, TRDSRC as TRDSRC, FxsStatus as FxsStatus, FxsCloseReason as FxsCloseReason)
 
-AMode = Literal["NONE", "WDCA", "GDCA", "GRID", "CONT", "FIXD", "COPY", "DYNM", "HOOK"]
-"""A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT
-(contra offset), FIXD
-(fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or
-HOOK
-(a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48).
-"""
 
 class AModeBotPick(TypedDict, total=False):
     Mode: "BotValMode"
@@ -3016,9 +3010,6 @@ pushes toward
 Defensive.
 """
 
-FxsCloseReason = Literal["UNK", "TP", "SL", "TS", "GTP", "API", "EA", "MAN", "SO", "RBL", "DAY", "ETRAIL"]
-"""Why a trade closed, as the EA reports it (`CRSN`)."""
-
 class FxsFadvAskPair(TypedDict, total=False):
     """One pair's answer. Decision is a summary refreshed from its changes and protective items on
     every write.
@@ -3462,8 +3453,6 @@ class FxsSlHoldTrade(TypedDict, total=False):
     Source: Optional[str]
     """Who opened it, as TradePlex records it (Outside, Adopted, FtrdAuto, Member ...)."""
 
-FxsStatus = Literal["NONE", "READY", "ACTIVE", "PENDING", "OFFLINE", "PAUSED", "PROBLEM"]
-
 class ObjectResPonse(TypedDict, total=False):
     data: Any
     code: int
@@ -3573,10 +3562,6 @@ class SignalBotStep(TypedDict, total=False):
     Val: Optional["Signal"]
     Min: Optional["Signal"]
     Max: Optional["Signal"]
-
-TMode = Literal["NONE", "AUTO", "HYBRID", "MANUAL"]
-
-TRDSRC = Literal["ANY", "API", "TRM"]
 
 TaGuard = Literal["TV", "TRENDS"]
 """What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.22.0 (2026-12-13)
+
+- Share AMode, TMode, TRDSRC, FxsStatus and FxsCloseReason as hand-kept .NET, TypeScript and Python types. Generated DTOs reuse them.
+- Fix STRA at 7, HOOK at 8 and DYNM (the pincer) at 9. Keep string keys on the wire and check every name and storage number against the snapshot before release.
+- This phase updates the AMode snapshot by hand; regenerate from TradePlex after TP624-fc merges.
+- AMode gains MART (10, FinQuest's spot martingale recovery, DAX and EQT only; TradePlex refuses it). FxsCloseReason gains BE (12, the break-even SL closed the trade; EA 2.50 reports `CRSN` "BE").
+
 ## 0.21.0 (2026-12-11)
 
 PlexAdvisor decisions now use `Changes: [{ SYM, Field, Decision }]`. Empty SYM addresses an account change; omitted changes stay undecided. ACCEPT needs the Trading PIN on member and public routes. Undo restores only applied changes. Pair Decision is derived from changes and Protect. Refreshed the public OpenAPI and generated TypeScript, .NET and Python contracts.

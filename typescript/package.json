@@ -1,6 +1,6 @@
 {
   "name": "@bizjaya/tradeplexclient",
-  "version": "0.21.0",
+  "version": "0.22.0",
   "description": "Official TradePlex API client",
   "license": "MIT",
   "author": "BizJaya TechLab S/B",
@@ -48,7 +48,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "generate:types": "openapi-typescript ../spec/tradeplex-v1.json --output src/generated/schema.d.ts",
+    "generate:types": "node ../scripts/generate-typescript.mjs",
     "prepack": "node -e \"require('fs').copyFileSync('../LICENSE', 'LICENSE')\"",
     "build": "tsup src/index.ts src/webhook.ts --format esm,cjs --dts --clean --target node20",
     "typecheck": "tsc --noEmit",

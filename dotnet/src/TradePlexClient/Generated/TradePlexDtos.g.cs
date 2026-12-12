@@ -28,44 +28,6 @@ namespace TradePlex
 
     
 
-    /// <summary>
-    /// A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
-    /// <br/>            (fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or HOOK
-    /// <br/>            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48).
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum AMode
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"NONE")]
-        NONE = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"WDCA")]
-        WDCA = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"GDCA")]
-        GDCA = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"GRID")]
-        GRID = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CONT")]
-        CONT = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"FIXD")]
-        FIXD = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"COPY")]
-        COPY = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"DYNM")]
-        DYNM = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"HOOK")]
-        HOOK = 8,
-
-    }
-
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AModeBotPick
     {
@@ -8478,51 +8440,6 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Why a trade closed, as the EA reports it (`CRSN`).
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum FxsCloseReason
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"UNK")]
-        UNK = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"TP")]
-        TP = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"SL")]
-        SL = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"TS")]
-        TS = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"GTP")]
-        GTP = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"API")]
-        API = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"EA")]
-        EA = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"MAN")]
-        MAN = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"SO")]
-        SO = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"RBL")]
-        RBL = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"DAY")]
-        DAY = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ETRAIL")]
-        ETRAIL = 11,
-
-    }
-
-    /// <summary>
     /// One pair's answer. Decision is a summary refreshed from its changes and protective items on every write.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -9695,33 +9612,6 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum FxsStatus
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"NONE")]
-        NONE = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"READY")]
-        READY = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ACTIVE")]
-        ACTIVE = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PENDING")]
-        PENDING = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"OFFLINE")]
-        OFFLINE = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PAUSED")]
-        PAUSED = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PROBLEM")]
-        PROBLEM = 6,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ObjectResPonse
     {
 
@@ -10132,39 +10022,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Max")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<Signal>))]
         public Signal? Max { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum TMode
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"NONE")]
-        NONE = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"AUTO")]
-        AUTO = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"HYBRID")]
-        HYBRID = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"MANUAL")]
-        MANUAL = 3,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public enum TRDSRC
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ANY")]
-        ANY = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"API")]
-        API = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"TRM")]
-        TRM = 2,
 
     }
 
