@@ -17,6 +17,7 @@ try {
             /GenerateClientClasses:false `
             /GenerateClientInterfaces:false `
             /GenerateDtoTypes:true `
+            /ExcludedTypeNames:AMode,TMode,TRDSRC,FxsStatus,FxsCloseReason `
             /GenerateJsonMethods:false `
             /GenerateDataAnnotations:false `
             /JsonLibrary:SystemTextJson `

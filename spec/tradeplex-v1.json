@@ -9495,11 +9495,24 @@
           "CONT",
           "FIXD",
           "COPY",
-          "DYNM",
-          "HOOK"
+          "STRA",
+          "HOOK",
+          "DYNM"
         ],
         "type": "string",
-        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), DYNM (gold news straddle, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.48)."
+        "description": "A side's money method. STRA (7) is the news straddle; HOOK (8) is TradingView; DYNM (9) is the pincer.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ]
       },
       "AModeBotPick": {
         "type": "object",
@@ -19861,7 +19874,21 @@
           "ETRAIL"
         ],
         "type": "string",
-        "description": "Why a trade closed, as the EA reports it (`CRSN`)."
+        "description": "Why a trade closed, as the EA reports it (`CRSN`).",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
       },
       "FxsFadvAskPair": {
         "type": "object",
@@ -20945,7 +20972,16 @@
           "PAUSED",
           "PROBLEM"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ]
       },
       "ObjectResPonse": {
         "type": "object",
@@ -21370,7 +21406,13 @@
           "HYBRID",
           "MANUAL"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
       },
       "TRDSRC": {
         "enum": [
@@ -21378,7 +21420,12 @@
           "API",
           "TRM"
         ],
-        "type": "string"
+        "type": "string",
+        "x-enum-values": [
+          1,
+          2,
+          3
+        ]
       },
       "TaGuard": {
         "enum": [

@@ -52,6 +52,7 @@ jobs:
         with:
           node-version: 24
       - run: node scripts/check-core-drift.mjs
+      - run: node scripts/check-shared-enums.mjs
 
   dotnet:
     name: .NET build and tests
