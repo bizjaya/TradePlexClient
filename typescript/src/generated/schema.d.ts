@@ -1653,7 +1653,7 @@ export interface components {
             STPP?: number | null;
             /**
              * Format: double
-             * @description TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
+             * @description TS per side (BTSP / STSP, % of price) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
              *                 TP).
              */
             BTSP?: number | null;
@@ -1667,7 +1667,7 @@ export interface components {
             STRAIL?: boolean | null;
             /**
              * Format: double
-             * @description The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and the distance the SL
+             * @description The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance the SL
              *                 then trails by (BETDP / SETDP). No TP, no early trail.
              */
             BETAP?: number | null;
@@ -1777,10 +1777,7 @@ export interface components {
             SLP?: number | null;
             SYMSTG?: components["schemas"]["DtoEASymStg"];
         };
-        /**
-         * @description Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of the profit its
-         *                 TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
-         */
+        /** @description Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of best price: null keeps the ticket's current TS (while it keeps a TP), 0 clears it. */
         CmdFxsModify: {
             /** Format: int64 */
             Ticket?: number;
@@ -2300,7 +2297,7 @@ export interface components {
             /**
              * Format: double
              * @description The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
-             *                 as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
+             *                 as a % of price. The sync sends them only to EA version 2.44 or later.
              */
             BETAP?: number | null;
             /** Format: double */

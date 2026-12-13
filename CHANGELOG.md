@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.23.0 (2026-12-13)
+
+- EA 2.51 units: TS (BTSP / STSP), the early trail (BETAP / SETAP, BETDP / SETDP) and a ticket's own TS (CmdFxsModify's
+  TrailPercent) are a % of price, not a share of the TP. The types do not change; their descriptions do: a client still sending the
+  old share asks for a TS many times wider than it meant. TradePlex still sends the share to EA 2.49 and 2.50 terminals.
+- The spec is refreshed from TradePlex as deployed on 2026-12-13 (after the EA 2.51 deploy), and the .NET, TypeScript and
+  Python models are regenerated from it.
+
 ## 0.22.0 (2026-12-13)
 
 - Share AMode, TMode, TRDSRC, FxsStatus and FxsCloseReason as hand-kept .NET, TypeScript and Python types. Generated DTOs reuse them.
