@@ -79,9 +79,10 @@ export interface paths {
         put?: never;
         post?: never;
         /**
-         * Disconnect the hosted terminal from this account. The terminal is stopped and removed, its broker password is
-         *                 forgotten, and its seat is freed. A customer account, its settings and trade history remain so the login can be restored later;
-         *                 a free demo's account and terminal records are deleted.
+         * Remove this account: stop and delete its terminal, forget its broker password and free its seat.
+         *                 If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.
+         *                 If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.
+         *                 Sharing ends in both cases. An account waiting for approval can be removed too.
          *                 Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is
          *                 required; a retry with the same key returns the same operation id. Needs
          *                 the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.
@@ -1867,7 +1868,7 @@ export interface components {
             Add?: string[] | null;
             Remove?: string[] | null;
         };
-        CmdMemTerminalDisconnect: {
+        CmdMemTerminalRemove: {
             TrPin?: string | null;
             RequestId?: string | null;
         };
@@ -2727,6 +2728,11 @@ export interface components {
             chksum?: string | null;
         };
         DtoFleetAccount: {
+            /** @description Removal's trade-evidence verdict on the single-account member read; null on list rows. Rechecked on removal. */
+            HasTraded?: boolean | null;
+            /** @description The latest member Remove failed; shown only in the owner's Accounts/Terminals list to retry removal. */
+            RemoveFailed?: boolean;
+            RemoveFailure?: string | null;
             /** Format: int64 */
             Shared?: number;
             Account?: components["schemas"]["DtoTermAccount"];
@@ -6357,10 +6363,10 @@ export interface operations {
         };
         requestBody?: {
             content: {
-                "application/json-patch+json": components["schemas"]["CmdMemTerminalDisconnect"];
-                "application/json": components["schemas"]["CmdMemTerminalDisconnect"];
-                "text/json": components["schemas"]["CmdMemTerminalDisconnect"];
-                "application/*+json": components["schemas"]["CmdMemTerminalDisconnect"];
+                "application/json-patch+json": components["schemas"]["CmdMemTerminalRemove"];
+                "application/json": components["schemas"]["CmdMemTerminalRemove"];
+                "text/json": components["schemas"]["CmdMemTerminalRemove"];
+                "application/*+json": components["schemas"]["CmdMemTerminalRemove"];
             };
         };
         responses: {

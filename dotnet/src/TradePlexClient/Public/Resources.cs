@@ -69,8 +69,9 @@ public sealed class AccountsResource
         CancellationToken cancellationToken = default) =>
         _http.SendPageAsync<DtoMemberAccount>("GET", Query("v1/fxs/accounts", page, ("externalRef", externalRef)), cancellationToken: cancellationToken);
 
-    /// <summary>Adds a hosted account or reconnects an earlier disconnected account for the signed-in member or API-key owner.
-    /// Retrying with the same idempotency key returns the account made or reconnected by the first request.</summary>
+    /// <summary>Adds a hosted account, or restores an earlier removed account that traded (the same login at the same broker),
+    /// for the signed-in member or API-key owner. Retrying with the same idempotency key returns the account made or restored
+    /// by the first request.</summary>
     public Task<DtoFleetAccount> MakeAsync(CmdMemberAccountMake command, string? idempotencyKey = null,
         CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoFleetAccount>("POST", "v1/fxs/accounts", command, idempotencyKey, cancellationToken);
@@ -316,14 +317,16 @@ public sealed class AccountsResource
     /// <summary>Queues a restart operation.</summary>
     public Task<DtoOperationQueued> RestartAsync(long acno, string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         OperationAsync(acno, "restart", idempotencyKey, cancellationToken);
-    /// <summary>Disconnects the hosted terminal, forgets its broker password and frees its seat. Customer account settings
-    /// and trade history remain; a free demo's account and terminal records are deleted. Open orders stay at the broker,
-    /// and virtual exits stop working while no terminal runs. Pass command.TrPin when a member session requires it. The
+    /// <summary>Removes the account: stops and deletes its terminal, forgets its broker password and frees its seat. An
+    /// account that never had an order or trade history is erased (adding the login later starts fresh); one that traded is
+    /// hidden from member lists with its settings and history kept, and adding the same login at the same broker restores it.
+    /// Sharing ends in both cases; an account waiting for approval can be removed too. Open orders stay at the broker, and
+    /// virtual TP, SL and TS stop working while no terminal runs. Pass command.TrPin when a member session requires it. The
     /// Idempotency-Key lets a retry return the same operation.</summary>
-    public Task<DtoOperationQueued> RemoveAsync(long acno, CmdMemTerminalDisconnect? command = null, string? idempotencyKey = null,
+    public Task<DtoOperationQueued> RemoveAsync(long acno, CmdMemTerminalRemove? command = null, string? idempotencyKey = null,
         CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoOperationQueued>(HttpMethod.Delete.Method, Account(acno),
-            command ?? new CmdMemTerminalDisconnect(), idempotencyKey, cancellationToken);
+            command ?? new CmdMemTerminalRemove(), idempotencyKey, cancellationToken);
 
     private Task<DtoOperationQueued> OperationAsync(long acno, string suffix, string? key, CancellationToken ct,
         HttpMethod? method = null) => _http.SendAsync<DtoOperationQueued>(method?.Method ?? "POST",

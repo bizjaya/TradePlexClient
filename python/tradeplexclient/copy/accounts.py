@@ -322,9 +322,13 @@ class AccountsResource(Group):
         return self._operation(acno, "restart", idempotency_key)
 
     def remove(
-        self, acno: int, command: Optional[t.CmdMemTerminalDisconnect] = None, *, idempotency_key: Optional[str] = None
+        self, acno: int, command: Optional[t.CmdMemTerminalRemove] = None, *, idempotency_key: Optional[str] = None
     ) -> t.DtoOperationQueued:
-        """Disconnect the hosted terminal. Pass ``{"TrPin": ...}`` for a session account that needs its trading PIN."""
+        """Remove the account: stop and delete its terminal and free its seat.
+
+        An account that never traded is erased; one that traded is hidden with its settings and history kept,
+        and adding the same login at the same broker restores it. Pass ``{"TrPin": ...}`` for a session account
+        that needs its trading PIN."""
         return self._service.data(
             "DELETE", account_path(acno), body=command or {}, idempotency_key=idempotency_key)
 

@@ -1214,7 +1214,7 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class CmdMemTerminalDisconnect
+    public partial class CmdMemTerminalRemove
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("TrPin")]
@@ -3162,6 +3162,21 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFleetAccount
     {
+
+        /// <summary>
+        /// Removal's trade-evidence verdict on the single-account member read; null on list rows. Rechecked on removal.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("HasTraded")]
+        public bool? HasTraded { get; set; } = default!;
+
+        /// <summary>
+        /// The latest member Remove failed; shown only in the owner's Accounts/Terminals list to retry removal.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RemoveFailed")]
+        public bool? RemoveFailed { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RemoveFailure")]
+        public string? RemoveFailure { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Shared")]
         public long? Shared { get; set; } = default!;
