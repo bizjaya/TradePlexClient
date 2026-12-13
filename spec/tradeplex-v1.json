@@ -576,7 +576,7 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Disconnect the hosted terminal from this account. The terminal is stopped and removed, its broker password is\n            forgotten, and its seat is freed. A customer account, its settings and trade history remain so the login can be restored later;\n            a free demo's account and terminal records are deleted.\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\n            required; a retry with the same key returns the same operation id. Needs\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
+        "summary": "Remove this account: stop and delete its terminal, forget its broker password and free its seat.\r\n            If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.\r\n            If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.\r\n            Sharing ends in both cases. An account waiting for approval can be removed too.\r\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\r\n            required; a retry with the same key returns the same operation id. Needs\r\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
         "operationId": "AccountRemove",
         "parameters": [
           {
@@ -599,22 +599,22 @@
           "content": {
             "application/json-patch+json": {
               "schema": {
-                "$ref": "#/components/schemas/CmdMemTerminalDisconnect"
+                "$ref": "#/components/schemas/CmdMemTerminalRemove"
               }
             },
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/CmdMemTerminalDisconnect"
+                "$ref": "#/components/schemas/CmdMemTerminalRemove"
               }
             },
             "text/json": {
               "schema": {
-                "$ref": "#/components/schemas/CmdMemTerminalDisconnect"
+                "$ref": "#/components/schemas/CmdMemTerminalRemove"
               }
             },
             "application/*+json": {
               "schema": {
-                "$ref": "#/components/schemas/CmdMemTerminalDisconnect"
+                "$ref": "#/components/schemas/CmdMemTerminalRemove"
               }
             }
           }
@@ -10810,7 +10810,7 @@
         "additionalProperties": false,
         "description": "Add or remove symbols from the account's enabled list."
       },
-      "CmdMemTerminalDisconnect": {
+      "CmdMemTerminalRemove": {
         "type": "object",
         "properties": {
           "TrPin": {
@@ -13120,6 +13120,19 @@
       "DtoFleetAccount": {
         "type": "object",
         "properties": {
+          "HasTraded": {
+            "type": "boolean",
+            "description": "Removal's trade-evidence verdict on the single-account member read; null on list rows. Rechecked on removal.",
+            "nullable": true
+          },
+          "RemoveFailed": {
+            "type": "boolean",
+            "description": "The latest member Remove failed; shown only in the owner's Accounts/Terminals list to retry removal."
+          },
+          "RemoveFailure": {
+            "type": "string",
+            "nullable": true
+          },
           "Shared": {
             "type": "integer",
             "format": "int64"

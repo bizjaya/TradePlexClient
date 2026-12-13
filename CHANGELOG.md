@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.24.0 (2026-12-13)
+
+- Remove account (TradePlex TP623): `DELETE /v1/fxs/accounts/{acno}` now removes the account. It stops and deletes the
+  terminal, forgets the broker password and frees the seat. An account that never had an order or trade history is erased
+  (adding the login later starts fresh); one that traded is hidden from member lists with its settings and history kept,
+  and adding the same login at the same broker restores it. Sharing ends in both cases; an account waiting for approval can
+  be removed too.
+- Breaking: the command is renamed from CmdMemTerminalDisconnect to CmdMemTerminalRemove (.NET RemoveAsync, TypeScript
+  `remove`, Python `remove`). Its fields (TrPin, RequestId) and the wire do not change.
+- DtoFleetAccount carries HasTraded (the removal's trade-evidence verdict on the single-account read; null on list rows),
+  RemoveFailed and RemoveFailure (the latest Remove failed, so the owner can retry it).
+- The spec is refreshed from TradePlex as deployed on 2026-12-13 (after the TP623 deploy), and the .NET, TypeScript and
+  Python models are regenerated from it.
+
 ## 0.23.0 (2026-12-13)
 
 - EA 2.51 units: TS (BTSP / STSP), the early trail (BETAP / SETAP, BETDP / SETDP) and a ticket's own TS (CmdFxsModify's

@@ -467,7 +467,7 @@ class CmdFxsSymbolsEdit(TypedDict, total=False):
     Add: Optional[List[str]]
     Remove: Optional[List[str]]
 
-class CmdMemTerminalDisconnect(TypedDict, total=False):
+class CmdMemTerminalRemove(TypedDict, total=False):
     TrPin: Optional[str]
     RequestId: Optional[str]
 
@@ -1158,6 +1158,15 @@ class DtoFinInstrumentResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFleetAccount(TypedDict, total=False):
+    HasTraded: Optional[bool]
+    """Removal's trade-evidence verdict on the single-account member read; null on list rows. Rechecked
+    on removal.
+    """
+    RemoveFailed: bool
+    """The latest member Remove failed; shown only in the owner's Accounts/Terminals list to retry
+    removal.
+    """
+    RemoveFailure: Optional[str]
     Shared: int
     Account: "DtoTermAccount"
     Terminal: "DtoTermTerminal"

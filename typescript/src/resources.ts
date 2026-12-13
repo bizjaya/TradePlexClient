@@ -284,12 +284,16 @@ export class AccountsResource {
   stop(acno: number, options: FinRequestOptions = {}): Promise<D<"DtoOperationQueuedResPonse">> { return this.operation(acno, "stop", options); }
   /** Queues a terminal restart. */
   restart(acno: number, options: FinRequestOptions = {}): Promise<D<"DtoOperationQueuedResPonse">> { return this.operation(acno, "restart", options); }
-  /** Disconnects the hosted terminal. Pass TrPin for a session account that requires its trading PIN. */
+  /**
+   * Removes the account: stops and deletes its terminal and frees its seat. An account that never traded is erased; one that
+   * traded is hidden with its settings and history kept, and adding the same login at the same broker restores it.
+   * Pass TrPin for a session account that requires its trading PIN.
+   */
   remove(acno: number, options?: FinRequestOptions): Promise<D<"DtoOperationQueuedResPonse">>;
-  remove(acno: number, command: CopyDto<"CmdMemTerminalDisconnect">, options?: FinRequestOptions): Promise<D<"DtoOperationQueuedResPonse">>;
-  remove(acno: number, commandOrOptions: CopyDto<"CmdMemTerminalDisconnect"> | FinRequestOptions = {}, options: FinRequestOptions = {}): Promise<D<"DtoOperationQueuedResPonse">> {
+  remove(acno: number, command: CopyDto<"CmdMemTerminalRemove">, options?: FinRequestOptions): Promise<D<"DtoOperationQueuedResPonse">>;
+  remove(acno: number, commandOrOptions: CopyDto<"CmdMemTerminalRemove"> | FinRequestOptions = {}, options: FinRequestOptions = {}): Promise<D<"DtoOperationQueuedResPonse">> {
     const hasCommand = Object.prototype.hasOwnProperty.call(commandOrOptions, "TrPin");
-    const command = hasCommand ? commandOrOptions as CopyDto<"CmdMemTerminalDisconnect"> : { TrPin: null };
+    const command = hasCommand ? commandOrOptions as CopyDto<"CmdMemTerminalRemove"> : { TrPin: null };
     const requestOptions = hasCommand ? options : commandOrOptions as FinRequestOptions;
     return this.http.request("DELETE", accountPath(acno), command, requestOptions);
   }
