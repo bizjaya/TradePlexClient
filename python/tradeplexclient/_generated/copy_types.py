@@ -280,8 +280,8 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     """
     STPP: Optional[float]
     BTSP: Optional[float]
-    """TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS
-    trails from the
+    """TS per side (BTSP / STSP, % of price) and its on / off switch (BTRAIL / STRAIL: the TS trails
+    from the
     TP).
     """
     STSP: Optional[float]
@@ -290,8 +290,8 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     BTRAIL: Optional[bool]
     STRAIL: Optional[bool]
     BETAP: Optional[float]
-    """The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and
-    the distance the SL
+    """The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance
+    the SL
     then trails by (BETDP / SETDP). No TP, no early trail.
     """
     SETAP: Optional[float]
@@ -379,8 +379,7 @@ class CmdFxsHedgeLeg(TypedDict, total=False):
 
 class CmdFxsModify(TypedDict, total=False):
     """Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a %
-    of the profit its
-    TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
+    of best price: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
     """
     Ticket: int
     Price: float
@@ -829,7 +828,7 @@ class DtoEASymStg(TypedDict, total=False):
     BETAP: Optional[float]
     """The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance
     (BETDP, SETDP), each
-    as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
+    as a % of price. The sync sends them only to EA version 2.44 or later.
     """
     SETAP: Optional[float]
     BETDP: Optional[float]

@@ -759,7 +759,7 @@ namespace TradePlex
         public double? STPP { get; set; } = default!;
 
         /// <summary>
-        /// TS per side (BTSP / STSP, % of the TP money) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
+        /// TS per side (BTSP / STSP, % of price) and its on / off switch (BTRAIL / STRAIL: the TS trails from the
         /// <br/>            TP).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BTSP")]
@@ -781,7 +781,7 @@ namespace TradePlex
         public bool? STRAIL { get; set; } = default!;
 
         /// <summary>
-        /// The early trail per side, in % of the set's TP distance: the start (BETAP / SETAP; 0 is off) and the distance the SL
+        /// The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance the SL
         /// <br/>            then trails by (BETDP / SETDP). No TP, no early trail.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
@@ -1001,8 +1001,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of the profit its
-    /// <br/>            TP would take: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
+    /// Change one ticket's own exits (MOD). TrailPercent is the ticket's own trailing stop (TS), as a % of best price: null keeps the ticket's current TS (while it keeps a TP), 0 clears it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFxsModify
@@ -2285,7 +2284,7 @@ namespace TradePlex
 
         /// <summary>
         /// The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
-        /// <br/>            as a % of the TP distance. The sync sends them only to EA version 2.44 or later.
+        /// <br/>            as a % of price. The sync sends them only to EA version 2.44 or later.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
         public double? BETAP { get; set; } = default!;
