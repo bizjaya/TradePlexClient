@@ -39,3 +39,8 @@ P2 adds RS chosen/trading levels, per-side BMode with its catastrophe stop, FinA
 off. The retired Camp/Dyn/Tilt types leave. Current AMode values include DYNM (7) and HOOK (8). Read CHANGELOG.md before upgrading. Generated DTOs/types come from spec/tradeplex-v1.json; resources are
 hand-written and checked against all spec operations by tests. See spec/README.md for regeneration and core/README.md
 for the pinned shared-core drift policy. No FinClient dependency is installed.
+# TradePlexClient conformance
+
+The opt-in live conformance runners use environment variables only: `TRADEPLEX_BASE_URL`, `TRADEPLEX_API_KEY`, and `TRADEPLEX_DEMO_ACNO`. Never place credentials in files or command arguments. CI runs the read-only subset only when `TRADEPLEX_BASE_URL`, `TRADEPLEX_API_KEY`, and `TRADEPLEX_DEMO_ACNO` repository secrets are configured; otherwise it reports a clean skip. Writes require `TRADEPLEX_ALLOW_DEMO_WRITES=1` and verify the selected account is demo before any mutation. They are intended for isolated demo accounts only.
+
+The shared inventory is `scripts/conformance-cases.json`; it mirrors every OpenAPI operation. Run language suites from their directories using the instructions in their README. A live run contacts the configured endpoint. Do not run against production or a real account. `scripts/finquest-fxs-e2e.ps1 -DryRun` prints the FinQuest routes and case mapping without making requests.

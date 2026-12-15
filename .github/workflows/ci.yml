@@ -15,6 +15,34 @@ permissions:
   contents: read
 
 jobs:
+  live-readonly:
+    name: TradePlex live read-only conformance (optional)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Skip when demo credentials are not configured
+        id: configured
+        shell: bash
+        env:
+          BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
+          API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
+          DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
+        run: |
+          if [[ -n "$BASE_URL" && -n "$API_KEY" && -n "$DEMO_ACNO" ]]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Skipped: demo secrets are not configured."; fi
+      - uses: actions/setup-dotnet@v6
+        if: steps.configured.outputs.run == 'true'
+        with:
+          dotnet-version: 10.0.x
+      - name: Run read-only conformance
+        if: steps.configured.outputs.run == 'true'
+        env:
+          TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
+          TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
+          TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
+        run: dotnet run --project dotnet/tests/TradePlexClient.Conformance/TradePlexClient.Conformance.csproj -c Release -- --read-only
   # The release refuses a tag whose version has no changelog section, so check it here, before anything is tagged.
   versions:
     name: Package versions and changelog agree
