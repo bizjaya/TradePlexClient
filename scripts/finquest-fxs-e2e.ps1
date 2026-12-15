@@ -1,3 +1,7 @@
 param([switch]$DryRun)
-if (-not $DryRun) { throw 'This plan runner is dry-run only in TP640-p4; no FinQuest server/API calls are permitted in this session.' }
-Get-Content (Join-Path $PSScriptRoot 'docs-finquest-fxs-e2e.md') | Where-Object { $_ -match '^\|' }
+if (-not $DryRun) { throw 'This TP640 harness is intentionally dry-run only; it prints the FinQuest member route checklist and sends no HTTP requests.' }
+$map = Get-Content (Join-Path $PSScriptRoot 'finquest-route-map.json') -Raw | ConvertFrom-Json
+foreach ($entry in $map) {
+    $cases = if ($entry.clientMethods.Count) { $entry.clientMethods -join ', ' } else { 'Indirect/local FXS route; verify route contract and captured upstream client call in FinQuest' }
+    "{0} {1} -> {2} [{3}]" -f $entry.verb, $entry.route, $entry.controller, $cases
+}

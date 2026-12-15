@@ -1,0 +1,382 @@
+﻿[
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.Ftrd",
+        "clientMethods":  [
+                              "GetFtrdAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdState",
+        "clientMethods":  [
+                              "SetFtrdStateAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdRetune",
+        "clientMethods":  [
+                              "RetuneFtrdAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdSettings",
+        "clientMethods":  [
+                              "SaveFtrdSettingsAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdPairMode",
+        "clientMethods":  [
+                              "SetFtrdPairModeAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdPairRules",
+        "clientMethods":  [
+                              "SaveFtrdPairRulesAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.FtrdTickets",
+        "clientMethods":  [
+                              "FtrdTicketsAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FtrdAdvise",
+        "clientMethods":  [
+                              "SendFadvAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.FtrdAdvice",
+        "clientMethods":  [
+                              "FtrdAdviceAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FadvAskDecide",
+        "clientMethods":  [
+                              "DecideFadvAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.FadvAskUndo",
+        "clientMethods":  [
+                              "UndoFadvAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.FtrdDecisions",
+        "clientMethods":  [
+                              "FtrdDecisionsAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.List",
+        "clientMethods":  [
+                              "ListAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.Sync",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.Make",
+        "clientMethods":  [
+                              "MakeAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.Waitlist",
+        "clientMethods":  [
+                              "JoinWaitlistAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.AcnoPassword",
+        "clientMethods":  [
+                              "ChangePasswordAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FinCopyAccount.AcnoSettings",
+        "clientMethods":  [
+                              "GetSettingsAsync",
+                              "GetPairAsync",
+                              "StrategyAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "PATCH",
+        "route":  "API.Mem_FinCopyAccount.AcnoSettings",
+        "clientMethods":  [
+                              "PatchSettingsAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.AcnoStart",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.AcnoStop",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.AcnoRestart",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyAccountController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyAccount.AcnoAdopt",
+        "clientMethods":  [
+                              "AdoptOpenTradesAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyTradeController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyTrade.Modify",
+        "clientMethods":  [
+                              "OrderAsync",
+                              "ModifyAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyTradeController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FinCopyTrade.Cancel",
+        "clientMethods":  [
+                              "OrderAsync",
+                              "CancelWaitingAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FinCopyTradeController.cs",
+        "verb":  "PATCH",
+        "route":  "API.Mem_FinCopyTrade.PairSettings",
+        "clientMethods":  [
+                              "PatchPairAsync"
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsBarController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsBar.BarSrch",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsOrd.List",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FxsOrd.OrdrOpenList",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FxsOrd.PreInfo",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsOrd.View",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsOrd.HistList",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsOrd.HistView",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FxsOrd.Make",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsOrdController.cs",
+        "verb":  "POST",
+        "route":  "API.Mem_FxsOrd.HdgMake",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.List",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.ViewId",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.Series",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.Bars",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.Contrib",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPerfController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPerf.Window",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPfolController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPfol.List",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPfolController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPfol.Summ",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPfolController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPfol.View + \"/{pfno}\"",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPosnController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPosn.List",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPosnController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPosn.Summ",
+        "clientMethods":  [
+
+                          ]
+    },
+    {
+        "controller":  "Mem_FxsPosnController.cs",
+        "verb":  "GET",
+        "route":  "API.Mem_FxsPosn.ViewPsno",
+        "clientMethods":  [
+
+                          ]
+    }
+]

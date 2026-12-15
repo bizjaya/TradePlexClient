@@ -129,6 +129,10 @@ jobs:
         working-directory: typescript
       - run: npm test
         working-directory: typescript
+        env:
+          TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
+          TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
+          TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
       - run: npm run build
         working-directory: typescript
       - run: npm ls --omit=dev
@@ -165,6 +169,10 @@ jobs:
         working-directory: python
       - run: pytest
         working-directory: python
+        env:
+          TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
+          TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
+          TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
       - name: Build the sdist and wheel
         shell: bash
         run: |
