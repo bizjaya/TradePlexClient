@@ -1330,7 +1330,7 @@ export interface components {
          *                 (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK
          *                 (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is
          *                 here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends
-         *                 it, and every write that names it is refused (FxsAModeRules.MartRefusal).
+         *                 it, and every write that names it is refused (FxsAModeRules.MartRefusal). BNDD (11): bounded ladder of three equal-lot trades per side in one group, demo only, EA 2.54 or later.
          * @enum {string}
          */
         AMode: AMode;

@@ -30,6 +30,8 @@ public enum AMode : byte
     DYNM = 9,
     /// <summary>MART: FinQuest's spot martingale recovery (DAX and EQT only); TradePlex refuses it.</summary>
     MART = 10,
+    /// <summary>BNDD: bounded ladder, three equal-lot legs per side; demo accounts only, EA 2.54 or later.</summary>
+    BNDD = 11,
 }
 
 /// <summary>Shared TMode wire keys and fixed storage values.</summary>
