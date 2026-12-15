@@ -31,6 +31,7 @@ class AMode(_TradingEnum):
     HOOK = ("HOOK", 8)
     DYNM = ("DYNM", 9)
     MART = ("MART", 10)
+    BNDD = ("BNDD", 11)
 
 
 class TMode(_TradingEnum):

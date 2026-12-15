@@ -12,6 +12,7 @@ export const AMode = {
   HOOK: "HOOK",
   DYNM: "DYNM",
   MART: "MART",
+  BNDD: "BNDD",
 } as const;
 export type AMode = typeof AMode[keyof typeof AMode];
 
@@ -71,6 +72,7 @@ export const TradingEnumValues = {
     HOOK: 8,
     DYNM: 9,
     MART: 10,
+    BNDD: 11,
   },
   TMode: {
     NONE: 0,

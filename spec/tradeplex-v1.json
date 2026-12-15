@@ -9498,10 +9498,11 @@
           "STRA",
           "HOOK",
           "DYNM",
-          "MART"
+          "MART",
+          "BNDD"
         ],
         "type": "string",
-        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is\n            here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends\n            it, and every write that names it is refused (FxsAModeRules.MartRefusal).",
+        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is\n            here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends\n            it, and every write that names it is refused (FxsAModeRules.MartRefusal). BNDD (11): bounded ladder of three equal-lot trades per side in one group, demo only, EA 2.54 or later.",
         "x-enum-values": [
           0,
           1,
@@ -9513,7 +9514,8 @@
           7,
           8,
           9,
-          10
+          10,
+          11
         ]
       },
       "AModeBotPick": {
