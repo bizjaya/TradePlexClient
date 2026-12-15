@@ -3,6 +3,7 @@
 ## 0.25.0 (2026-12-15)
 
 - Add AMode.BNDD = 11, the bounded ladder: at most three equal-lot trades per side in one group, demo accounts only, requiring EA 2.54. Existing method numbers, including MART = 10, are unchanged.
+- Add native offline conformance suites for .NET, TypeScript and Python, plus the FinQuest FXS route harness.
 - Update the OpenAPI snapshot and regenerate the .NET, TypeScript and Python types offline. No release tag or publication.
 
 ## 0.24.0 (2026-12-13)
