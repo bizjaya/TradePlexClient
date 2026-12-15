@@ -1,382 +1,876 @@
-﻿[
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.Ftrd",
-        "clientMethods":  [
-                              "GetFtrdAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdState",
-        "clientMethods":  [
-                              "SetFtrdStateAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdRetune",
-        "clientMethods":  [
-                              "RetuneFtrdAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdSettings",
-        "clientMethods":  [
-                              "SaveFtrdSettingsAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdPairMode",
-        "clientMethods":  [
-                              "SetFtrdPairModeAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdPairRules",
-        "clientMethods":  [
-                              "SaveFtrdPairRulesAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.FtrdTickets",
-        "clientMethods":  [
-                              "FtrdTicketsAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FtrdAdvise",
-        "clientMethods":  [
-                              "SendFadvAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.FtrdAdvice",
-        "clientMethods":  [
-                              "FtrdAdviceAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FadvAskDecide",
-        "clientMethods":  [
-                              "DecideFadvAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.FadvAskUndo",
-        "clientMethods":  [
-                              "UndoFadvAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.FtrdDecisions",
-        "clientMethods":  [
-                              "FtrdDecisionsAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.List",
-        "clientMethods":  [
-                              "ListAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.Sync",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.Make",
-        "clientMethods":  [
-                              "MakeAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.Waitlist",
-        "clientMethods":  [
-                              "JoinWaitlistAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.AcnoPassword",
-        "clientMethods":  [
-                              "ChangePasswordAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FinCopyAccount.AcnoSettings",
-        "clientMethods":  [
-                              "GetSettingsAsync",
-                              "GetPairAsync",
-                              "StrategyAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "PATCH",
-        "route":  "API.Mem_FinCopyAccount.AcnoSettings",
-        "clientMethods":  [
-                              "PatchSettingsAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.AcnoStart",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.AcnoStop",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.AcnoRestart",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyAccountController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyAccount.AcnoAdopt",
-        "clientMethods":  [
-                              "AdoptOpenTradesAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyTradeController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyTrade.Modify",
-        "clientMethods":  [
-                              "OrderAsync",
-                              "ModifyAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyTradeController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FinCopyTrade.Cancel",
-        "clientMethods":  [
-                              "OrderAsync",
-                              "CancelWaitingAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FinCopyTradeController.cs",
-        "verb":  "PATCH",
-        "route":  "API.Mem_FinCopyTrade.PairSettings",
-        "clientMethods":  [
-                              "PatchPairAsync"
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsBarController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsBar.BarSrch",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsOrd.List",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FxsOrd.OrdrOpenList",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FxsOrd.PreInfo",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsOrd.View",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsOrd.HistList",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsOrd.HistView",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FxsOrd.Make",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsOrdController.cs",
-        "verb":  "POST",
-        "route":  "API.Mem_FxsOrd.HdgMake",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.List",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.ViewId",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.Series",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.Bars",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.Contrib",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPerfController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPerf.Window",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPfolController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPfol.List",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPfolController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPfol.Summ",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPfolController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPfol.View + \"/{pfno}\"",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPosnController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPosn.List",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPosnController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPosn.Summ",
-        "clientMethods":  [
-
-                          ]
-    },
-    {
-        "controller":  "Mem_FxsPosnController.cs",
-        "verb":  "GET",
-        "route":  "API.Mem_FxsPosn.ViewPsno",
-        "clientMethods":  [
-
-                          ]
-    }
+[
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.Ftrd",
+    "path": "/mem/fincopy/account/{acno}/ftrd",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.GetFtrdAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdView"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdState",
+    "path": "/mem/fincopy/account/{acno}/ftrd/state",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SetFtrdStateAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdState"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdRetune",
+    "path": "/mem/fincopy/account/{acno}/ftrd/retune",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.RetuneFtrdAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdRetune"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdSettings",
+    "path": "/mem/fincopy/account/{acno}/ftrd/settings",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SaveFtrdSettingsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdSettings"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdPairMode",
+    "path": "/mem/fincopy/account/{acno}/ftrd/pair-mode",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SetFtrdPairModeAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdPairMode"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdPairRules",
+    "path": "/mem/fincopy/account/{acno}/ftrd/pair-rules",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SaveFtrdPairRulesAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdPairRules"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FtrdTickets",
+    "path": "/mem/fincopy/account/{acno}/ftrd/tickets",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.FtrdTicketsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdTickets"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FtrdAdvise",
+    "path": "/mem/fincopy/account/{acno}/ftrd/advise",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SendFadvAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskMake"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FtrdAdvice",
+    "path": "/mem/fincopy/account/{acno}/ftrd/advice",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.FtrdAdviceAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdAdvice"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FadvAskDecide",
+    "path": "/mem/fincopy/account/{acno}/ftrd/advice/decide",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.DecideFadvAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskPtch"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FadvAskUndo",
+    "path": "/mem/fincopy/account/{acno}/ftrd/advice/undo",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.UndoFadvAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskRset"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FtrdDecisions",
+    "path": "/mem/fincopy/account/{acno}/ftrd/decisions",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.FtrdDecisionsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FtrdDecisions"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.List",
+    "path": "/mem/fincopy/account/list",
+    "clientMethods": [
+      "Accounts.ListAsync"
+    ],
+    "trace": "controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountList"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.Sync",
+    "path": "/mem/fincopy/account/sync",
+    "clientMethods": [
+      "Accounts.ListAsync",
+      "Accounts.ListPairsAsync",
+      "Accounts.OrdersAsync",
+      "Accounts.HistoryAsync",
+      "Changes.GetAsync"
+    ],
+    "trace": "Sync -> FinCopyChangeFeedQueue -> FinCopyChangeFeedWorker.Backfill/Drain -> TradePlexClient (asynchronous)",
+    "family": "FXS member",
+    "cases": [
+      "AccountList",
+      "AccountPairs",
+      "AccountOrders",
+      "AccountOrderHistory",
+      "Changes"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.Make",
+    "path": "/mem/fincopy/account/make",
+    "clientMethods": [
+      "Accounts.MakeAsync"
+    ],
+    "trace": "controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountMake"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.Waitlist",
+    "path": "/mem/fincopy/account/waitlist/join",
+    "clientMethods": [
+      "Fx.JoinWaitlistAsync"
+    ],
+    "trace": "controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "WaitlistJoin"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.AcnoPassword",
+    "path": "/mem/fincopy/account/{acno}/password",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.ChangePasswordAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountPassword"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.AcnoSettings",
+    "path": "/mem/fincopy/account/{acno}/settings",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.GetSettingsAsync",
+      "Accounts.GetPairAsync",
+      "Fx.StrategyAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountFxs",
+      "AccountPair",
+      "Strategy"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "PATCH",
+    "route": "API.Mem_FinCopyAccount.AcnoSettings",
+    "path": "/mem/fincopy/account/{acno}/settings",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.PatchSettingsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountSettings"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.AcnoStart",
+    "path": "/mem/fincopy/account/{acno}/start",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.StartAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TerminalAction -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountStart"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.AcnoStop",
+    "path": "/mem/fincopy/account/{acno}/stop",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.StopAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TerminalAction -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountStop"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.AcnoRestart",
+    "path": "/mem/fincopy/account/{acno}/restart",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.RestartAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TerminalAction -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AccountRestart"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.AcnoAdopt",
+    "path": "/mem/fincopy/account/{acno}/adopt",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.AdoptOpenTradesAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "AdoptOpenTrades"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FadvPreview",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/preview",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.PreviewFadvAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskSrch"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyAccount.FadvSend",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/send",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SendFadvAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskMake"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FadvSettings",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/settings",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.GetFadvSettingsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvStgView"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "PUT",
+    "route": "API.Mem_FinCopyAccount.FadvSettings",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/settings",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.SaveFadvSettingsAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvStgEdit"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FadvHistory",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/history",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.FadvHistoryAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskList"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyAccountController.Fadv.cs",
+    "verb": "GET",
+    "route": "API.Mem_FinCopyAccount.FadvHistoryView",
+    "path": "/mem/fincopy/account/{acno}/ftrd/fadv/history/{id}",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Accounts.FadvHistoryViewAsync"
+    ],
+    "trace": "AccountClientAsync/TradeClientAsync (Accounts.GetAsync ownership check) -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountView",
+      "FadvAskView"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FinCopyTradeController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyTrade.Modify",
+    "path": "/mem/fincopytrade/modify",
+    "clientMethods": [
+      "Accounts.OrderAsync",
+      "Orders.ModifyAsync"
+    ],
+    "trace": "Account/FinCopyTrading.Client -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountOrder",
+      "AccountTradeModify"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyTradeController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FinCopyTrade.Cancel",
+    "path": "/mem/fincopytrade/cancel",
+    "clientMethods": [
+      "Accounts.OrderAsync",
+      "Orders.CancelWaitingAsync"
+    ],
+    "trace": "Account/FinCopyTrading.Client -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountOrder",
+      "AccountTradeCancelWaiting"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FinCopyTradeController.cs",
+    "verb": "PATCH",
+    "route": "API.Mem_FinCopyTrade.PairSettings",
+    "path": "/mem/fincopytrade/pairsettings",
+    "clientMethods": [
+      "Accounts.PatchPairAsync"
+    ],
+    "trace": "Account/FinCopyTrading.Client -> controller -> TradePlexClient",
+    "family": "FXS member",
+    "cases": [
+      "AccountPairSettings"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FxsBarController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsBar.BarSrch",
+    "path": "/mem/fxsbar/barsrch",
+    "clientMethods": [],
+    "trace": "BarSrch -> market bar service; no TradePlexClient call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsOrd.List",
+    "path": "/mem/fxsord/list",
+    "clientMethods": [],
+    "trace": "FxsOrdSvc -> local mirrored order/history collection; refreshed by change-feed worker",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FxsOrd.OrdrOpenList",
+    "path": "/mem/fxsord/ordropenlist",
+    "clientMethods": [],
+    "trace": "FxsOrdSvc -> local mirrored order/history collection; refreshed by change-feed worker",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FxsOrd.PreInfo",
+    "path": "/mem/fxsord/preinfo",
+    "clientMethods": [
+      "Orders.PreInfoAsync"
+    ],
+    "trace": "OrdPreInfoGet -> FinCopyTrading.Client -> Orders.PreInfoAsync",
+    "family": "FXS member",
+    "cases": [
+      "AccountTradePreInfo"
+    ],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsOrd.View",
+    "path": "/mem/fxsord/view/{oid}",
+    "clientMethods": [],
+    "trace": "FxsOrdSvc -> local mirrored order/history collection; refreshed by change-feed worker",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsOrd.HistList",
+    "path": "/mem/fxsord/hist/list",
+    "clientMethods": [],
+    "trace": "FxsOrdSvc -> local mirrored order/history collection; refreshed by change-feed worker",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsOrd.HistView",
+    "path": "/mem/fxsord/hist/view/{oid}",
+    "clientMethods": [],
+    "trace": "FxsOrdSvc -> local mirrored order/history collection; refreshed by change-feed worker",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FxsOrd.Make",
+    "path": "/mem/fxsord/make",
+    "clientMethods": [
+      "Orders.MakeAsync",
+      "Accounts.OrderAsync",
+      "Accounts.OrdersAsync"
+    ],
+    "trace": "AdmFxsOrdrMake -> FinCopyTrading.Make -> Orders.MakeAsync; close resolution -> FinCopyClose.Resolve/Ticket -> Accounts.OrderAsync/OrdersAsync",
+    "family": "FXS member",
+    "cases": [
+      "AccountTradeMake",
+      "AccountOrder",
+      "AccountOrders"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FxsOrdController.cs",
+    "verb": "POST",
+    "route": "API.Mem_FxsOrd.HdgMake",
+    "path": "/mem/fxsord/hdgmake",
+    "clientMethods": [
+      "Orders.HedgeAsync"
+    ],
+    "trace": "FxsOrdrHdgMake -> HostedHedge -> Orders.HedgeAsync",
+    "family": "FXS member",
+    "cases": [
+      "AccountTradeHedgeMake"
+    ],
+    "group": "write"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.List",
+    "path": "/mem/fxsperf/list",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.ViewId",
+    "path": "/mem/fxsperf/view/{id}",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.Series",
+    "path": "/mem/fxsperf/series",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.Bars",
+    "path": "/mem/fxsperf/bars",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.Contrib",
+    "path": "/mem/fxsperf/contrib",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPerfController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPerf.Window",
+    "path": "/mem/fxsperf/window",
+    "clientMethods": [],
+    "trace": "FxsPerfSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPfolController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPfol.List",
+    "path": "/mem/fxspfol/list",
+    "clientMethods": [],
+    "trace": "FxsPfolSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPfolController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPfol.Summ",
+    "path": "/mem/fxspfol/summ",
+    "clientMethods": [],
+    "trace": "FxsPfolSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPfolController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPfol.View",
+    "path": "/mem/fxspfol/view/{pfno}",
+    "clientMethods": [],
+    "trace": "FxsPfolSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPosnController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPosn.List",
+    "path": "/mem/fxsposn/list",
+    "clientMethods": [],
+    "trace": "FxsPosnSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPosnController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPosn.Summ",
+    "path": "/mem/fxsposn/summ",
+    "clientMethods": [],
+    "trace": "FxsPosnSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_FxsPosnController.cs",
+    "verb": "GET",
+    "route": "API.Mem_FxsPosn.ViewPsno",
+    "path": "/mem/fxsposn/view/{psno}",
+    "clientMethods": [],
+    "trace": "FxsPosnSvc -> local persisted mirror; no synchronous SDK call",
+    "family": "FXS member",
+    "cases": [],
+    "group": "read-only"
+  },
+  {
+    "controller": "Mem_SelfController.Accounts.cs",
+    "verb": "PUT",
+    "route": "API.Mem_Self.AccountsKeysEdit",
+    "path": "/mem/self/accountskeysedit",
+    "clientMethods": [
+      "Webhooks.SetAsync"
+    ],
+    "cases": [
+      "WebhookSet"
+    ],
+    "trace": "InvAccKeysEdit -> BuildFinCopyKey -> Webhooks.SetAsync (registers the saved key webhook)",
+    "group": "write",
+    "family": "Related entry point"
+  },
+  {
+    "controller": "Adm_FxsAdoptController.cs",
+    "verb": "POST",
+    "route": "API.Adm_FxsAdopt.Adopt",
+    "path": "/adm/fxsadopt/adopt",
+    "clientMethods": [
+      "Accounts.AdoptOpenTradesAsync"
+    ],
+    "cases": [
+      "AdoptOpenTrades"
+    ],
+    "trace": "FxsAdopt -> FinCopyTrading.Client -> Accounts.AdoptOpenTradesAsync",
+    "group": "write",
+    "family": "Related entry point"
+  },
+  {
+    "controller": "Mem_SigQueController.cs",
+    "verb": "PATCH",
+    "route": "API.Mem_SigQue.ActMode",
+    "path": "/mem/sque/actmode",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Orders.AnswerDcaAsync"
+    ],
+    "cases": [
+      "AccountView",
+      "AccountDcaAnswer"
+    ],
+    "trace": "SigQueActMode -> FinCopyDcaApprovalSvc.AnswerAsync -> Accounts.GetAsync + Orders.AnswerDcaAsync (FXS HOT DCA rows only)",
+    "group": "write",
+    "family": "Related entry point"
+  },
+  {
+    "controller": "Adm_SigQueController.cs",
+    "verb": "PATCH",
+    "route": "API.Adm_SigQue.SigQueActMode",
+    "path": "/adm/sque/sigqueactmode",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Orders.AnswerDcaAsync"
+    ],
+    "cases": [
+      "AccountView",
+      "AccountDcaAnswer"
+    ],
+    "trace": "SigQueActMode -> FinCopyDcaApprovalSvc.AnswerAsync (FXS HOT DCA rows only)",
+    "group": "write",
+    "family": "Related entry point"
+  },
+  {
+    "controller": "Adm_SigQueController.cs",
+    "verb": "POST",
+    "route": "API.Adm_SigQue.SigQueBulkApprove",
+    "path": "/adm/sque/sigquebulkapprove",
+    "clientMethods": [
+      "Accounts.GetAsync",
+      "Orders.AnswerDcaAsync"
+    ],
+    "cases": [
+      "AccountView",
+      "AccountDcaAnswer"
+    ],
+    "trace": "SigQueBulkApprove -> SigQueActMode -> FinCopyDcaApprovalSvc.AnswerAsync (each selected FXS HOT DCA row)",
+    "group": "write",
+    "family": "Related entry point"
+  }
 ]

@@ -1,0 +1,247 @@
+[
+  {
+    "file": "apps/app/comps/usr/HostedFtrdPanel.tsx",
+    "line": 34,
+    "routeReference": "FAPI.mem.fincopy.account.acnosettings.replace"
+  },
+  {
+    "file": "apps/app/comps/usr/MemEditModal.tsx",
+    "line": 153,
+    "routeReference": "FAPI.mem.fincopy.account.acnosettings"
+  },
+  {
+    "file": "apps/app/comps/usr/MemEditModal.tsx",
+    "line": 153,
+    "routeReference": "FAPI.mem.fxspfol.view"
+  },
+  {
+    "file": "apps/app/comps/usr/MemEditModal.tsx",
+    "line": 181,
+    "routeReference": "FAPI.mem.fincopytrade.pairsettings"
+  },
+  {
+    "file": "apps/app/comps/usr/MemEditModal.tsx",
+    "line": 181,
+    "routeReference": "FAPI.mem.fxsposn.viewpsno"
+  },
+  {
+    "file": "apps/app/comps/usr/PosnLevels.tsx",
+    "line": 63,
+    "routeReference": "FAPI.mem.fxsbar.barsrch"
+  },
+  {
+    "file": "apps/app/comps/usr/TradeModal.tsx",
+    "line": 554,
+    "routeReference": "FAPI.mem.fxsord.preinfo"
+  },
+  {
+    "file": "apps/app/comps/usr/useMemFxsQuote.ts",
+    "line": 44,
+    "routeReference": "FAPI.mem.fxsord.preinfo"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 87,
+    "routeReference": "FAPI.mem.fincopy.account.sync"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 88,
+    "routeReference": "FAPI.mem.fincopy.account.list"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 88,
+    "routeReference": "FAPI.mem.fincopy.account.make"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 88,
+    "routeReference": "FAPI.mem.fincopy.account.waitlist"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 89,
+    "routeReference": "FAPI.mem.fincopy.account.acnopassword"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 89,
+    "routeReference": "FAPI.mem.fincopy.account.acnostart"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 89,
+    "routeReference": "FAPI.mem.fincopy.account.acnostop"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 89,
+    "routeReference": "FAPI.mem.fincopy.account.acnorestart"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 89,
+    "routeReference": "FAPI.mem.fincopy.account.acnoadopt"
+  },
+  {
+    "file": "apps/com/accounts.ts",
+    "line": 99,
+    "routeReference": "FAPI.mem.fxspfol.list"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 42,
+    "routeReference": "FAPI.mem.fxspfol.view.replace"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 78,
+    "routeReference": "FAPI.mem.fxspfol.view"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 82,
+    "routeReference": "FAPI.mem.fxsposn.list"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 83,
+    "routeReference": "FAPI.mem.fxsord.list"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 108,
+    "routeReference": "FAPI.mem.fxsord.preinfo"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 143,
+    "routeReference": "FAPI.mem.fincopytrade.modify"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 144,
+    "routeReference": "FAPI.mem.fincopytrade.cancel"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 149,
+    "routeReference": "FAPI.mem.fxsord.make"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 158,
+    "routeReference": "FAPI.mem.fincopytrade.pairsettings"
+  },
+  {
+    "file": "apps/com/hostedfx.ts",
+    "line": 161,
+    "routeReference": "FAPI.mem.fincopy.account.acnosettings.replace"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 328,
+    "routeReference": "FAPI.mem.fxspfol.list"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 328,
+    "routeReference": "FAPI.mem.fxsposn.list"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 329,
+    "routeReference": "FAPI.mem.fxsord.list"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 329,
+    "routeReference": "FAPI.mem.fxsord.histlist"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 329,
+    "routeReference": "FAPI.mem.fxsperf.list"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 330,
+    "routeReference": "FAPI.mem.fxspfol.view"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 330,
+    "routeReference": "FAPI.mem.fxsposn.viewpsno"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 336,
+    "routeReference": "FAPI.mem.fxsperf.series"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 336,
+    "routeReference": "FAPI.mem.fxsperf.bars"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 337,
+    "routeReference": "FAPI.mem.fxsperf.contrib"
+  },
+  {
+    "file": "apps/com/xlane.ts",
+    "line": 337,
+    "routeReference": "FAPI.mem.fxsperf.window"
+  },
+  {
+    "file": "apps/com/ftrd/fincopy-fadv.ts",
+    "line": 16,
+    "routeReference": "FAPI.mem.fincopy.account"
+  },
+  {
+    "file": "apps/com/ftrd/hosted-api.ts",
+    "line": 10,
+    "routeReference": "FAPI.mem.fincopy.account"
+  },
+  {
+    "file": "apps/com/ftrd/member-page.ts",
+    "line": 108,
+    "routeReference": "FAPI.mem.fxspfol.view.replace"
+  },
+  {
+    "file": "apps/mob/comps/book/HostedFtrdPanel.tsx",
+    "line": 23,
+    "routeReference": "FAPI.mem.fincopy.account.acnosettings.replace"
+  },
+  {
+    "file": "apps/mob/comps/sig/LevelsChart.tsx",
+    "line": 92,
+    "routeReference": "FAPI.mem.fxsbar.barsrch"
+  },
+  {
+    "file": "apps/mob/data/trade.ts",
+    "line": 257,
+    "routeReference": "FAPI.mem.fxsord.preinfo"
+  },
+  {
+    "file": "apps/mob/data/trade.ts",
+    "line": 495,
+    "routeReference": "FAPI.mem.fxsord.make"
+  },
+  {
+    "file": "apps/mob/data/trade.ts",
+    "line": 517,
+    "routeReference": "FAPI.mem.fincopy.account.acnosettings"
+  },
+  {
+    "file": "apps/mob/data/trade.ts",
+    "line": 524,
+    "routeReference": "FAPI.mem.fincopytrade.pairsettings"
+  },
+  {
+    "file": "apps/mob/lib/useFxsQuote.ts",
+    "line": 37,
+    "routeReference": "FAPI.mem.fxsord.preinfo"
+  }
+]
