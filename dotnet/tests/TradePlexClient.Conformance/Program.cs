@@ -61,6 +61,7 @@ while ((line = Console.ReadLine()) != null)
         handler.ResponderAsync = async (request, token) =>
         {
             if (input["missingIdempotency"]?.GetValue<bool>() == true) request.Headers.Remove("Idempotency-Key");
+            output["hasIdempotency"] = request.Headers.Contains("Idempotency-Key");
             output["verb"] = request.Method.Method;
             output["path"] = request.RequestUri!.PathAndQuery;
             HttpResponseMessage response;

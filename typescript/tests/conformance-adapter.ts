@@ -52,6 +52,7 @@ for await (const line of createInterface({ input: process.stdin })) {
             const headers = new Headers(init?.headers); headers.delete("Idempotency-Key");
             init = { ...init, headers };
           }
+          out.hasIdempotency = new Headers(init?.headers).has("Idempotency-Key");
           out.verb = init?.method ?? "GET"; out.path = new URL(String(url)).pathname;
           const stream = input.case.id === "Stream";
           const response = input.mock ? new Response(stream ? "event: ready\ndata: {}\n\n" : JSON.stringify(input.reply), { status: input.status ?? 200, headers: { "Content-Type": stream ? "text/event-stream" : "application/json" } }) : await fetch(url, { ...init, redirect: "error" });

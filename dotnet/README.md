@@ -43,3 +43,7 @@ for the pinned shared-core drift policy. No FinClient dependency is installed.
 ### PlexAdvisor decisions (0.21.0)
 
 Use Changes with one { SYM, Field, Decision } per choice (ACCEPT or DECLINE). Use an empty SYM for an account change. Omitted changes stay undecided. Refused changes cannot be decided. ACCEPT requires TrPin as well as the trade key and Idempotency-Key. For example: Changes: [{ SYM: "EURUSD", Field: "BTPP", Decision: "ACCEPT" }]. Undo restores only applied changes.
+
+## Conformance
+
+See the [shared conformance instructions](../README.md#tradeplexclient-conformance-tp640--tp593-p4). Run `scripts/conformance.py --language dotnet` from the repository root; default is dry-run. Use `--offline` for synthetic native-SDK checks, and `--run` only for the explicitly configured demo.

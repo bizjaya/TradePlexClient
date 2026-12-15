@@ -1,4 +1,5 @@
 """Shared native-SDK conformance runner. Default: dry run; --run alone permits network."""
+
 from __future__ import annotations
 
 import argparse
@@ -15,8 +16,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "python"))
 SPEC = json.loads((ROOT / "spec/tradeplex-v1.json").read_text(encoding="utf-8"))
 CASES = json.loads((ROOT / "scripts/conformance-cases.json").read_text(encoding="utf-8-sig"))
-OPS = {o["operationId"]: o for p in SPEC["paths"].values() for m, o in p.items()
-       if m in {"get", "post", "patch", "put", "delete"}}
+OPS = {
+    o["operationId"]: o
+    for p in SPEC["paths"].values()
+    for m, o in p.items()
+    if m in {"get", "post", "patch", "put", "delete"}
+}
+ERRORS = {e["id"]: e for e in json.loads((ROOT / "scripts/conformance-errors.json").read_text(encoding="utf-8"))}
 
 
 def validate(value, schema, path="reply"):
@@ -32,8 +38,7 @@ def validate(value, schema, path="reply"):
     if "enum" in schema:
         assert value in schema["enum"], f"{path}: unknown enum value"
     kind = schema.get("type")
-    types = {"object": dict, "array": list, "string": str, "integer": int,
-             "number": (int, float), "boolean": bool}
+    types = {"object": dict, "array": list, "string": str, "integer": int, "number": (int, float), "boolean": bool}
     if kind in types:
         assert isinstance(value, types[kind]), f"{path}: expected {kind}"
         if kind in {"integer", "number"}:
@@ -63,12 +68,19 @@ def sample(schema, depth=0):
         return schema["enum"][0]
     kind = schema.get("type")
     if kind == "object":
-        return {k: sample(v, depth + 1) for k, v in schema.get("properties", {}).items()
-                if (not v.get("nullable") or k == "data") and k != "chksum"}
+        return {
+            k: sample(v, depth + 1)
+            for k, v in schema.get("properties", {}).items()
+            if (not v.get("nullable") or k == "data") and k != "chksum"
+        }
     if kind == "array":
         return []
-    return {"integer": 1, "number": 0.01, "string": "2026-12-15T00:00:00Z"
-            if schema.get("format") == "date-time" else "test", "boolean": True}.get(kind)
+    return {
+        "integer": 1,
+        "number": 0.01,
+        "string": "2026-12-15T00:00:00Z" if schema.get("format") == "date-time" else "test",
+        "boolean": True,
+    }.get(kind)
 
 
 class Recorder:
@@ -93,6 +105,7 @@ def python_inventory():
         OrdersResource,
         WebhooksResource,
     )
+
     result = {}
     recorder = Recorder()
     for cls in [AccountsResource, OrdersResource, FxResource, ChangesResource, WebhooksResource]:
@@ -100,17 +113,21 @@ def python_inventory():
             if name.startswith("_") or name.endswith(("_pages", "_items")) or name in {"read_pages", "read_all"}:
                 continue
             params = inspect.signature(fn).parameters
-            args = {p.name: {} if p.name == "command" else 1 if str(p.annotation) == "int" else "test"
-                    for p in params.values() if p.name != "self" and p.default is inspect.Parameter.empty}
+            args = {
+                p.name: {} if p.name == "command" else 1 if str(p.annotation) == "int" else "test"
+                for p in params.values()
+                if p.name != "self" and p.default is inspect.Parameter.empty
+            }
             recorder.seen = None
             value = getattr(cls(recorder), name)(**args)
             if inspect.isgenerator(value):
                 list(value)
             verb, path = recorder.seen
-            matches = [c for c in CASES if c["method"] == verb
-                       and re.fullmatch(re.sub(r"\{[^}]+\}", "[^/]+", c["path"]), path)]
+            matches = [
+                c for c in CASES if c["method"] == verb and re.fullmatch(re.sub(r"\{[^}]+\}", "[^/]+", c["path"]), path)
+            ]
             exact = [c for c in matches if c["path"] == path]
-            case, = exact or matches
+            (case,) = exact or matches
             result[case["id"]] = {"resource": cls.__name__.replace("Resource", "").lower(), "method": name}
     return result
 
@@ -134,6 +151,7 @@ class PythonAdapter:
             StreamResponse,
             UrllibTransport,
         )
+
         item = self.inventory[case["id"]]
         captured = {}
 
@@ -141,9 +159,12 @@ class PythonAdapter:
             def send(self, request):
                 if flags.get("missingIdempotency"):
                     from dataclasses import replace
-                    request = replace(request, headers={k: v for k, v in request.headers.items()
-                                                        if k.lower() != "idempotency-key"})
+
+                    request = replace(
+                        request, headers={k: v for k, v in request.headers.items() if k.lower() != "idempotency-key"}
+                    )
                 captured.update(verb=request.method, path=request.url.split(".invalid")[-1])
+                captured["hasIdempotency"] = any(k.lower() == "idempotency-key" for k in request.headers)
                 if flags.get("mock"):
                     response = HttpResponse(flags.get("status", 200), {}, json.dumps(flags["reply"]).encode())
                 else:
@@ -159,10 +180,12 @@ class PythonAdapter:
                 captured.update(status=response.status, stream=True)
                 return response
 
-        api = TradePlexClient(api_key="invalid-conformance-key" if flags.get("badKey")
-                              else os.getenv("TRADEPLEX_API_KEY", "offline"),
-                              base_url="https://offline.invalid" if flags.get("mock")
-                              else os.environ["TRADEPLEX_BASE_URL"], max_retries=0, transport=Transport())
+        api = TradePlexClient(
+            api_key="invalid-conformance-key" if flags.get("badKey") else os.getenv("TRADEPLEX_API_KEY", "offline"),
+            base_url="https://offline.invalid" if flags.get("mock") else os.environ["TRADEPLEX_BASE_URL"],
+            max_retries=0,
+            transport=Transport(),
+        )
         method = getattr(getattr(api.copy, item["resource"]), item["method"])
         args = {}
         for p in inspect.signature(method).parameters.values():
@@ -194,8 +217,9 @@ class PythonAdapter:
 
 class ProcessAdapter:
     def __init__(self, command):
-        self.process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                                        text=True, encoding="utf-8")
+        self.process = subprocess.Popen(
+            command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8"
+        )
 
     def call(self, case, context, body=None, **flags):
         self.process.stdin.write(json.dumps(dict(case=case, context=context, body=body, **flags)) + "\n")
@@ -261,6 +285,7 @@ def require_demo(account):
 def demo_trade(call, context):
     """Smallest market lot, one AVG DCA order, finally close the BUY side."""
     import time
+
     quote = call("AccountQuote")
     lot = quote.get("MinLot", 0)
     if lot <= 0 or quote.get("LotStep", 0) <= 0:
@@ -271,13 +296,24 @@ def demo_trade(call, context):
     try:
         call("AccountTradeMake", dict(body, ACT="NEW"))
         deadline = time.monotonic() + 120
-        while not call("AccountOrders"):
+
+        def filled():
+            return [
+                o
+                for o in call("AccountOrders")
+                if o.get("SYM") == context["symbol"]
+                and o.get("DIR") == "BUY"
+                and o.get("OKI") == "MO"
+                and o.get("TID", 0) > 0
+            ]
+
+        while not filled():
             if time.monotonic() > deadline:
                 raise RuntimeError("NEW did not reach the terminal within 120 seconds")
             time.sleep(2)
         call("AccountTradeMake", dict(body, ACT="AVG"))
         deadline = time.monotonic() + 120
-        while len(call("AccountOrders")) < 2:
+        while len(filled()) < 2:
             if time.monotonic() > deadline:
                 raise RuntimeError("DCA order did not appear within 120 seconds")
             time.sleep(2)
@@ -291,8 +327,15 @@ def demo_trade(call, context):
 
 
 def execute(adapter, chosen, offline):
-    context = {"acno": int(os.getenv("TRADEPLEX_DEMO_ACNO", "1")), "prno": 1, "oid": 1,
-               "isno": 1, "id": "fixture", "ask_id": "fixture", "symbol": os.getenv("TRADEPLEX_SYMBOL", "EURUSD")}
+    context = {
+        "acno": int(os.getenv("TRADEPLEX_DEMO_ACNO", "1")),
+        "prno": 1,
+        "oid": 1,
+        "isno": 1,
+        "id": "fixture",
+        "ask_id": "fixture",
+        "symbol": os.getenv("TRADEPLEX_SYMBOL", "EURUSD"),
+    }
     context.update(json.loads(os.getenv("TRADEPLEX_CONTEXT", "{}")))
     fixtures = json.loads(os.getenv("TRADEPLEX_CASE_INPUTS", "{}"))
     by_id = {c["id"]: c for c in CASES}
@@ -302,7 +345,7 @@ def execute(adapter, chosen, offline):
         nonlocal count
         case = by_id[case_id]
         ctx = dict(context, **fixtures.get(case_id, {}).get("context", {}))
-        if not offline and case["group"] == "write" and status == 200:
+        if not offline and case["group"] == "write":
             checked = adapter.call(by_id["AccountView"], dict(context, acno=ctx["acno"]))
             demo = assert_reply(by_id["AccountView"], checked)
             require_demo(demo)
@@ -320,6 +363,8 @@ def execute(adapter, chosen, offline):
                 reply = {"isOk": False, "code": status, "message": "Conformance refusal", "errors": ["refused"]}
             options.update(mock=True, reply=reply, status=status)
         result = adapter.call(case, ctx, body, **options)
+        if flags.get("missingIdempotency"):
+            assert result.get("hasIdempotency") is False, case_id + ": generated header was not removed"
         if case_id != "Stream":
             expected_path = re.sub(r"\{(\w+)\}", lambda m: str(ctx[m[1]]), case["path"])
             assert result.get("verb") == case["method"], case_id + ": SDK HTTP method mismatch"
@@ -348,19 +393,47 @@ def execute(adapter, chosen, offline):
             if case["id"] in {"AccountMake", "DemoMake"}:
                 existing = account["Fleet"]["Account"]
                 command = fixture.get("body", {})
-                assert command.get("Login") == existing.get("Login") and command.get("BrokerServerId") == existing.get("BrokerServerId"), "Provisioning may only reuse the verified demo login and broker server"
+                if (
+                    not existing.get("Login")
+                    or not existing.get("BrokerServerId")
+                    or command.get("Login") != existing["Login"]
+                    or command.get("BrokerServerId") != existing["BrokerServerId"]
+                ):
+                    raise RuntimeError("Provisioning may only reuse the verified demo login and broker server")
             if case["id"] == "AccountRemove":
-                assert target != context["acno"], "Remove requires a separate disposable demo ACNO"
-            if case["id"] in {"AccountExternalRef", "WebhookSet", "WebhookVoid", "AccountPairSettings", "FadvStgEdit", "FtrdState", "FtrdSettings", "FtrdPairMode", "FtrdPairRules", "AccountSymbolsEdit", "AccountStrategyApply", "AccountPassword", "AccountStop"}:
-                assert fixture.get("restore"), case["id"] + ": explicit restoration requests required"
+                if target == context["acno"]:
+                    raise RuntimeError("Remove requires a separate disposable demo ACNO")
+            if case["id"] in {
+                "AccountExternalRef",
+                "WebhookSet",
+                "WebhookVoid",
+                "AccountPairSettings",
+                "FadvStgEdit",
+                "FtrdState",
+                "FtrdRetune",
+                "FtrdSettings",
+                "FtrdPairMode",
+                "FtrdPairRules",
+                "AccountSymbolsEdit",
+                "AccountStrategyApply",
+                "PairInstrumentConfirm",
+                "StrategyMake",
+                "StrategyPatch",
+                "AccountPassword",
+                "AccountStop",
+            }:
+                if not fixture.get("restore"):
+                    raise RuntimeError(case["id"] + ": explicit restoration requests required")
     # Negative idempotency requests precede lifecycle writes. SDKs auto-generate keys: adapters remove the wire header.
-    call("AccountList", status=401, badKey=True)
+    call(ERRORS["BadApiKey"]["operation"], status=ERRORS["BadApiKey"]["status"], badKey=True)
     if write:
         for case in chosen:
             if requires_idempotency(OPS[case["id"]]):
-                schema = OPS[case["id"]].get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema")
+                schema = (
+                    OPS[case["id"]].get("requestBody", {}).get("content", {}).get("application/json", {}).get("schema")
+                )
                 body = fixtures.get(case["id"], {}).get("body", sample(schema) if schema else None)
-                call(case["id"], body, status=400, missingIdempotency=True)
+                call(case["id"], body, status=ERRORS["MissingIdempotencyKey"]["status"], missingIdempotency=True)
     chosen = sorted(chosen, key=lambda c: c["id"] == "AccountRemove")
     for case in chosen:
         cid = case["id"]
@@ -382,13 +455,16 @@ def execute(adapter, chosen, offline):
                 assert call("AccountFxs")["EN"] == old["EN"], "Settings restoration failed"
             continue
         try:
-            call(cid, body)
+            call(cid, body, status=fixture.get("expectedStatus", 200))
         finally:
             if not offline and "restore" in fixture:
                 for restore in fixture["restore"]:
                     call(restore["id"], restore.get("body"))
     if write:
-        print("SPEC GAP wrong-PIN: API keys bypass PIN; session authentication and a PIN error status/code are absent from OpenAPI")
+        print(
+            "SPEC GAP wrong-PIN: API keys bypass PIN; session authentication "
+            "and a PIN error status/code are absent from OpenAPI"
+        )
     print(f"PASS {count} {'synthetic' if offline else 'live'} invocations; {len(chosen)} operation cases")
 
 
@@ -399,7 +475,9 @@ def main():
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--offline", action="store_true", help="synthetic transport replies; no network")
     parser.add_argument("--case", action="append", dest="ids", help="operation ID; repeat for a focused scenario")
-    parser.add_argument("--ci", action="store_true", help="short read-only subset without history/strategy prerequisites")
+    parser.add_argument(
+        "--ci", action="store_true", help="short read-only subset without history/strategy prerequisites"
+    )
     args = parser.parse_args()
     check_inventory()
     chosen = [c for c in CASES if c["group"] == args.group]
@@ -408,7 +486,15 @@ def main():
         chosen = [c for c in chosen if c["id"] in args.ids]
     if args.ci:
         assert args.group == "read-only", "CI only permits read-only"
-        subset = {"AccountList", "AccountView", "AccountFxs", "AccountPairs", "AccountOrders", "AccountPerformanceWindow", "AccountSymbols"}
+        subset = {
+            "AccountList",
+            "AccountView",
+            "AccountFxs",
+            "AccountPairs",
+            "AccountOrders",
+            "AccountPerformanceWindow",
+            "AccountSymbols",
+        }
         chosen = [c for c in chosen if c["id"] in subset]
     if not args.run and not args.offline:
         for case in chosen:

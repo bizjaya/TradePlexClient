@@ -15,34 +15,51 @@ permissions:
   contents: read
 
 jobs:
-  live-readonly:
-    name: TradePlex live read-only conformance (optional)
+  conformance:
+    name: Native SDK conformance (offline, optional live reads)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Skip when demo credentials are not configured
-        id: configured
-        shell: bash
-        env:
-          BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
-          API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
-          DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
-        run: |
-          if [[ -n "$BASE_URL" && -n "$API_KEY" && -n "$DEMO_ACNO" ]]; then echo "run=true" >> "$GITHUB_OUTPUT"; else echo "run=false" >> "$GITHUB_OUTPUT"; echo "Skipped: demo secrets are not configured."; fi
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
       - uses: actions/setup-dotnet@v6
-        if: steps.configured.outputs.run == 'true'
         with:
           dotnet-version: 10.0.x
-      - name: Run read-only conformance
-        if: steps.configured.outputs.run == 'true'
+      - run: npm ci
+        working-directory: typescript
+      - run: dotnet build dotnet/tests/TradePlexClient.Conformance/TradePlexClient.Conformance.csproj -c Release -o "$RUNNER_TEMP/conformance-dotnet"
+      - run: ./node_modules/.bin/tsup tests/conformance-adapter.ts --format esm --out-dir "$RUNNER_TEMP/conformance-ts" --no-splitting
+        working-directory: typescript
+      - name: All 80 operations in each SDK, synthetic transport (no server)
+        shell: bash
+        env:
+          TRADEPLEX_DOTNET_ADAPTER: ${{ runner.temp }}/conformance-dotnet/TradePlexClient.Conformance.dll
+          TRADEPLEX_TS_ADAPTER: ${{ runner.temp }}/conformance-ts/conformance-adapter.js
+        run: |
+          for language in dotnet typescript python; do
+            python scripts/conformance.py --language "$language" --group read-only --offline
+            python scripts/conformance.py --language "$language" --group write --offline
+          done
+          python scripts/finquest-fxs-e2e.py --dry-run
+      - name: Optional read-only demo subset in every SDK (skips without secrets)
+        shell: bash
         env:
           TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
           TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
           TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
-        run: dotnet run --project dotnet/tests/TradePlexClient.Conformance/TradePlexClient.Conformance.csproj -c Release -- --read-only
+          TRADEPLEX_DOTNET_ADAPTER: ${{ runner.temp }}/conformance-dotnet/TradePlexClient.Conformance.dll
+          TRADEPLEX_TS_ADAPTER: ${{ runner.temp }}/conformance-ts/conformance-adapter.js
+        run: |
+          for language in dotnet typescript python; do
+            python scripts/conformance.py --language "$language" --group read-only --ci --run
+          done
   # The release refuses a tag whose version has no changelog section, so check it here, before anything is tagged.
   versions:
     name: Package versions and changelog agree
@@ -129,10 +146,6 @@ jobs:
         working-directory: typescript
       - run: npm test
         working-directory: typescript
-        env:
-          TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
-          TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
-          TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
       - run: npm run build
         working-directory: typescript
       - run: npm ls --omit=dev
@@ -169,10 +182,6 @@ jobs:
         working-directory: python
       - run: pytest
         working-directory: python
-        env:
-          TRADEPLEX_BASE_URL: ${{ secrets.TRADEPLEX_BASE_URL }}
-          TRADEPLEX_API_KEY: ${{ secrets.TRADEPLEX_API_KEY }}
-          TRADEPLEX_DEMO_ACNO: ${{ secrets.TRADEPLEX_DEMO_ACNO }}
       - name: Build the sdist and wheel
         shell: bash
         run: |

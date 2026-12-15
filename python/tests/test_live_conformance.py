@@ -4,10 +4,12 @@ from pathlib import Path
 
 import pytest
 
+CONF_PATH = next(parent / "scripts/conformance.py" for parent in Path(__file__).resolve().parents
+                 if (parent / "scripts/conformance.py").exists())
+
 
 def test_shared_inventory_covers_python_sdk() -> None:
-    path = Path(__file__).resolve().parents[2] / "scripts/conformance.py"
-    spec = importlib.util.spec_from_file_location("conformance", path)
+    spec = importlib.util.spec_from_file_location("conformance", CONF_PATH)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -18,8 +20,7 @@ def test_shared_inventory_covers_python_sdk() -> None:
                                   {"Fleet": {"Account": {"Kind": "Live"}}},
                                   {"Fleet": {"Account": {"Kind": "Unknown"}}}])
 def test_write_guard_refuses_unproven_demo(account: object) -> None:
-    path = Path(__file__).resolve().parents[2] / "scripts/conformance.py"
-    spec = importlib.util.spec_from_file_location("conformance", path)
+    spec = importlib.util.spec_from_file_location("conformance", CONF_PATH)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

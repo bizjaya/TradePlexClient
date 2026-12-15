@@ -70,6 +70,14 @@ def main():
         for step in steps:
             body = step.get("body")
             check_scope(body, context, account)
+            if "SigQue" in row["route"]:
+                ids = body.get("Ids", [body.get("Id")]) if isinstance(body, dict) else []
+                if not ids or not all(ids):
+                    raise RuntimeError("DCA decisions require explicit queue row IDs")
+                for queue_id in ids:
+                    queue = request("GET", "/mem/sque/view/" + quote(str(queue_id), safe=""), None, {}, 200)
+                    if queue.get("PFNO") != context["pfno"]:
+                        raise RuntimeError("DCA queue row is outside the verified demo portfolio")
             path = re.sub(r"\{(\w+)\}", lambda m: quote(str(context[m[1]]), safe=""), row["path"])
             try:
                 request(row["verb"], path, body, step.get("query", {}), step.get("expectedStatus", 200), step)
@@ -94,8 +102,12 @@ def check_scope(body, context, account):
     ]:
         if name in body and str(body[name]) != str(expected):
             raise RuntimeError(f"Body {name} is outside the verified demo context")
-    if "ACCTID" in body and str(body["ACCTID"]) != str(context.get("acctid")):
+    if "ACCTID" in body and str(body["ACCTID"]) != str(account["Fleet"]["Account"].get("Login")):
         raise RuntimeError("Body ACCTID differs from demo context")
+    if "BrokerServerId" in body and body["BrokerServerId"] != account["Fleet"]["Account"].get("BrokerServerId"):
+        raise RuntimeError("Body broker server differs from the verified demo")
+    if "SVRNAME" in body and body["SVRNAME"] != (account["Fleet"].get("BrokerServer") or {}).get("ServerName"):
+        raise RuntimeError("Body SVRNAME differs from the verified demo broker server")
     if "Login" in body and body["Login"] != account["Fleet"]["Account"].get("Login"):
         raise RuntimeError("Provisioning may only reuse the verified demo login")
 
