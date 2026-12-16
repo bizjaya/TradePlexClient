@@ -37,7 +37,7 @@ jobs:
       - run: dotnet build dotnet/tests/TradePlexClient.Conformance/TradePlexClient.Conformance.csproj -c Release -o "$RUNNER_TEMP/conformance-dotnet"
       - run: ./node_modules/.bin/tsup tests/conformance-adapter.ts --format esm --out-dir "$RUNNER_TEMP/conformance-ts" --no-splitting
         working-directory: typescript
-      - name: All 80 operations in each SDK, synthetic transport (no server)
+      - name: All 82 operations in each SDK, synthetic transport (no server)
         shell: bash
         env:
           TRADEPLEX_DOTNET_ADAPTER: ${{ runner.temp }}/conformance-dotnet/TradePlexClient.Conformance.dll

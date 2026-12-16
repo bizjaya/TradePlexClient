@@ -25,22 +25,30 @@ DateInput = Union[str, datetime, None]
 class AccountsResource(Group):
     """Account lifecycle, settings, symbols, positions and results."""
 
-    def list(self, page: Optional[PageQuery] = None, external_ref: Optional[str] = None) -> Page[t.DtoMemberAccount]:
+    def list(self, page: Optional[PageQuery] = None, external_ref: Optional[str] = None) -> Page[t.DtoMemberAccountRow]:
         """List reachable accounts, optionally filtered by external reference."""
         return self._service.page(
             "GET", "v1/fxs/accounts", query=with_filters(page, externalRef=external_ref))
 
     def list_pages(
         self, page: Optional[PageQuery] = None, external_ref: Optional[str] = None
-    ) -> Iterator[Page[t.DtoMemberAccount]]:
+    ) -> Iterator[Page[t.DtoMemberAccountRow]]:
         """Yield every page of :meth:`list`, advancing ``PageNo`` until the last page."""
         return iterate_pages(lambda q: self.list(q, external_ref), page)
 
     def list_items(
         self, page: Optional[PageQuery] = None, external_ref: Optional[str] = None
-    ) -> Iterator[t.DtoMemberAccount]:
+    ) -> Iterator[t.DtoMemberAccountRow]:
         """Yield every account, page after page."""
         return iter_items(self.list_pages(page, external_ref))
+
+    def identities(self) -> List[t.DtoMemberAccountIdentity]:
+        """Read all accessible account identities for pickers and scope counts."""
+        return self._service.data("GET", "v1/fxs/accounts/identities")
+
+    def overview(self, demo: Optional[bool] = None) -> t.DtoMemberAccountOverview:
+        """Read overview summaries and ten recent orders."""
+        return self._service.data("GET", "v1/fxs/accounts/overview", query=with_filters(None, demo=demo))
 
     def make(self, command: t.CmdMemberAccountMake, *, idempotency_key: Optional[str] = None) -> t.DtoFleetAccount:
         """Add a hosted account."""

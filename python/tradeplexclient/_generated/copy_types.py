@@ -810,6 +810,8 @@ class DtoEASymStg(TypedDict, total=False):
     SALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
+    BWAITTURN: Optional[bool]
+    SWAITTURN: Optional[bool]
     REBAL: Optional[bool]
     EALVL: Optional[bool]
     BCAN: Optional[bool]
@@ -1259,6 +1261,8 @@ class DtoFtrdAuto(TypedDict, total=False):
     FtrdPairDefaults: "FxsFtrdStgPair"
     FadvLine: "DtoFadvLine"
     Posture: "FtrdPosture"
+    PostureLabel: Optional[str]
+    PostureEffect: Optional[str]
     PostureWhy: Optional[str]
     HedgeOn: bool
     LotSizeDown: bool
@@ -1328,6 +1332,8 @@ class DtoFtrdAutoOutcome(TypedDict, total=False):
 class DtoFtrdAutoPair(TypedDict, total=False):
     LimitDcaHold: Optional[str]
     BuyBehaviour: "FxsFtrdSideState"
+    BuyBadge: "DtoFtrdSideBehaviour"
+    SellBadge: "DtoFtrdSideBehaviour"
     SellBehaviour: "FxsFtrdSideState"
     PendingStance: Optional[str]
     PendingStanceReadings: int
@@ -1423,6 +1429,17 @@ class DtoFtrdAutoResPonse(TypedDict, total=False):
 class DtoFtrdPairModeRow(TypedDict, total=False):
     SYM: Optional[str]
     Mode: Optional[str]
+
+DtoFtrdSideBehaviour = TypedDict(
+    "DtoFtrdSideBehaviour",
+    {
+        "BMode": "BMode",
+        "Label": Optional[str],
+        "Reason": Optional[str],
+        "Since": Optional[str],
+    },
+    total=False,
+)
 
 class DtoFtrdTarget(TypedDict, total=False):
     """Where the account's profit targets and maximum of pairs stand, for the PlexTrader page: the
@@ -1839,6 +1856,8 @@ class DtoFxsOrdh(TypedDict, total=False):
     PRC: float
     CMP: float
     Digits: Optional[int]
+    CloseQueued: bool
+    """A close/cancel already waits for this ticket. Calculated for the paged member book."""
     SLP: float
     TPP: float
     TSP: float
@@ -1932,6 +1951,8 @@ class DtoFxsOrdr(TypedDict, total=False):
     PRC: float
     CMP: float
     Digits: Optional[int]
+    CloseQueued: bool
+    """A close/cancel already waits for this ticket. Calculated for the paged member book."""
     SLP: float
     TPP: float
     TSP: float
@@ -2007,6 +2028,11 @@ class DtoFxsOrdrResPonse(TypedDict, total=False):
 DtoFxsPair = TypedDict(
     "DtoFxsPair",
     {
+        "AccountModes": "DtoPairAccountModes",
+        "Enabled": Optional[bool],
+        "Digits": Optional[int],
+        "OpenTradeCount": Optional[int],
+        "Reading": "DtoPairReading",
         "NewsSettings": "FxsNewsSettings",
         "NewsCycle": "FxsNewsCycle",
         "Values": "DtoFtrdValues",
@@ -2291,6 +2317,7 @@ DtoFxsPreInfo = TypedDict(
         "Extras": bool,
         "PinRequired": bool,
         "PinSkipped": bool,
+        "HasTrPin": bool,
         "MARGIN_CCY": Optional[str],
     },
     total=False,
@@ -2645,6 +2672,8 @@ class DtoFxsStgSymStg(TypedDict, total=False):
     SALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
+    BWAITTURN: Optional[bool]
+    SWAITTURN: Optional[bool]
     REBAL: Optional[bool]
     EALVL: Optional[bool]
     BCAN: Optional[bool]
@@ -2744,14 +2773,59 @@ class DtoMemberAccount(TypedDict, total=False):
     Fleet: "DtoFleetAccount"
     State: "DtoFxsAccountState"
 
-class DtoMemberAccountResPaged(TypedDict, total=False):
-    data: Optional[List["DtoMemberAccount"]]
-    paging: "ResPage"
-    grps: Optional[Dict[str, List["ResGrp"]]]
+class DtoMemberAccountBroker(TypedDict, total=False):
+    Name: Optional[str]
+    BrokerName: Optional[str]
+    Environment: "BrokerServerEnvironment"
+
+class DtoMemberAccountFleet(TypedDict, total=False):
+    Account: "DtoMemberAccountKey"
+    Terminal: "DtoMemberAccountTerminal"
+    BrokerServer: "DtoMemberAccountBroker"
+    AccountName: Optional[str]
+    RemoveFailed: bool
+    RemoveFailure: Optional[str]
+    HasTraded: Optional[bool]
+    Shared: int
+
+class DtoMemberAccountIdentity(TypedDict, total=False):
+    LiveOrderCount: int
+    """Live Trades tab count, reduced in MongoDB; no order rows ride this identity."""
+    Fleet: "DtoMemberAccountFleet"
+    ShareRole: "FxsShareRole"
+    OwnerName: Optional[str]
+
+class DtoMemberAccountIdentityIReadOnlyListResPonse(TypedDict, total=False):
+    data: Optional[List["DtoMemberAccountIdentity"]]
     code: int
     isOk: bool
     message: Optional[str]
     errors: Optional[List[str]]
+    chksum: Optional[str]
+
+class DtoMemberAccountKey(TypedDict, total=False):
+    Id: Optional[str]
+    ACNO: int
+    USNO: int
+    Platform: Optional[str]
+    Login: Optional[str]
+    DesiredState: "DesiredTermState"
+    Kind: "TermAccountKind"
+    ExpiresAt: Optional[str]
+    Approved: bool
+    ExternalRef: Optional[str]
+
+class DtoMemberAccountOverview(TypedDict, total=False):
+    Accounts: Optional[List["DtoMemberAccountRow"]]
+    RecentOrders: Optional[List["DtoFxsOrdr"]]
+
+class DtoMemberAccountOverviewResPonse(TypedDict, total=False):
+    data: "DtoMemberAccountOverview"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
 
 class DtoMemberAccountResPonse(TypedDict, total=False):
     data: "DtoMemberAccount"
@@ -2760,6 +2834,55 @@ class DtoMemberAccountResPonse(TypedDict, total=False):
     message: Optional[str]
     errors: Optional[List[str]]
     chksum: Optional[str]
+
+class DtoMemberAccountRow(TypedDict, total=False):
+    """Public account list contract. Runtime legs, orders, catalogues and host internals belong to
+    detail reads.
+    """
+    Fleet: "DtoMemberAccountFleet"
+    State: "DtoMemberAccountTotals"
+    Ftrd: "DtoMemberFtrdSummary"
+    ShareRole: "FxsShareRole"
+    OwnerName: Optional[str]
+    Shares: Optional[List["DtoMemberShare"]]
+
+class DtoMemberAccountRowResPaged(TypedDict, total=False):
+    data: Optional[List["DtoMemberAccountRow"]]
+    paging: "ResPage"
+    grps: Optional[Dict[str, List["ResGrp"]]]
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+
+class DtoMemberAccountSnapshot(TypedDict, total=False):
+    At: Optional[str]
+    Balance: float
+    Equity: float
+    FreeMargin: float
+
+class DtoMemberAccountTerminal(TypedDict, total=False):
+    ObservedState: "ObservedTermState"
+    ConnectionState: "TerminalConnectionState"
+    LastHeartbeatAt: Optional[str]
+    BrokerConnected: bool
+    BrokerDisconnectedSinceAt: Optional[str]
+    EaVersion: Optional[str]
+    Health: Optional[str]
+    LastSyncAt: Optional[str]
+
+class DtoMemberAccountTotals(TypedDict, total=False):
+    ACNO: int
+    ISNO: int
+    MARGIN_CCY: Optional[str]
+    Virtual: bool
+    Snapshot: "DtoMemberAccountSnapshot"
+    OpenProfit: float
+    EnabledPairCount: int
+    OpenCount: int
+    PendingCount: int
+    LastPingMs: Optional[float]
+    AvgLatencyMs: Optional[float]
 
 class DtoMemberActivity(TypedDict, total=False):
     Id: Optional[str]
@@ -2821,6 +2944,11 @@ class DtoOperationQueuedResPonse(TypedDict, total=False):
     errors: Optional[List[str]]
     chksum: Optional[str]
 
+class DtoPairAccountModes(TypedDict, total=False):
+    EntryMode: Optional[str]
+    DcaMode: Optional[str]
+    SignalMode: Optional[str]
+
 class DtoPairInstrumentCandidate(TypedDict, total=False):
     Name: Optional[str]
     AssetClass: Optional[str]
@@ -2841,6 +2969,24 @@ class DtoPairInstrumentSuggestionsResPonse(TypedDict, total=False):
     message: Optional[str]
     errors: Optional[List[str]]
     chksum: Optional[str]
+
+DtoPairReading = TypedDict(
+    "DtoPairReading",
+    {
+        "Instrument": Optional[str],
+        "TvdCode": Optional[str],
+        "AltSym": Optional[str],
+        "Signal": "Signal",
+        "Trend": "Trend",
+        "Confidence": "Confidence",
+        "Score": Optional[float],
+        "Fresh": bool,
+        "AsOf": Optional[str],
+        "Status": Optional[str],
+    },
+    total=False,
+)
+"""Compact member signal from FinGraph's stored fxs reading."""
 
 class DtoShelfSignal(TypedDict, total=False):
     """FinGraph's current FXS reading for one symbol on the member's accounts. The codes are FinGraph's
@@ -3407,6 +3553,20 @@ class FxsNewsArm(TypedDict, total=False):
     NFP: bool
     FOMC: bool
     CPI: bool
+    CLAIMS: bool
+    PPI: bool
+    RETAIL: bool
+    PCE: bool
+    GDP: bool
+    RATE: bool
+
+class FxsNewsCalendarCheck(TypedDict, total=False):
+    CheckedAt: str
+    Mt5Utc: int
+    FxStreetUtc: Optional[int]
+    OccurrenceKey: Optional[str]
+    Reason: Optional[str]
+    Agrees: bool
 
 class FxsNewsCycle(TypedDict, total=False):
     """Durable staff schedule and current cycle, held on its pair."""
@@ -3416,6 +3576,10 @@ class FxsNewsCycle(TypedDict, total=False):
     ArmAt: str
     LastEvent: int
     Reason: Optional[str]
+    ReleaseId: int
+    Automatic: bool
+    DayBefore: "FxsNewsCalendarCheck"
+    HourBefore: "FxsNewsCalendarCheck"
 
 class FxsNewsSettings(TypedDict, total=False):
     StopPercent: float
@@ -3431,6 +3595,12 @@ class FxsNewsSettings(TypedDict, total=False):
     NFP: bool
     FOMC: bool
     CPI: bool
+    CLAIMS: bool
+    PPI: bool
+    RETAIL: bool
+    PCE: bool
+    GDP: bool
+    RATE: bool
 
 FxsOrderAction = Literal["NEW", "AVL", "AVG", "CLO", "CLA", "CLG", "STP", "CSL", "MOD", "RBL", "ARM"]
 

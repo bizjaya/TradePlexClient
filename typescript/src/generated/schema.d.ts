@@ -13,7 +13,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List the key owner's accounts, each with its terminal, broker server and latest state. */
+        /** Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail. */
         get: operations["AccountList"];
         put?: never;
         /**
@@ -22,6 +22,40 @@ export interface paths {
          *                 for the account. Needs the Trade permission.
          */
         post: operations["AccountMake"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/identities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accessible account identities for pickers and scope counts, without trading state or catalogues. */
+        get: operations["AccountIdentityList"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Overview account summaries and the ten newest projected orders in the selected environment. */
+        get: operations["AccountOverview"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1328,9 +1362,10 @@ export interface components {
         /**
          * @description A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD
          *                 (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK
-         *                 (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is
+         *                 (a TradingView source opens the side's trades). BNDD (11) is the demo-only bounded ladder (EA 2.54): at most three equal-lot
+         *                 trades per side in one group. Numbers match both FINC EAs. MART (10) is FinQuest's spot method, carried
          *                 here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends
-         *                 it, and every write that names it is refused (FxsAModeRules.MartRefusal). BNDD (11): bounded ladder of three equal-lot trades per side in one group, demo only, EA 2.54 or later.
+         *                 it, and every write that names it is refused (FxsAModeRules.MartRefusal).
          * @enum {string}
          */
         AMode: AMode;
@@ -2270,6 +2305,8 @@ export interface components {
             SALLOWED?: components["schemas"]["AMode"][] | null;
             BPENDING?: components["schemas"]["AMode"];
             SPENDING?: components["schemas"]["AMode"];
+            BWAITTURN?: boolean | null;
+            SWAITTURN?: boolean | null;
             REBAL?: boolean | null;
             EALVL?: boolean | null;
             BCAN?: boolean | null;
@@ -2852,6 +2889,8 @@ export interface components {
             FtrdPairDefaults?: components["schemas"]["FxsFtrdStgPair"];
             FadvLine?: components["schemas"]["DtoFadvLine"];
             Posture?: components["schemas"]["FtrdPosture"];
+            readonly PostureLabel?: string | null;
+            readonly PostureEffect?: string | null;
             PostureWhy?: string | null;
             HedgeOn?: boolean;
             /**
@@ -2935,6 +2974,8 @@ export interface components {
         DtoFtrdAutoPair: {
             LimitDcaHold?: string | null;
             BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
+            BuyBadge?: components["schemas"]["DtoFtrdSideBehaviour"];
+            SellBadge?: components["schemas"]["DtoFtrdSideBehaviour"];
             SellBehaviour?: components["schemas"]["FxsFtrdSideState"];
             PendingStance?: string | null;
             /** Format: int32 */
@@ -3044,6 +3085,13 @@ export interface components {
         DtoFtrdPairModeRow: {
             SYM?: string | null;
             Mode?: string | null;
+        };
+        DtoFtrdSideBehaviour: {
+            BMode?: components["schemas"]["BMode"];
+            Label?: string | null;
+            Reason?: string | null;
+            /** Format: date-time */
+            Since?: string | null;
         };
         /**
          * @description Where the account's profit targets and maximum of pairs stand, for the PlexTrader page: the period's P/L against each target
@@ -3610,6 +3658,8 @@ export interface components {
             CMP?: number;
             /** Format: int32 */
             Digits?: number | null;
+            /** @description A close/cancel already waits for this ticket. Calculated for the paged member book. */
+            CloseQueued?: boolean;
             /** Format: double */
             SLP?: number;
             /** Format: double */
@@ -3742,6 +3792,8 @@ export interface components {
             CMP?: number;
             /** Format: int32 */
             Digits?: number | null;
+            /** @description A close/cancel already waits for this ticket. Calculated for the paged member book. */
+            CloseQueued?: boolean;
             /** Format: double */
             SLP?: number;
             /** Format: double */
@@ -3844,6 +3896,13 @@ export interface components {
         };
         /** @description Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag. */
         DtoFxsPair: {
+            AccountModes?: components["schemas"]["DtoPairAccountModes"];
+            Enabled?: boolean | null;
+            /** Format: int32 */
+            Digits?: number | null;
+            /** Format: int32 */
+            OpenTradeCount?: number | null;
+            Reading?: components["schemas"]["DtoPairReading"];
             NewsSettings?: components["schemas"]["FxsNewsSettings"];
             NewsCycle?: components["schemas"]["FxsNewsCycle"];
             Values?: components["schemas"]["DtoFtrdValues"];
@@ -4279,6 +4338,7 @@ export interface components {
             Extras?: boolean;
             PinRequired?: boolean;
             PinSkipped?: boolean;
+            HasTrPin?: boolean;
             MARGIN_CCY?: string | null;
         };
         DtoFxsPreInfoLeg: {
@@ -4736,6 +4796,8 @@ export interface components {
             SALLOWED?: components["schemas"]["AMode"][] | null;
             BPENDING?: components["schemas"]["AMode"];
             SPENDING?: components["schemas"]["AMode"];
+            BWAITTURN?: boolean | null;
+            SWAITTURN?: boolean | null;
             REBAL?: boolean | null;
             EALVL?: boolean | null;
             BCAN?: boolean | null;
@@ -4883,8 +4945,89 @@ export interface components {
             Fleet?: components["schemas"]["DtoFleetAccount"];
             State?: components["schemas"]["DtoFxsAccountState"];
         };
-        DtoMemberAccountResPaged: {
-            data?: components["schemas"]["DtoMemberAccount"][] | null;
+        DtoMemberAccountBroker: {
+            Name?: string | null;
+            BrokerName?: string | null;
+            Environment?: components["schemas"]["BrokerServerEnvironment"];
+        };
+        DtoMemberAccountFleet: {
+            Account?: components["schemas"]["DtoMemberAccountKey"];
+            Terminal?: components["schemas"]["DtoMemberAccountTerminal"];
+            BrokerServer?: components["schemas"]["DtoMemberAccountBroker"];
+            AccountName?: string | null;
+            RemoveFailed?: boolean;
+            RemoveFailure?: string | null;
+            HasTraded?: boolean | null;
+            /** Format: int64 */
+            Shared?: number;
+        };
+        DtoMemberAccountIdentity: {
+            /**
+             * Format: int32
+             * @description Live Trades tab count, reduced in MongoDB; no order rows ride this identity.
+             */
+            LiveOrderCount?: number;
+            Fleet?: components["schemas"]["DtoMemberAccountFleet"];
+            ShareRole?: components["schemas"]["FxsShareRole"];
+            OwnerName?: string | null;
+        };
+        DtoMemberAccountIdentityIReadOnlyListResPonse: {
+            data?: components["schemas"]["DtoMemberAccountIdentity"][] | null;
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        DtoMemberAccountKey: {
+            Id?: string | null;
+            /** Format: int64 */
+            ACNO?: number;
+            /** Format: int64 */
+            USNO?: number;
+            Platform?: string | null;
+            Login?: string | null;
+            DesiredState?: components["schemas"]["DesiredTermState"];
+            Kind?: components["schemas"]["TermAccountKind"];
+            /** Format: date-time */
+            ExpiresAt?: string | null;
+            Approved?: boolean;
+            ExternalRef?: string | null;
+        };
+        DtoMemberAccountOverview: {
+            Accounts?: components["schemas"]["DtoMemberAccountRow"][] | null;
+            RecentOrders?: components["schemas"]["DtoFxsOrdr"][] | null;
+        };
+        DtoMemberAccountOverviewResPonse: {
+            data?: components["schemas"]["DtoMemberAccountOverview"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        DtoMemberAccountResPonse: {
+            data?: components["schemas"]["DtoMemberAccount"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        /** @description Public account list contract. Runtime legs, orders, catalogues and host internals belong to detail reads. */
+        DtoMemberAccountRow: {
+            Fleet?: components["schemas"]["DtoMemberAccountFleet"];
+            State?: components["schemas"]["DtoMemberAccountTotals"];
+            Ftrd?: components["schemas"]["DtoMemberFtrdSummary"];
+            ShareRole?: components["schemas"]["FxsShareRole"];
+            OwnerName?: string | null;
+            Shares?: components["schemas"]["DtoMemberShare"][] | null;
+        };
+        DtoMemberAccountRowResPaged: {
+            data?: components["schemas"]["DtoMemberAccountRow"][] | null;
             paging?: components["schemas"]["ResPage"];
             grps?: {
                 [key: string]: components["schemas"]["ResGrp"][];
@@ -4895,14 +5038,49 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
         };
-        DtoMemberAccountResPonse: {
-            data?: components["schemas"]["DtoMemberAccount"];
+        DtoMemberAccountSnapshot: {
+            /** Format: date-time */
+            At?: string | null;
+            /** Format: double */
+            Balance?: number;
+            /** Format: double */
+            Equity?: number;
+            /** Format: double */
+            FreeMargin?: number;
+        };
+        DtoMemberAccountTerminal: {
+            ObservedState?: components["schemas"]["ObservedTermState"];
+            ConnectionState?: components["schemas"]["TerminalConnectionState"];
+            /** Format: date-time */
+            LastHeartbeatAt?: string | null;
+            BrokerConnected?: boolean;
+            /** Format: date-time */
+            BrokerDisconnectedSinceAt?: string | null;
+            EaVersion?: string | null;
+            Health?: string | null;
+            /** Format: date-time */
+            LastSyncAt?: string | null;
+        };
+        DtoMemberAccountTotals: {
+            /** Format: int64 */
+            ACNO?: number;
             /** Format: int32 */
-            code?: number;
-            readonly isOk?: boolean;
-            message?: string | null;
-            errors?: string[] | null;
-            chksum?: string | null;
+            ISNO?: number;
+            MARGIN_CCY?: string | null;
+            Virtual?: boolean;
+            Snapshot?: components["schemas"]["DtoMemberAccountSnapshot"];
+            /** Format: double */
+            OpenProfit?: number;
+            /** Format: int32 */
+            EnabledPairCount?: number;
+            /** Format: int32 */
+            OpenCount?: number;
+            /** Format: int32 */
+            PendingCount?: number;
+            /** Format: double */
+            LastPingMs?: number | null;
+            /** Format: double */
+            AvgLatencyMs?: number | null;
         };
         DtoMemberActivity: {
             Id?: string | null;
@@ -4974,6 +5152,11 @@ export interface components {
             errors?: string[] | null;
             chksum?: string | null;
         };
+        DtoPairAccountModes: {
+            EntryMode?: string | null;
+            DcaMode?: string | null;
+            SignalMode?: string | null;
+        };
         DtoPairInstrumentCandidate: {
             Name?: string | null;
             AssetClass?: string | null;
@@ -4995,6 +5178,21 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
             chksum?: string | null;
+        };
+        /** @description Compact member signal from FinGraph's stored fxs reading. */
+        DtoPairReading: {
+            Instrument?: string | null;
+            TvdCode?: string | null;
+            AltSym?: string | null;
+            Signal?: components["schemas"]["Signal"];
+            Trend?: components["schemas"]["Trend"];
+            Confidence?: components["schemas"]["Confidence"];
+            /** Format: double */
+            Score?: number | null;
+            Fresh?: boolean;
+            /** Format: date-time */
+            AsOf?: string | null;
+            Status?: string | null;
         };
         /**
          * @description FinGraph's current FXS reading for one symbol on the member's accounts. The codes are FinGraph's
@@ -5651,6 +5849,24 @@ export interface components {
             NFP?: boolean;
             FOMC?: boolean;
             CPI?: boolean;
+            CLAIMS?: boolean;
+            PPI?: boolean;
+            RETAIL?: boolean;
+            PCE?: boolean;
+            GDP?: boolean;
+            RATE?: boolean;
+        };
+        /** @description Evidence captured at one of Q589-A's two checkpoints, never backfilled. */
+        FxsNewsCalendarCheck: {
+            /** Format: date-time */
+            CheckedAt?: string;
+            /** Format: int64 */
+            Mt5Utc?: number;
+            /** Format: int64 */
+            FxStreetUtc?: number | null;
+            OccurrenceKey?: string | null;
+            Reason?: string | null;
+            Agrees?: boolean;
         };
         /** @description Durable staff schedule and current cycle, held on its pair. */
         FxsNewsCycle: {
@@ -5662,6 +5878,11 @@ export interface components {
             /** Format: int64 */
             LastEvent?: number;
             Reason?: string | null;
+            /** Format: int64 */
+            ReleaseId?: number;
+            Automatic?: boolean;
+            DayBefore?: components["schemas"]["FxsNewsCalendarCheck"];
+            HourBefore?: components["schemas"]["FxsNewsCalendarCheck"];
         };
         /** @description TP618: pair settings, never part of the EA SYMSTG block. Percent values use member units. */
         FxsNewsSettings: {
@@ -5688,6 +5909,12 @@ export interface components {
             NFP?: boolean;
             FOMC?: boolean;
             CPI?: boolean;
+            CLAIMS?: boolean;
+            PPI?: boolean;
+            RETAIL?: boolean;
+            PCE?: boolean;
+            GDP?: boolean;
+            RATE?: boolean;
         };
         /** @enum {string} */
         FxsOrderAction: "NEW" | "AVL" | "AVG" | "CLO" | "CLA" | "CLG" | "STP" | "CSL" | "MOD" | "RBL" | "ARM";
@@ -5962,6 +6189,10 @@ export interface operations {
                 SrchBy?: string[][];
                 Include?: string[];
                 externalRef?: string;
+                demo?: boolean;
+                platform?: string;
+                shared?: boolean;
+                search?: string;
             };
             header?: never;
             path?: never;
@@ -5975,7 +6206,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DtoMemberAccountResPaged"];
+                    "application/json": components["schemas"]["DtoMemberAccountRowResPaged"];
                 };
             };
             /** @description Bad Request */
@@ -6059,6 +6290,156 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFleetAccountResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountIdentityList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoMemberAccountIdentityIReadOnlyListResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountOverview: {
+        parameters: {
+            query?: {
+                demo?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoMemberAccountOverviewResPonse"];
                 };
             };
             /** @description Bad Request */
