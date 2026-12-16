@@ -2153,7 +2153,10 @@ DtoFxsPair = TypedDict(
     },
     total=False,
 )
-"""Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag."""
+"""Full trading pair with settings, values, behaviour and projected list facts. List reads omit only
+PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or
+extra-elements bag.
+"""
 
 class DtoFxsPairResPaged(TypedDict, total=False):
     data: Optional[List["DtoFxsPair"]]

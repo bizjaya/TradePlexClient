@@ -2760,7 +2760,7 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "The account's symbols (pairs), each with its BUY and SELL books and settings.",
+        "summary": "The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "AccountPairs",
         "parameters": [
           {
@@ -3366,7 +3366,7 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "Lists the pairs across the caller's accounts.",
+        "summary": "Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "Pairs",
         "parameters": [
           {
@@ -16975,7 +16975,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag."
+        "description": "Full trading pair with settings, values, behaviour and projected list facts. List reads omit only\n            PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag."
       },
       "DtoFxsPairResPaged": {
         "type": "object",

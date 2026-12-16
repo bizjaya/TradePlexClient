@@ -379,7 +379,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The account's symbols (pairs), each with its BUY and SELL books and settings. */
+        /** The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them. */
         get: operations["AccountPairs"];
         put?: never;
         post?: never;
@@ -449,7 +449,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the pairs across the caller's accounts. */
+        /** Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them. */
         get: operations["Pairs"];
         put?: never;
         post?: never;
@@ -3894,7 +3894,10 @@ export interface components {
             errors?: string[] | null;
             chksum?: string | null;
         };
-        /** @description Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag. */
+        /**
+         * @description Full trading pair with settings, values, behaviour and projected list facts. List reads omit only
+         *                 PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag.
+         */
         DtoFxsPair: {
             AccountModes?: components["schemas"]["DtoPairAccountModes"];
             Enabled?: boolean | null;
