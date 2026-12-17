@@ -1,0 +1,422 @@
+[
+  {
+    "file": "XAPI/FQ/Areas/Adm/Adm_FxsAdoptController.cs",
+    "line": 39,
+    "client": "Accounts.AdoptOpenTradesAsync",
+    "case": "AdoptOpenTrades"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 32,
+    "client": "Accounts.GetFtrdAsync",
+    "case": "FtrdView"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 45,
+    "client": "Accounts.SetFtrdStateAsync",
+    "case": "FtrdState"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 58,
+    "client": "Accounts.RetuneFtrdAsync",
+    "case": "FtrdRetune"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 71,
+    "client": "Accounts.SaveFtrdSettingsAsync",
+    "case": "FtrdSettings"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 84,
+    "client": "Accounts.SetFtrdPairModeAsync",
+    "case": "FtrdPairMode"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 97,
+    "client": "Accounts.SaveFtrdPairRulesAsync",
+    "case": "FtrdPairRules"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 108,
+    "client": "Accounts.FtrdTicketsAsync",
+    "case": "FtrdTickets"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 120,
+    "client": "Accounts.SendFadvAsync",
+    "case": "FadvAskMake"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 133,
+    "client": "Accounts.FtrdAdviceAsync",
+    "case": "FtrdAdvice"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 146,
+    "client": "Accounts.DecideFadvAsync",
+    "case": "FadvAskPtch"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 161,
+    "client": "Accounts.UndoFadvAsync",
+    "case": "FadvAskRset"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 171,
+    "client": "Accounts.FtrdDecisionsAsync",
+    "case": "FtrdDecisions"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 202,
+    "client": "Accounts.ListAsync",
+    "case": "AccountList"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 251,
+    "client": "Accounts.MakeAsync",
+    "case": "AccountMake"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 278,
+    "client": "Fx.JoinWaitlistAsync",
+    "case": "WaitlistJoin"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 300,
+    "client": "Accounts.ChangePasswordAsync",
+    "case": "AccountPassword"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 315,
+    "client": "Accounts.GetSettingsAsync",
+    "case": "AccountFxs"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 318,
+    "client": "Accounts.GetPairAsync",
+    "case": "AccountPair"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 319,
+    "client": "Fx.StrategyAsync",
+    "case": "Strategy"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 332,
+    "client": "Accounts.PatchSettingsAsync",
+    "case": "AccountSettings"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 367,
+    "client": "Accounts.AdoptOpenTradesAsync",
+    "case": "AdoptOpenTrades"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 386,
+    "client": "Accounts.StartAsync",
+    "case": "AccountStart"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 387,
+    "client": "Accounts.StopAsync",
+    "case": "AccountStop"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 388,
+    "client": "Accounts.RestartAsync",
+    "case": "AccountRestart"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.cs",
+    "line": 436,
+    "client": "Accounts.GetAsync",
+    "case": "AccountView"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 36,
+    "client": "Accounts.PreviewFadvAsync",
+    "case": "FadvAskSrch"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 49,
+    "client": "Accounts.SendFadvAsync",
+    "case": "FadvAskMake"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 70,
+    "client": "Accounts.GetFadvSettingsAsync",
+    "case": "FadvStgView"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 83,
+    "client": "Accounts.SaveFadvSettingsAsync",
+    "case": "FadvStgEdit"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 97,
+    "client": "Accounts.FadvHistoryAsync",
+    "case": "FadvAskList"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyAccountController.Fadv.cs",
+    "line": 109,
+    "client": "Accounts.FadvHistoryViewAsync",
+    "case": "FadvAskView"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyTradeController.cs",
+    "line": 38,
+    "client": "Accounts.OrderAsync",
+    "case": "AccountOrder"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyTradeController.cs",
+    "line": 42,
+    "client": "Orders.ModifyAsync",
+    "case": "AccountTradeModify"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyTradeController.cs",
+    "line": 64,
+    "client": "Accounts.OrderAsync",
+    "case": "AccountOrder"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyTradeController.cs",
+    "line": 67,
+    "client": "Orders.CancelWaitingAsync",
+    "case": "AccountTradeCancelWaiting"
+  },
+  {
+    "file": "XAPI/FQ/Areas/Mem/Mem_FinCopyTradeController.cs",
+    "line": 88,
+    "client": "Accounts.PatchPairAsync",
+    "case": "AccountPairSettings"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 53,
+    "client": "Accounts.GetAsync",
+    "case": "AccountView"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 54,
+    "client": "Accounts.GetSettingsAsync",
+    "case": "AccountFxs"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 77,
+    "client": "Accounts.SetExternalRefAsync",
+    "case": "AccountExternalRef"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 144,
+    "client": "Accounts.GetPairAsync",
+    "case": "AccountPair"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 189,
+    "client": "Accounts.PatchPairAsync",
+    "case": "AccountPairSettings"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 202,
+    "client": "Accounts.HistoryItemAsync",
+    "case": "AccountOrderHistoryView"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 203,
+    "client": "Accounts.OrderAsync",
+    "case": "AccountOrder"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 207,
+    "client": "Accounts.GetPairAsync",
+    "case": "AccountPair"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeEventApplier.cs",
+    "line": 212,
+    "client": "Accounts.GetPairAsync",
+    "case": "AccountPair"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 201,
+    "client": "Changes.GetAsync",
+    "case": "Changes"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 232,
+    "client": "Accounts.ListAsync",
+    "case": "AccountList"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 253,
+    "client": "Accounts.ListAsync",
+    "case": "AccountList"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 299,
+    "client": "Accounts.ListPairsAsync",
+    "case": "AccountPairs"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 306,
+    "client": "Accounts.OrdersAsync",
+    "case": "AccountOrders"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyChangeFeedWorker.cs",
+    "line": 313,
+    "client": "Accounts.HistoryAsync",
+    "case": "AccountOrderHistory"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyClose.cs",
+    "line": 37,
+    "client": "Accounts.OrdersAsync",
+    "case": "AccountOrders"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyClose.cs",
+    "line": 41,
+    "client": "Accounts.OrderAsync",
+    "case": "AccountOrder"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyDcaApprovalSvc.cs",
+    "line": 113,
+    "client": "Accounts.GetAsync",
+    "case": "AccountView"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyDcaApprovalSvc.cs",
+    "line": 117,
+    "client": "Orders.AnswerDcaAsync",
+    "case": "AccountDcaAnswer"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyHostedApi.cs",
+    "line": 12,
+    "client": "Accounts.ListPairsAsync",
+    "case": "AccountPairs"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyHostedApi.cs",
+    "line": 26,
+    "client": "Accounts.DcaQueueAsync",
+    "case": "AccountDcaQueue"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopySettingsSvc.cs",
+    "line": 36,
+    "client": "Accounts.PatchSettingsAsync",
+    "case": "AccountSettings"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopySettingsSvc.cs",
+    "line": 49,
+    "client": "Accounts.GetPairAsync",
+    "case": "AccountPair"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopySettingsSvc.cs",
+    "line": 55,
+    "client": "Accounts.PatchPairAsync",
+    "case": "AccountPairSettings"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyTrading.cs",
+    "line": 128,
+    "client": "Accounts.OrderAsync",
+    "case": "AccountOrder"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FinCopy/FinCopyTrading.cs",
+    "line": 136,
+    "client": "Orders.MakeAsync",
+    "case": "AccountTradeMake"
+  },
+  {
+    "file": "XAPI/FQ/Doms/Ftrd/FadvNotices.cs",
+    "line": 104,
+    "client": "Accounts.FadvHistoryViewAsync",
+    "case": "FadvAskView"
+  },
+  {
+    "file": "XAPI/FQ/Doms/Ftrd/FadvNotices.cs",
+    "line": 105,
+    "client": "Accounts.GetFadvSettingsAsync",
+    "case": "FadvStgView"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FxsOrdrs/FxsOrdSvc.FinCopy.cs",
+    "line": 30,
+    "client": "Orders.HedgeAsync",
+    "case": "AccountTradeHedgeMake"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FxsOrdrs/FxsOrdSvc.PreInfo.cs",
+    "line": 37,
+    "client": "Orders.PreInfoAsync",
+    "case": "AccountTradePreInfo"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FxsPerf/FxsPerfSvc.FinCopy.cs",
+    "line": 57,
+    "client": "Accounts.ListAsync",
+    "case": "AccountList"
+  },
+  {
+    "file": "XAPI/FQ/Doms/FxsPerf/FxsPerfSvc.FinCopy.cs",
+    "line": 70,
+    "client": "Accounts.PerformanceAsync",
+    "case": "AccountPerformance"
+  },
+  {
+    "file": "XAPI/FQ/Doms/InvStgs/InvAccSvc.Keys.cs",
+    "line": 101,
+    "client": "Webhooks.SetAsync",
+    "case": "WebhookSet"
+  }
+]

@@ -66,8 +66,16 @@ export class AccountsResource {
   constructor(private readonly http: FinHttpTransport) {}
 
   /** Lists reachable accounts, optionally filtered by external reference. */
-  list(page: FinPageQuery = {}, externalRef?: string, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoMemberAccount">>> {
+  list(page: FinPageQuery = {}, externalRef?: string, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoMemberAccountRow">>> {
     return this.http.requestPage("GET", queryPath("v1/fxs/accounts", page, { externalRef }), options);
+  }
+  /** One identity read for all pickers and scope counts. */
+  identities(options: FinRequestOptions = {}): Promise<D<"DtoMemberAccountIdentityIReadOnlyListResPonse">> {
+    return this.http.request("GET", "v1/fxs/accounts/identities", undefined, options);
+  }
+  /** Overview summaries and ten recent orders. */
+  overview(demo?: boolean, options: FinRequestOptions = {}): Promise<D<"DtoMemberAccountOverviewResPonse">> {
+    return this.http.request("GET", queryPath("v1/fxs/accounts/overview", undefined, { demo }), undefined, options);
   }
   /** Adds a hosted account. */
   make(command: CopyDto<"CmdMemberAccountMake">, options: FinRequestOptions = {}): Promise<D<"DtoFleetAccountResPonse">> {

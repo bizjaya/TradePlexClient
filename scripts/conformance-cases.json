@@ -1,0 +1,822 @@
+[
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts",
+    "id": "AccountList",
+    "response": "DtoMemberAccountRowResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountRowResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts",
+    "id": "AccountMake",
+    "response": "DtoFleetAccountResPonse",
+    "group": "write",
+    "responseSchema": "DtoFleetAccountResPonse",
+    "requestSchema": "CmdMemberAccountMake",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/demo",
+    "id": "DemoMake",
+    "response": "DtoFleetAccountResPonse",
+    "group": "write",
+    "responseSchema": "DtoFleetAccountResPonse",
+    "requestSchema": "CmdMemberDemoMake",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/demo-availability",
+    "id": "DemoAvailability",
+    "response": "DtoDemoAvailabilityResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoDemoAvailabilityResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}",
+    "id": "AccountView",
+    "response": "DtoMemberAccountResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/fxs/accounts/{acno}",
+    "id": "AccountRemove",
+    "response": "DtoOperationQueuedResPonse",
+    "group": "write",
+    "responseSchema": "DtoOperationQueuedResPonse",
+    "requestSchema": "CmdMemTerminalRemove",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/fxs/accounts/{acno}/external-ref",
+    "id": "AccountExternalRef",
+    "response": "DtoTermAccountResPonse",
+    "group": "write",
+    "responseSchema": "DtoTermAccountResPonse",
+    "requestSchema": "CmdTermAccountExternalRef",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/waitlist/join",
+    "id": "WaitlistJoin",
+    "response": "DtoWaitlistStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoWaitlistStateResPonse",
+    "requestSchema": "CmdWaitlistJoin",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/brokers",
+    "id": "Brokers",
+    "response": "DtoBrokerServerSearchIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoBrokerServerSearchIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/changes",
+    "id": "Changes",
+    "response": "DtoApiChangeFeedResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoApiChangeFeedResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/webhook",
+    "id": "WebhookView",
+    "response": "DtoApiWebhookResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoApiWebhookResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/webhook",
+    "id": "WebhookSet",
+    "response": "DtoApiWebhookResPonse",
+    "group": "write",
+    "responseSchema": "DtoApiWebhookResPonse",
+    "requestSchema": "CmdApiWebhookSet",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/webhook",
+    "id": "WebhookVoid",
+    "response": "BooleanResPonse",
+    "group": "write",
+    "responseSchema": "BooleanResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/webhook/ping",
+    "id": "WebhookPing",
+    "response": "DtoApiWebhookPingResPonse",
+    "group": "write",
+    "responseSchema": "DtoApiWebhookPingResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/stream",
+    "id": "Stream",
+    "response": "",
+    "group": "read-only",
+    "responseSchema": "",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/history",
+    "id": "AccountOrderHistory",
+    "response": "DtoFxsOrdhResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdhResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/history/{oid}",
+    "id": "AccountOrderHistoryView",
+    "response": "DtoFxsOrdhResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdhResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/orders",
+    "id": "AccountOrders",
+    "response": "DtoFxsOrdrResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdrResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/orders/{oid}",
+    "id": "AccountOrder",
+    "response": "DtoFxsOrdrResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdrResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/orders",
+    "id": "Orders",
+    "response": "DtoFxsOrdrResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdrResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/history",
+    "id": "History",
+    "response": "DtoFxsOrdhResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdhResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/pairs",
+    "id": "AccountPairs",
+    "response": "DtoFxsPairResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPairResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/pairs/{prno}",
+    "id": "AccountPair",
+    "response": "DtoFxsPairResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPairResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/fxs/accounts/{acno}/pairs/{prno}",
+    "id": "AccountPairSettings",
+    "response": "DtoFxsPairResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsPairResPonse",
+    "requestSchema": "CmdApiFxsPairPatch",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/pairs/instrument-suggestions/{symbol}",
+    "id": "PairInstrumentSuggestions",
+    "response": "DtoPairInstrumentSuggestionsResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoPairInstrumentSuggestionsResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/fxs/accounts/{acno}/pairs/instrument-confirm",
+    "id": "PairInstrumentConfirm",
+    "response": "DtoFinInstrumentResPonse",
+    "group": "write",
+    "responseSchema": "DtoFinInstrumentResPonse",
+    "requestSchema": "CmdFxsPairInstrumentConfirm",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/pairs",
+    "id": "Pairs",
+    "response": "DtoFxsPairResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPairResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/performance",
+    "id": "AccountPerformance",
+    "response": "DtoFxsPerfIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPerfIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/performance/window",
+    "id": "AccountPerformanceWindow",
+    "response": "DtoFxsPerfWindowResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPerfWindowResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/performance/bars",
+    "id": "AccountPerformanceBars",
+    "response": "DtoFxsPerfBarsResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPerfBarsResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/activity",
+    "id": "AccountActivity",
+    "response": "DtoMemberActivityResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoMemberActivityResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/activity",
+    "id": "Activity",
+    "response": "DtoMemberActivityResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoMemberActivityResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/performance/window",
+    "id": "PerformanceWindow",
+    "response": "DtoFxsPerfWindowResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPerfWindowResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/performance/bars",
+    "id": "PerformanceBars",
+    "response": "DtoFxsPerfBarsResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsPerfBarsResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/fadv/preview",
+    "id": "FadvAskSrch",
+    "response": "DtoFadvAskPreviewResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFadvAskPreviewResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/fadv/asks",
+    "id": "FadvAskMake",
+    "response": "DtoFxsFadvAskResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsFadvAskResPonse",
+    "requestSchema": "CmdFadvAskMake",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/fadv/asks",
+    "id": "FadvAskList",
+    "response": "DtoFxsFadvAskResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoFxsFadvAskResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/fadv/asks/{id}",
+    "id": "FadvAskView",
+    "response": "DtoFxsFadvAskResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsFadvAskResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/fxs/accounts/{acno}/fadv/asks/{id}",
+    "id": "FadvAskPtch",
+    "response": "DtoFxsFadvAskResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsFadvAskResPonse",
+    "requestSchema": "CmdFadvAskPtch",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/fadv/undo",
+    "id": "FadvAskRset",
+    "response": "DtoFxsFadvAskResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsFadvAskResPonse",
+    "requestSchema": "CmdFadvAskRset",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/fadv/settings",
+    "id": "FadvStgView",
+    "response": "DtoFadvStateResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFadvStateResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/fxs/accounts/{acno}/fadv/settings",
+    "id": "FadvStgEdit",
+    "response": "DtoFadvStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFadvStateResPonse",
+    "requestSchema": "CmdFadvStgEdit",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/ftrd",
+    "id": "FtrdView",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/state",
+    "id": "FtrdState",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": "CmdFtrdAutoState",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/retune",
+    "id": "FtrdRetune",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": "CmdFtrdRetune",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/settings",
+    "id": "FtrdSettings",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": "CmdFtrdAutoSettings",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/pair-mode",
+    "id": "FtrdPairMode",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": "CmdFtrdPairMode",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/pair-rules",
+    "id": "FtrdPairRules",
+    "response": "DtoFtrdAutoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFtrdAutoResPonse",
+    "requestSchema": "CmdFtrdPairRules",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/tickets",
+    "id": "FtrdTickets",
+    "response": "DtoFtrdTicketsViewResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFtrdTicketsViewResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/advice",
+    "id": "FtrdAdvice",
+    "response": "DtoFcAdviceSummaryListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFcAdviceSummaryListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/decisions",
+    "id": "FtrdDecisions",
+    "response": "DtoFtrdAutoDecisionListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFtrdAutoDecisionListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/settings",
+    "id": "AccountFxs",
+    "response": "DtoFxsAcctResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsAcctResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/fxs/accounts/{acno}/settings",
+    "id": "AccountSettings",
+    "response": "DtoFxsAcctResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAcctResPonse",
+    "requestSchema": "CmdApiFxsAcctPatch",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/symbols",
+    "id": "AccountSymbols",
+    "response": "DtoFxsSymbolCatalogResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsSymbolCatalogResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/fxs/accounts/{acno}/symbols",
+    "id": "AccountSymbolsEdit",
+    "response": "DtoFxsAccountStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountStateResPonse",
+    "requestSchema": "CmdFxsSymbolsEdit",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/quotes/{symbol}",
+    "id": "AccountQuote",
+    "response": "DtoFxsSymbolSpecResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsSymbolSpecResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/signals",
+    "id": "Signals",
+    "response": "DtoShelfSignalsResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoShelfSignalsResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/alerts",
+    "id": "Alerts",
+    "response": "DtoMemberActivityResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoMemberActivityResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/strategy/preview",
+    "id": "AccountStrategyPreview",
+    "response": "DtoFxsStgCascadePreviewResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsStgCascadePreviewResPonse",
+    "requestSchema": "CmdApiFxsStgApply",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/strategy/apply",
+    "id": "AccountStrategyApply",
+    "response": "DtoFxsStgCascadeApplyResultResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsStgCascadeApplyResultResPonse",
+    "requestSchema": "CmdApiFxsStgApply",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/strategies",
+    "id": "Strategies",
+    "response": "DtoFxsStgIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsStgIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/strategies",
+    "id": "StrategyMake",
+    "response": "DtoFxsStgResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsStgResPonse",
+    "requestSchema": "CmdFxsStgMake",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/strategies/{isno}",
+    "id": "Strategy",
+    "response": "DtoFxsStgResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsStgResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PATCH",
+    "path": "/v1/fxs/strategies/{isno}",
+    "id": "StrategyPatch",
+    "response": "DtoFxsStgResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsStgResPonse",
+    "requestSchema": "CmdFxsStgPatch",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "DELETE",
+    "path": "/v1/fxs/strategies/{isno}",
+    "id": "StrategyVoid",
+    "response": "BooleanResPonse",
+    "group": "write",
+    "responseSchema": "BooleanResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/password",
+    "id": "AccountPassword",
+    "response": "DtoOperationQueuedResPonse",
+    "group": "write",
+    "responseSchema": "DtoOperationQueuedResPonse",
+    "requestSchema": "CmdTermAccountPassword",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/operations",
+    "id": "AccountOperations",
+    "response": "DtoApiTermOperationResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoApiTermOperationResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/start",
+    "id": "AccountStart",
+    "response": "DtoOperationQueuedResPonse",
+    "group": "write",
+    "responseSchema": "DtoOperationQueuedResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/stop",
+    "id": "AccountStop",
+    "response": "DtoOperationQueuedResPonse",
+    "group": "write",
+    "responseSchema": "DtoOperationQueuedResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/restart",
+    "id": "AccountRestart",
+    "response": "DtoOperationQueuedResPonse",
+    "group": "write",
+    "responseSchema": "DtoOperationQueuedResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/operations",
+    "id": "Operations",
+    "response": "DtoApiTermOperationResPaged",
+    "group": "read-only",
+    "responseSchema": "DtoApiTermOperationResPaged",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade/adopt",
+    "id": "AdoptOpenTrades",
+    "response": "DtoApiFxsAdoptResPonse",
+    "group": "write",
+    "responseSchema": "DtoApiFxsAdoptResPonse",
+    "requestSchema": "CmdApiFxsAdopt",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/{acno}/dca",
+    "id": "AccountDcaQueue",
+    "response": "DtoFxsOrdrIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdrIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/dca/{oid}",
+    "id": "AccountDcaAnswer",
+    "response": "DtoFxsOrdrResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsOrdrResPonse",
+    "requestSchema": "CmdFxsDcaAnswer",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade/preinfo",
+    "id": "AccountTradePreInfo",
+    "response": "DtoFxsPreInfoResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsPreInfoResPonse",
+    "requestSchema": "CmdApiFxsPreInfo",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade",
+    "id": "AccountTradeMake",
+    "response": "DtoFxsAccountStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountStateResPonse",
+    "requestSchema": "CmdApiFxsOrdrMake",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade/hedge",
+    "id": "AccountTradeHedgeMake",
+    "response": "DtoFxsAccountStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountStateResPonse",
+    "requestSchema": "CmdApiFxsHedgeMake",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade/modify",
+    "id": "AccountTradeModify",
+    "response": "DtoFxsAccountStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountStateResPonse",
+    "requestSchema": "CmdFxsModify",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/trade/cancel",
+    "id": "AccountTradeCancelWaiting",
+    "response": "DtoFxsAccountStateResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountStateResPonse",
+    "requestSchema": "CmdFxsCancelWaiting",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/dca",
+    "id": "Dca",
+    "response": "DtoFxsOrdrIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoFxsOrdrIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/identities",
+    "id": "AccountIdentityList",
+    "response": "DtoMemberAccountIdentityIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountIdentityIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/overview",
+    "id": "AccountOverview",
+    "response": "DtoMemberAccountOverviewResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountOverviewResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  }
+]

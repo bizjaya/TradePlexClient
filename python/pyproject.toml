@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tradeplexclient"
-version = "0.24.0"
+version = "0.26.0"
 description = "Official TradePlex API client"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -56,6 +56,9 @@ include = ["tradeplexclient", "tests", "examples", "README.md", "LICENSE", "pypr
 
 [tool.hatch.build.targets.sdist.force-include]
 "../spec/tradeplex-v1.json" = "spec/tradeplex-v1.json"
+"../scripts/conformance.py" = "scripts/conformance.py"
+"../scripts/conformance-cases.json" = "scripts/conformance-cases.json"
+"../scripts/conformance-errors.json" = "scripts/conformance-errors.json"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

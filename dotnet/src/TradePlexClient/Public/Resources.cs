@@ -64,10 +64,18 @@ public sealed class AccountsResource
     private readonly FinHttpTransport _http;
     internal AccountsResource(FinHttpTransport http) => _http = http;
 
+    /// <summary>Reads accessible account identities for pickers and scope counts in one request.</summary>
+    public Task<IReadOnlyList<DtoMemberAccountIdentity>> IdentitiesAsync(CancellationToken cancellationToken = default) =>
+        _http.SendAsync<IReadOnlyList<DtoMemberAccountIdentity>>("GET", "v1/fxs/accounts/identities", cancellationToken: cancellationToken);
+
+    /// <summary>Reads account summaries and the ten newest projected orders in the chosen environment.</summary>
+    public Task<DtoMemberAccountOverview> OverviewAsync(bool? demo = null, CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoMemberAccountOverview>("GET", Query("v1/fxs/accounts/overview", null, ("demo", demo)), cancellationToken: cancellationToken);
+
     /// <summary>Lists reachable accounts by ACNO, with an optional external reference filter.</summary>
-    public Task<FinPage<DtoMemberAccount>> ListAsync(FinPageQuery? page = null, string? externalRef = null,
+    public Task<FinPage<DtoMemberAccountRow>> ListAsync(FinPageQuery? page = null, string? externalRef = null,
         CancellationToken cancellationToken = default) =>
-        _http.SendPageAsync<DtoMemberAccount>("GET", Query("v1/fxs/accounts", page, ("externalRef", externalRef)), cancellationToken: cancellationToken);
+        _http.SendPageAsync<DtoMemberAccountRow>("GET", Query("v1/fxs/accounts", page, ("externalRef", externalRef)), cancellationToken: cancellationToken);
 
     /// <summary>Adds a hosted account, or restores an earlier removed account that traded (the same login at the same broker),
     /// for the signed-in member or API-key owner. Retrying with the same idempotency key returns the account made or restored

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "BadApiKey",
+    "operation": "AccountList",
+    "status": 401,
+    "schema": "ObjectResPonse",
+    "assertions": ["isOk=false", "integer code preserved by SDK", "nonempty message", "errors preserved by SDK"],
+    "source": "spec/tradeplex-v1.json: AccountList responses.401"
+  },
+  {
+    "id": "MissingIdempotencyKey",
+    "operations": "conformance-cases.json: idempotencyRequired=true",
+    "status": 400,
+    "schema": "ObjectResPonse",
+    "wireRule": "Remove SDK-generated Idempotency-Key immediately before transport; assert it is absent",
+    "source": "spec operation summaries and responses.400; FINC FC.Api ApiWriteIdempotencyFilter returns BadRequest for an absent header"
+  },
+  {
+    "id": "WrongTradingPin",
+    "operation": "FtrdState",
+    "status": null,
+    "schema": "ObjectResPonse",
+    "gap": "API-key calls bypass the Trading PIN (FtrdSettings/FtrdPairMode/FtrdPairRules summaries and CmdApiFxsAcctPatch description). OpenAPI specifies no session authentication or PIN-specific HTTP status/error code. A key-only wrong-PIN refusal assertion would be false. FinQuest's member-JWT harness supports a fresh PIN-enabled session fixture for this check."
+  }
+]
