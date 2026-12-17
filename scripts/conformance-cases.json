@@ -3,9 +3,9 @@
     "method": "GET",
     "path": "/v1/fxs/accounts",
     "id": "AccountList",
-    "response": "DtoMemberAccountResPaged",
+    "response": "DtoMemberAccountRowResPaged",
     "group": "read-only",
-    "responseSchema": "DtoMemberAccountResPaged",
+    "responseSchema": "DtoMemberAccountRowResPaged",
     "requestSchema": null,
     "idempotencyRequired": false
   },
@@ -796,6 +796,26 @@
     "response": "DtoFxsOrdrIReadOnlyListResPonse",
     "group": "read-only",
     "responseSchema": "DtoFxsOrdrIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/identities",
+    "id": "AccountIdentityList",
+    "response": "DtoMemberAccountIdentityIReadOnlyListResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountIdentityIReadOnlyListResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/accounts/overview",
+    "id": "AccountOverview",
+    "response": "DtoMemberAccountOverviewResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberAccountOverviewResPonse",
     "requestSchema": null,
     "idempotencyRequired": false
   }

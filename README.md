@@ -41,7 +41,7 @@ hand-written and checked against all spec operations by tests. See spec/README.m
 for the pinned shared-core drift policy. No FinClient dependency is installed.
 ## TradePlexClient conformance (TP640 / TP593 P4)
 
-The shared `scripts/conformance-cases.json` contains **80 operation cases: 43 READ-ONLY and 37 WRITE**.
+The shared `scripts/conformance-cases.json` contains **82 operation cases: 45 READ-ONLY and 37 WRITE**.
 `scripts/conformance.py` executes the same cases through .NET, TypeScript, or Python's actual public SDK methods.
 Native adapters discover their methods against that inventory; they do not replace SDK calls with raw HTTP.
 Raw replies are checked recursively against the OpenAPI source of the generated types (properties, arrays, enums,
@@ -111,7 +111,7 @@ status/code/errors by the SDK. Adapters strip the SDK's automatically generated 
 or a PIN-specific status/code. The runner prints this gap, not a fabricated pass. FinQuest's JWT harness accepts
 wrong-PIN fixtures on a fresh PIN-enabled member session, plus missing-key 409 and missing-idempotency fixtures.
 
-CI runs all 80 synthetic cases in every language. It also runs a short, seven-operation READ-ONLY subset and bad-key
+CI runs all 82 synthetic cases in every language. It also runs a short, seven-operation READ-ONLY subset and bad-key
 check in all three when repository secrets `TRADEPLEX_BASE_URL`, `TRADEPLEX_API_KEY`, `TRADEPLEX_DEMO_ACNO` exist;
 otherwise each reports SKIP. CI never runs WRITE and needs no additional secrets. No secrets were added by TP640.
 

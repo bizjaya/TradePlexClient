@@ -63,7 +63,7 @@ public sealed class SpecConformanceTests
             Assert.NotNull(handler.Seen);
         }
         Assert.Equal(ops.Select(o => o.Verb + " " + o.Path).OrderBy(s => s), covered.OrderBy(s => s));
-        Assert.Equal(80, covered.Count);
+        Assert.Equal(82, covered.Count);
     }
 
     static string? Ref(JsonElement schema) => schema.TryGetProperty("$ref", out var r) ? r.GetString()!.Split('/').Last()

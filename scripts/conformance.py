@@ -133,11 +133,11 @@ def python_inventory():
 
 
 def check_inventory():
-    assert len(CASES) == len(OPS) == 80
+    assert len(CASES) == len(OPS) == 82
     assert {c["id"] for c in CASES} == set(OPS) == set(python_inventory())
     for c in CASES:
         assert c["group"] == ("read-only" if c["method"] == "GET" else "write")
-    print("PASS inventory: 80 public operations")
+    print("PASS inventory: 82 public operations")
 
 
 class PythonAdapter:

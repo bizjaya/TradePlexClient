@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.26.0 (2026-12-17)
+
+- BREAKING: GET /v1/fxs/accounts now returns DtoMemberAccountRow: account identity, lifecycle, balances, open P&L and counts, modes and sharing. Orders, runtime legs, symbol specs and terminal/broker internals require the single-account detail or their own reads.
+- New GET /v1/fxs/accounts/identities: one light identity read for pickers and scope counts in all three SDKs.
+- New GET /v1/fxs/accounts/overview: projected account summaries and the ten recent orders.
+- Pair list responses retain the full pair, including settings, Values, behaviour and projected list facts (Enabled, Digits, OpenTradeCount, AccountModes). They omit only PairLog, AIMisc and AIMeta arrays; selected pair detail keeps those arrays. Paged live orders include CloseQueued.
+
 ## 0.25.0 (2026-12-15)
 
 - Add AMode.BNDD = 11, the bounded ladder: at most three equal-lot trades per side in one group, demo accounts only, requiring EA 2.54. Existing method numbers, including MART = 10, are unchanged.

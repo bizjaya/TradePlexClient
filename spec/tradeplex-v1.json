@@ -16,7 +16,7 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "List the key owner's accounts, each with its terminal, broker server and latest state.",
+        "summary": "Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail.",
         "operationId": "AccountList",
         "parameters": [
           {
@@ -99,6 +99,34 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "demo",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "platform",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "shared",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -167,7 +195,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/DtoMemberAccountResPaged"
+                  "$ref": "#/components/schemas/DtoMemberAccountRowResPaged"
                 }
               }
             }
@@ -280,6 +308,177 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DtoFleetAccountResPonse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fxs/accounts/identities": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Accessible account identities for pickers and scope counts, without trading state or catalogues.",
+        "operationId": "AccountIdentityList",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoMemberAccountIdentityIReadOnlyListResPonse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/fxs/accounts/overview": {
+      "get": {
+        "tags": [
+          "Accounts"
+        ],
+        "summary": "Overview account summaries and the ten newest projected orders in the selected environment.",
+        "operationId": "AccountOverview",
+        "parameters": [
+          {
+            "name": "demo",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoMemberAccountOverviewResPonse"
                 }
               }
             }
@@ -576,7 +775,7 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Remove this account: stop and delete its terminal, forget its broker password and free its seat.\r\n            If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.\r\n            If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.\r\n            Sharing ends in both cases. An account waiting for approval can be removed too.\r\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\r\n            required; a retry with the same key returns the same operation id. Needs\r\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
+        "summary": "Remove this account: stop and delete its terminal, forget its broker password and free its seat.\n            If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.\n            If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.\n            Sharing ends in both cases. An account waiting for approval can be removed too.\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\n            required; a retry with the same key returns the same operation id. Needs\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
         "operationId": "AccountRemove",
         "parameters": [
           {
@@ -2561,7 +2760,7 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "The account's symbols (pairs), each with its BUY and SELL books and settings.",
+        "summary": "The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "AccountPairs",
         "parameters": [
           {
@@ -3167,7 +3366,7 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "Lists the pairs across the caller's accounts.",
+        "summary": "Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "Pairs",
         "parameters": [
           {
@@ -9502,7 +9701,7 @@
           "BNDD"
         ],
         "type": "string",
-        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). Numbers match both FINC EAs (2.50). MART (10) is the spot lanes' method: it is\n            here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends\n            it, and every write that names it is refused (FxsAModeRules.MartRefusal). BNDD (11): bounded ladder of three equal-lot trades per side in one group, demo only, EA 2.54 or later.",
+        "description": "A side's money method: WDCA (DCA whole side), GDCA (DCA per group), GRID (detached grid), CONT (contra offset), FIXD\n            (fixed risk/reward), COPY (Telegram signal copy), STRA (straddle), DYNM (dynamic pincer, demo accounts only), or HOOK\n            (a TradingView source opens the side's trades). BNDD (11) is the demo-only bounded ladder (EA 2.54): at most three equal-lot\n            trades per side in one group. Numbers match both FINC EAs. MART (10) is FinQuest's spot method, carried\n            here only so TradePlexClient's enums match the spec TradePlex generates (TP624 Q633-A); TradePlex never offers, stores or sends\n            it, and every write that names it is refused (FxsAModeRules.MartRefusal).",
         "x-enum-values": [
           0,
           1,
@@ -12052,6 +12251,14 @@
           "SPENDING": {
             "$ref": "#/components/schemas/AMode"
           },
+          "BWAITTURN": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "SWAITTURN": {
+            "type": "boolean",
+            "nullable": true
+          },
           "REBAL": {
             "type": "boolean",
             "nullable": true
@@ -13437,6 +13644,16 @@
           "Posture": {
             "$ref": "#/components/schemas/FtrdPosture"
           },
+          "PostureLabel": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
+          "PostureEffect": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          },
           "PostureWhy": {
             "type": "string",
             "nullable": true
@@ -13704,6 +13921,12 @@
           "BuyBehaviour": {
             "$ref": "#/components/schemas/FxsFtrdSideState"
           },
+          "BuyBadge": {
+            "$ref": "#/components/schemas/DtoFtrdSideBehaviour"
+          },
+          "SellBadge": {
+            "$ref": "#/components/schemas/DtoFtrdSideBehaviour"
+          },
           "SellBehaviour": {
             "$ref": "#/components/schemas/FxsFtrdSideState"
           },
@@ -13946,6 +14169,28 @@
           },
           "Mode": {
             "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFtrdSideBehaviour": {
+        "type": "object",
+        "properties": {
+          "BMode": {
+            "$ref": "#/components/schemas/BMode"
+          },
+          "Label": {
+            "type": "string",
+            "nullable": true
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Since": {
+            "type": "string",
+            "format": "date-time",
             "nullable": true
           }
         },
@@ -15453,6 +15698,10 @@
             "format": "int32",
             "nullable": true
           },
+          "CloseQueued": {
+            "type": "boolean",
+            "description": "A close/cancel already waits for this ticket. Calculated for the paged member book."
+          },
           "SLP": {
             "type": "number",
             "format": "double"
@@ -15833,6 +16082,10 @@
             "format": "int32",
             "nullable": true
           },
+          "CloseQueued": {
+            "type": "boolean",
+            "description": "A close/cancel already waits for this ticket. Calculated for the paged member book."
+          },
           "SLP": {
             "type": "number",
             "format": "double"
@@ -16144,6 +16397,26 @@
       "DtoFxsPair": {
         "type": "object",
         "properties": {
+          "AccountModes": {
+            "$ref": "#/components/schemas/DtoPairAccountModes"
+          },
+          "Enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "Digits": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "OpenTradeCount": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "Reading": {
+            "$ref": "#/components/schemas/DtoPairReading"
+          },
           "NewsSettings": {
             "$ref": "#/components/schemas/FxsNewsSettings"
           },
@@ -16702,7 +16975,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Wire DTO for a trading pair; it intentionally has no BSON attributes or extra-elements bag."
+        "description": "Full trading pair with settings, values, behaviour and projected list facts. List reads omit only\n            PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag."
       },
       "DtoFxsPairResPaged": {
         "type": "object",
@@ -17370,6 +17643,9 @@
             "type": "boolean"
           },
           "PinSkipped": {
+            "type": "boolean"
+          },
+          "HasTrPin": {
             "type": "boolean"
           },
           "MARGIN_CCY": {
@@ -18625,6 +18901,14 @@
           "SPENDING": {
             "$ref": "#/components/schemas/AMode"
           },
+          "BWAITTURN": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "SWAITTURN": {
+            "type": "boolean",
+            "nullable": true
+          },
           "REBAL": {
             "type": "boolean",
             "nullable": true
@@ -19039,13 +19323,279 @@
         },
         "additionalProperties": false
       },
-      "DtoMemberAccountResPaged": {
+      "DtoMemberAccountBroker": {
+        "type": "object",
+        "properties": {
+          "Name": {
+            "type": "string",
+            "nullable": true
+          },
+          "BrokerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Environment": {
+            "$ref": "#/components/schemas/BrokerServerEnvironment"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountFleet": {
+        "type": "object",
+        "properties": {
+          "Account": {
+            "$ref": "#/components/schemas/DtoMemberAccountKey"
+          },
+          "Terminal": {
+            "$ref": "#/components/schemas/DtoMemberAccountTerminal"
+          },
+          "BrokerServer": {
+            "$ref": "#/components/schemas/DtoMemberAccountBroker"
+          },
+          "AccountName": {
+            "type": "string",
+            "nullable": true
+          },
+          "RemoveFailed": {
+            "type": "boolean"
+          },
+          "RemoveFailure": {
+            "type": "string",
+            "nullable": true
+          },
+          "HasTraded": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "Shared": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountIdentity": {
+        "type": "object",
+        "properties": {
+          "LiveOrderCount": {
+            "type": "integer",
+            "description": "Live Trades tab count, reduced in MongoDB; no order rows ride this identity.",
+            "format": "int32"
+          },
+          "Fleet": {
+            "$ref": "#/components/schemas/DtoMemberAccountFleet"
+          },
+          "ShareRole": {
+            "$ref": "#/components/schemas/FxsShareRole"
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountIdentityIReadOnlyListResPonse": {
         "type": "object",
         "properties": {
           "data": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/DtoMemberAccount"
+              "$ref": "#/components/schemas/DtoMemberAccountIdentity"
+            },
+            "nullable": true
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountKey": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string",
+            "nullable": true
+          },
+          "ACNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "USNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Platform": {
+            "type": "string",
+            "nullable": true
+          },
+          "Login": {
+            "type": "string",
+            "nullable": true
+          },
+          "DesiredState": {
+            "$ref": "#/components/schemas/DesiredTermState"
+          },
+          "Kind": {
+            "$ref": "#/components/schemas/TermAccountKind"
+          },
+          "ExpiresAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Approved": {
+            "type": "boolean"
+          },
+          "ExternalRef": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountOverview": {
+        "type": "object",
+        "properties": {
+          "Accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoMemberAccountRow"
+            },
+            "nullable": true
+          },
+          "RecentOrders": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsOrdr"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountOverviewResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoMemberAccountOverview"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoMemberAccount"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountRow": {
+        "type": "object",
+        "properties": {
+          "Fleet": {
+            "$ref": "#/components/schemas/DtoMemberAccountFleet"
+          },
+          "State": {
+            "$ref": "#/components/schemas/DtoMemberAccountTotals"
+          },
+          "Ftrd": {
+            "$ref": "#/components/schemas/DtoMemberFtrdSummary"
+          },
+          "ShareRole": {
+            "$ref": "#/components/schemas/FxsShareRole"
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "Shares": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoMemberShare"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Public account list contract. Runtime legs, orders, catalogues and host internals belong to detail reads."
+      },
+      "DtoMemberAccountRowResPaged": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoMemberAccountRow"
             },
             "nullable": true
           },
@@ -19084,33 +19634,112 @@
         },
         "additionalProperties": false
       },
-      "DtoMemberAccountResPonse": {
+      "DtoMemberAccountSnapshot": {
         "type": "object",
         "properties": {
-          "data": {
-            "$ref": "#/components/schemas/DtoMemberAccount"
+          "At": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           },
-          "code": {
+          "Balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "Equity": {
+            "type": "number",
+            "format": "double"
+          },
+          "FreeMargin": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountTerminal": {
+        "type": "object",
+        "properties": {
+          "ObservedState": {
+            "$ref": "#/components/schemas/ObservedTermState"
+          },
+          "ConnectionState": {
+            "$ref": "#/components/schemas/TerminalConnectionState"
+          },
+          "LastHeartbeatAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "BrokerConnected": {
+            "type": "boolean"
+          },
+          "BrokerDisconnectedSinceAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "EaVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "Health": {
+            "type": "string",
+            "nullable": true
+          },
+          "LastSyncAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberAccountTotals": {
+        "type": "object",
+        "properties": {
+          "ACNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ISNO": {
             "type": "integer",
             "format": "int32"
           },
-          "isOk": {
-            "type": "boolean",
-            "readOnly": true
-          },
-          "message": {
+          "MARGIN_CCY": {
             "type": "string",
             "nullable": true
           },
-          "errors": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
+          "Virtual": {
+            "type": "boolean"
+          },
+          "Snapshot": {
+            "$ref": "#/components/schemas/DtoMemberAccountSnapshot"
+          },
+          "OpenProfit": {
+            "type": "number",
+            "format": "double"
+          },
+          "EnabledPairCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "OpenCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PendingCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "LastPingMs": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           },
-          "chksum": {
-            "type": "string",
+          "AvgLatencyMs": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         },
@@ -19333,6 +19962,24 @@
         },
         "additionalProperties": false
       },
+      "DtoPairAccountModes": {
+        "type": "object",
+        "properties": {
+          "EntryMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "DcaMode": {
+            "type": "string",
+            "nullable": true
+          },
+          "SignalMode": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoPairInstrumentCandidate": {
         "type": "object",
         "properties": {
@@ -19414,6 +20061,51 @@
           }
         },
         "additionalProperties": false
+      },
+      "DtoPairReading": {
+        "type": "object",
+        "properties": {
+          "Instrument": {
+            "type": "string",
+            "nullable": true
+          },
+          "TvdCode": {
+            "type": "string",
+            "nullable": true
+          },
+          "AltSym": {
+            "type": "string",
+            "nullable": true
+          },
+          "Signal": {
+            "$ref": "#/components/schemas/Signal"
+          },
+          "Trend": {
+            "$ref": "#/components/schemas/Trend"
+          },
+          "Confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "Score": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "Fresh": {
+            "type": "boolean"
+          },
+          "AsOf": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "Status": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Compact member signal from FinGraph's stored fxs reading."
       },
       "DtoShelfSignal": {
         "type": "object",
@@ -20958,10 +21650,59 @@
           },
           "CPI": {
             "type": "boolean"
+          },
+          "CLAIMS": {
+            "type": "boolean"
+          },
+          "PPI": {
+            "type": "boolean"
+          },
+          "RETAIL": {
+            "type": "boolean"
+          },
+          "PCE": {
+            "type": "boolean"
+          },
+          "GDP": {
+            "type": "boolean"
+          },
+          "RATE": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
         "description": "The complete immutable plan copied onto one ARM instruction."
+      },
+      "FxsNewsCalendarCheck": {
+        "type": "object",
+        "properties": {
+          "CheckedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Mt5Utc": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "FxStreetUtc": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "OccurrenceKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "Agrees": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Evidence captured at one of Q589-A's two checkpoints, never backfilled."
       },
       "FxsNewsCycle": {
         "type": "object",
@@ -20988,6 +21729,19 @@
           "Reason": {
             "type": "string",
             "nullable": true
+          },
+          "ReleaseId": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Automatic": {
+            "type": "boolean"
+          },
+          "DayBefore": {
+            "$ref": "#/components/schemas/FxsNewsCalendarCheck"
+          },
+          "HourBefore": {
+            "$ref": "#/components/schemas/FxsNewsCalendarCheck"
           }
         },
         "additionalProperties": false,
@@ -21043,6 +21797,24 @@
             "type": "boolean"
           },
           "CPI": {
+            "type": "boolean"
+          },
+          "CLAIMS": {
+            "type": "boolean"
+          },
+          "PPI": {
+            "type": "boolean"
+          },
+          "RETAIL": {
+            "type": "boolean"
+          },
+          "PCE": {
+            "type": "boolean"
+          },
+          "GDP": {
+            "type": "boolean"
+          },
+          "RATE": {
             "type": "boolean"
           }
         },

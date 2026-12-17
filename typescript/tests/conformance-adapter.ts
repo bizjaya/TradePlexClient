@@ -35,7 +35,7 @@ for (const cls of source.statements.filter(ts.isClassDeclaration)) {
     inventory.set(found[0].id, { resource: cls.name.text.replace("Resource", "").toLowerCase(), method: name, parameters: method.parameters });
   }
 }
-if (inventory.size !== 80) throw new Error("Native inventory must cover all 80 operations");
+if (inventory.size !== 82) throw new Error("Native inventory must cover all 82 operations");
 for await (const line of createInterface({ input: process.stdin })) {
   const out: Record<string, unknown> = {};
   try {
