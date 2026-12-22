@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.27.0 (2026-12-22)
+
+- Add pure .NET TradingView alert parsing, key and intake rules, and per-bot trade limits for TradePlex and FinQuest consumers.
+- TradingView read results identify whether an alert supplied a quantity, a money amount, or no size.
+
 ## 0.26.0 (2026-12-17)
 
 - BREAKING: GET /v1/fxs/accounts now returns DtoMemberAccountRow: account identity, lifecycle, balances, open P&L and counts, modes and sharing. Orders, runtime legs, symbol specs and terminal/broker internals require the single-account detail or their own reads.
