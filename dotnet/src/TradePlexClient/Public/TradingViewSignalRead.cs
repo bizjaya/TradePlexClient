@@ -19,7 +19,10 @@ public sealed class TradingViewSignalRead
     public string Text { get; set; } = "";
     public string SlUnits { get; set; } = "Price";
     public string TpUnits { get; set; } = "Price";
-    /// <summary>NONE, QUANTITY, or MONEY.</summary>
-    public string SizeKind { get; set; } = "NONE";
+    /// <summary>NONE, QUANTITY, or MONEY (<see cref="TradingViewSignalReader.SizeNone"/> and its siblings).</summary>
+    public string SizeKind { get; set; } = TradingViewSignalReader.SizeNone;
+    /// <summary>The alert key the size was read from, in lower case: lot, volume, risk or vol_lots for a quantity; amount,
+    /// cash or vol_dollar for money. Empty when the alert sent no size.</summary>
+    public string SizeKey { get; set; } = "";
     public decimal? Size { get; set; }
 }

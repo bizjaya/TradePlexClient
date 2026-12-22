@@ -7,6 +7,8 @@ public static class TradingViewSignalReader
 {
     public const string KindNotRead = "NOT_READ", KindSignal = "SIGNAL", KindClose = "CLOSE";
     public const string ModeMarket = "Market", ModeLimit = "Limit", ModeStop = "Stop";
+    /// <summary>The <see cref="TradingViewSignalRead.SizeKind"/> values: no size, a quantity (lots, coins or shares) or a money amount.</summary>
+    public const string SizeNone = "NONE", SizeQuantity = "QUANTITY", SizeMoney = "MONEY";
     public static TradingViewSignalRead Read(string text, DateTime receivedAt, long messageId = 1, string legacyStopUnits = "Pips")
     {
         var read = new TradingViewSignalRead { Text = text, DateUtc = receivedAt, MessageId = messageId };
@@ -67,14 +69,14 @@ public static class TradingViewSignalReader
                     {
                         if (equals < 1 || !Add(key, option.Substring(equals + 1).Trim())) return No("A PineConnector option is malformed or repeated.");
                     }
-                    else if (lower is "vol_dollar" or "vol_pct_bal_loss" or "vol_pct_eq_loss" or "vol_pct_bal_margin") ignored.Add(key);
+                    else if (lower is "vol_pct_bal_loss" or "vol_pct_eq_loss" or "vol_pct_bal_margin") ignored.Add(key);
                     else unsupported.Add(key);
                 }
             }
             string Get(params string[] names) => names.Select(n => fields.ContainsKey(n) ? fields[n] : null).FirstOrDefault(v => !string.IsNullOrWhiteSpace(v))?.Trim() ?? "";
             foreach (var key in fields.Keys)
                 if (key.ToLowerInvariant() is not ("format" or "symbol" or "ticker" or "direction" or "side" or "action" or "mode" or "type" or "entry" or "price" or "sl" or "lot" or "volume" or "tp" or "tp1" or "tp2" or "tp3" or "tp4" or "tp5" or "time" or "id" or "sl_pips" or "sl_price" or "sl_pct" or "tp_pips" or "tp_price" or "tp_pct" or "amount" or "cash") && !(pine && (key.ToLowerInvariant() is "risk" or "vol_lots" or "vol_dollar"))) unsupported.Add(key);
-            read.Note = ignored.Count == 0 ? "" : "Not used: " + Names(ignored) + ".";
+            read.Note = ignored.Count == 0 ? "" : "Not used: " + Names(ignored) + ". Percent sizing is not used; the bot's own size settings apply.";
             if (unsupported.Count > 0)
             {
                 var names = Names(unsupported);
@@ -112,10 +114,14 @@ public static class TradingViewSignalReader
             }
             var quantityKeys = (pine ? new[] { "risk", "vol_lots" } : new[] { "lot", "volume" }).Where(fields.ContainsKey).ToArray();
             var moneyKeys = new[] { "amount", "cash", "vol_dollar" }.Where(fields.ContainsKey).ToArray();
-            if (quantityKeys.Length + moneyKeys.Length > 1) return No("Use only one alert size field.");
-            if (quantityKeys.Length == 1) { read.SizeKind = "QUANTITY"; read.Size = Price(Get(quantityKeys)); }
-            if (moneyKeys.Length == 1) { read.SizeKind = "MONEY"; read.Size = Price(Get(moneyKeys)); }
-            if ((quantityKeys.Length + moneyKeys.Length) > 0 && read.Size is null) return No("The alert size must be a positive number.");
+            var sizeKeys = quantityKeys.Concat(moneyKeys).ToArray();
+            // Stricter than before 0.27.0: a lot with a money amount, or a size that is not a positive number, refuses the whole alert.
+            if (sizeKeys.Length > 1) return No("Use only one alert size field.");
+            if (sizeKeys.Length == 1)
+            {
+                if (Price(Get(sizeKeys)) is not { } size) return No("The alert size must be a positive number.");
+                read.Size = size; read.SizeKey = sizeKeys[0]; read.SizeKind = quantityKeys.Length == 1 ? SizeQuantity : SizeMoney;
+            }
             read.EntryFrom = Price(Get("entry", "price"));
             (decimal? Value, string Units) Stop(string prefix)
             {
@@ -139,10 +145,18 @@ public static class TradingViewSignalReader
         catch (Exception ex) when (ex is FormatException or ArgumentOutOfRangeException) { return No(ex is FormatException ? ex.Message : "The alert time is outside the supported range."); }
     }
 
-    private static bool LevelProblem(string side, decimal? entry, decimal? sl, IEnumerable<decimal> tps)
+    /// <summary>True when the SL or a TP sits on the wrong side. With an entry, the SL and every TP are checked against it;
+    /// with no entry (a market alert), every TP is checked against the SL. TradePlex's Telegram reader has the same rule.</summary>
+    private static bool LevelProblem(string side, decimal? entry, decimal? sl, IReadOnlyList<decimal> tps)
     {
-        if (entry is not { } e) return false;
-        return sl is { } stop && (side == "BUY" ? stop >= e : stop <= e)
-            || tps.Any(tp => side == "BUY" ? tp <= e : tp >= e);
+        var buy = side == "BUY";
+        if (entry is > 0)
+        {
+            var e = entry.Value;
+            return sl is > 0 && (buy ? sl >= e : sl <= e) || tps.Any(tp => buy ? tp <= e : tp >= e);
+        }
+        if (sl is not > 0) return false; // Nothing to check against: a missing SL is left to the route (the caller skips this case).
+        var stop = sl.Value;
+        return tps.Any(tp => buy ? tp <= stop : tp >= stop);
     }
 }
