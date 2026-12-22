@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.27.0 (2026-12-22)
+
+- Add pure .NET TradingView alert parsing, key and intake rules, and per-bot trade limits for TradePlex and FinQuest consumers.
+- TradingView read results identify whether an alert supplied a quantity, a money amount, or no size (`SizeKind`, with the
+  `TradingViewSignalReader.SizeNone` / `SizeQuantity` / `SizeMoney` constants), and the alert key the size came from
+  (`SizeKey`: lot, volume, risk or vol_lots; amount, cash or vol_dollar), so a host never has to parse the alert text.
+- Stricter sizing than TradePlex's own reader before this release: an alert with two size fields (for example a lot and an
+  amount) or a size that is not a positive number (`amount: 0`, `amount: abc`) is not read, and no trade opens.
+- The SL and TP level rule matches TradePlex's Telegram reader: with an entry, the SL and every TP are checked against it;
+  a market alert with no entry has its TPs checked against its SL (a BUY whose TP is not above its SL is not read).
+- The reader, key rules and limits ship with their own .NET tests (the TP618 cases).
+
 ## 0.26.0 (2026-12-17)
 
 - BREAKING: GET /v1/fxs/accounts now returns DtoMemberAccountRow: account identity, lifecycle, balances, open P&L and counts, modes and sharing. Orders, runtime legs, symbol specs and terminal/broker internals require the single-account detail or their own reads.
