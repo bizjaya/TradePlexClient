@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace FC.Com.Services;
+namespace TradePlex;
 
 /// <summary>The two limits on an individual TradingView bot; Telegram routes do not use them.</summary>
 public static class TradingViewBotLimits
