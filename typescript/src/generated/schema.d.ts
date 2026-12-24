@@ -1524,6 +1524,12 @@ export interface components {
          *                 priced now. Returns at once with the ask (QUEUED); the runner answers it.
          */
         CmdFadvAskMake: {
+            /** @description Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols. */
+            NewBot?: boolean;
+            /** @description Apply the answer automatically after all accept checks pass. */
+            AutoAccept?: boolean;
+            /** @description Trading PIN required for AutoAccept; checked at Send, never stored or logged. */
+            TrPin?: string | null;
             SourceApp?: components["schemas"]["FadvSourceApp"];
             /** Format: int64 */
             ACNO?: number;
@@ -1534,12 +1540,19 @@ export interface components {
             /** @description Keep this selection for scheduled asks (stored as Fadv.ExcludedSymbols, the pairs left out). */
             SaveSelection?: boolean;
             Depth?: components["schemas"]["FadvDepth"];
+            /**
+             * Format: double
+             * @description TP647: a Let AI choose plan's RS level (PLAN only); must match the preview's when a PreviewId is given.
+             */
+            RssLevel?: number | null;
         };
         /**
          * @description Decide individual pair and account changes, or cancel a QUEUED ask. Anything accepted needs the Trading
          *                 PIN (on the member routes); a change left out of Changes stays undecided.
          */
         CmdFadvAskPtch: {
+            /** @description Accept every undecided change of the answer; requires the Trading PIN. */
+            AcceptAll?: boolean;
             /** Format: int64 */
             ACNO?: number;
             AskId?: string | null;
@@ -1556,6 +1569,7 @@ export interface components {
         };
         /** @description Save the account's PlexAdvisor settings. */
         CmdFadvStgEdit: {
+            ResumeDeep?: boolean;
             /** Format: int64 */
             ACNO?: number;
             Settings?: components["schemas"]["DtoFadvStg"];
@@ -1701,18 +1715,6 @@ export interface components {
             SADDCAP?: number | null;
             BTRAIL?: boolean | null;
             STRAIL?: boolean | null;
-            /**
-             * Format: double
-             * @description The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance the SL
-             *                 then trails by (BETDP / SETDP). No TP, no early trail.
-             */
-            BETAP?: number | null;
-            /** Format: double */
-            SETAP?: number | null;
-            /** Format: double */
-            BETDP?: number | null;
-            /** Format: double */
-            SETDP?: number | null;
             /**
              * @description TP624 (Q637-A): break-even per side: the switch (BBE / SBE) and where it starts (BBEP / SBEP, % of price beyond
              *                 the set's average; 0 = one SL distance from the trade's own SL). Not on Straddle or Contra Offset.
@@ -2200,6 +2202,9 @@ export interface components {
             /** Format: int64 */
             FailureCount?: number;
             NoSymbolMatchPattern?: string | null;
+            Source?: string | null;
+            FinderSnapshotNodeId?: string | null;
+            FinderSnapshotSha256?: string | null;
             /** Format: date-time */
             NoSymbolMatchAt?: string | null;
         };
@@ -2275,7 +2280,10 @@ export interface components {
             /** Format: int32 */
             SYNCSECS?: number | null;
             CONF?: boolean | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Effective DCA target cooldown (DCATGMINS), in minutes; FINC resolves it from DCACooloffMins for sync and does not store it in the account settings block (FINQ-FINC-EA-LOGIC.md §7.1).
+             */
             DCATGMINS?: number | null;
         };
         /** @description Wire twin of pair settings. This type deliberately has no BSON attributes. */
@@ -2332,18 +2340,6 @@ export interface components {
             BADDCAP?: number | null;
             /** Format: double */
             SADDCAP?: number | null;
-            /**
-             * Format: double
-             * @description The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
-             *                 as a % of price. The sync sends them only to EA version 2.44 or later.
-             */
-            BETAP?: number | null;
-            /** Format: double */
-            SETAP?: number | null;
-            /** Format: double */
-            BETDP?: number | null;
-            /** Format: double */
-            SETDP?: number | null;
             /**
              * @description TP624 (Q637-A): break-even per side, the switch and where it starts (% of price beyond the set's average); the sync
              *                 sends them to EA 2.50 or later only (FxsBreakEven.Wire).
@@ -2419,6 +2415,11 @@ export interface components {
             ACNO?: number;
             Kind?: string | null;
             Depth?: components["schemas"]["FadvDepth"];
+            /**
+             * Format: double
+             * @description TP647: the RS level the plan was built for (a Let AI choose plan only); Send keeps it.
+             */
+            RssLevel?: number | null;
             Syms?: string[] | null;
             /**
              * Format: int32
@@ -2458,6 +2459,7 @@ export interface components {
          *                 deep review is priced by its size; a Let AI choose plan has its own fixed price.
          */
         DtoFadvCharge: {
+            Payer?: string | null;
             Depth?: components["schemas"]["FadvDepth"];
             Basis?: components["schemas"]["FadvChargeBasis"];
             /** Format: double */
@@ -2627,6 +2629,13 @@ export interface components {
          *                 day's count, the pairs to tick, the running ask and the newest answer.
          */
         DtoFadvState: {
+            /**
+             * Format: double
+             * @description Flat plan price from the FADV_PLAN credit action.
+             */
+            PlanCredits?: number;
+            /** @description The member's own model key pays, so a plan charges zero AI credits. */
+            OwnKey?: boolean;
             /** Format: int64 */
             ACNO?: number;
             Login?: string | null;
@@ -2695,6 +2704,10 @@ export interface components {
          *                 taken from it.
          */
         DtoFadvStg: {
+            /** Format: int32 */
+            UnreadDeepExpiries?: number;
+            /** Format: date-time */
+            DeepPausedAt?: string | null;
             Enabled?: boolean;
             /** @description When the day's included ask runs, UTC, HH:mm. */
             AdviceTime?: string | null;
@@ -2780,6 +2793,10 @@ export interface components {
             /** Format: double */
             AvgLatencyMs?: number | null;
             MemberEmail?: string | null;
+            MemberName?: string | null;
+            /** Format: date-time */
+            AddedAt?: string | null;
+            ApprovalSeat?: components["schemas"]["DtoSeat"];
             /** @description The name on the MT4/MT5 account, as the EA reports it; null until the first sync. */
             AccountName?: string | null;
             OperationId?: string | null;
@@ -3243,6 +3260,8 @@ export interface components {
             TradedSymbols?: string[] | null;
             /** @description Symbols the operator or member enabled for this account (quotes stream every sync). */
             EnabledSymbols?: string[] | null;
+            PairRemovals?: components["schemas"]["DtoFxsPairRemoval"][] | null;
+            SymbolHoldings?: components["schemas"]["DtoFxsSymbolHolding"][] | null;
             /** @description Every symbol the broker offers, as the terminal last reported it. */
             AllSymbols?: string[] | null;
             /**
@@ -3495,6 +3514,29 @@ export interface components {
          *                 the wire.
          */
         DtoFxsFadvAsk: {
+            /** @description Sent from New bot's express Let AI choose plan. */
+            NewBot?: boolean;
+            /** @description Pairs this express ask added with PlexTrader off. */
+            AddedSyms?: string[] | null;
+            /** @description Accept automatically after every accept check passes. */
+            AutoAccept?: boolean;
+            /** @description This accept started the account PlexTrader switch. */
+            FtrdStarted?: boolean;
+            /** @description Why PlexTrader did not start after the answer and RS level were applied. */
+            FtrdStartNote?: string | null;
+            /** @description The account PlexTrader switch before accept, restored by Undo. */
+            FtrdStateBefore?: string | null;
+            /**
+             * Format: date-time
+             * @description When cleanup checked and removed eligible pairs added by this ask.
+             */
+            PairsRemovedAt?: string | null;
+            /**
+             * Format: double
+             * @description The account's current member-chosen level, for the consent line before applying a plan.
+             */
+            AccountRssLevel?: number;
+            Payer?: string | null;
             SourceApp?: components["schemas"]["FadvSourceApp"];
             SourceApp_?: components["schemas"]["FadvSourceApp"];
             /** @description The account's terminal login, alongside ACNO, so notices need no account fetch. */
@@ -3530,6 +3572,18 @@ export interface components {
             FinApiJobId?: string | null;
             Note?: string | null;
             TriggerSym?: string | null;
+            /** Format: double */
+            TargetRssLevel?: number | null;
+            /**
+             * Format: double
+             * @description The member's own RS level before this plan was first accepted; null if it did not move the dial.
+             */
+            RssLevelBefore?: number | null;
+            /**
+             * Format: date-time
+             * @description The dial move made by this accept. Undo keeps any subsequent member choice, even a move away and back.
+             */
+            RssAppliedAt?: string | null;
             /** Format: date-time */
             DecidedAt?: string | null;
             DecidedBy?: string | null;
@@ -3583,7 +3637,7 @@ export interface components {
             CanCancel?: boolean;
             /** @description This is the answer Undo reverts: the account's last applied answer. */
             CanUndo?: boolean;
-            /** @description A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept. */
+            /** @description A loss alert can be set. False: a CATSTOP proposal is shown only, with no Accept. */
             CatStopReady?: boolean;
             /**
              * Format: int32
@@ -3684,6 +3738,12 @@ export interface components {
             ExitTSNotch?: number | null;
             ExitTSArmed?: boolean | null;
             ExitTSOnSLField?: boolean | null;
+            /** Format: double */
+            ExitBELevel?: number | null;
+            /** Format: date-time */
+            ExitBEAt?: string | null;
+            ExitBEKind?: components["schemas"]["FxsBeKind"];
+            ExitSLWhy?: components["schemas"]["FxsCloseReason"];
             /** Format: int32 */
             ExitErr?: number | null;
             ExitFix?: boolean | null;
@@ -3818,6 +3878,12 @@ export interface components {
             ExitTSNotch?: number | null;
             ExitTSArmed?: boolean | null;
             ExitTSOnSLField?: boolean | null;
+            /** Format: double */
+            ExitBELevel?: number | null;
+            /** Format: date-time */
+            ExitBEAt?: string | null;
+            ExitBEKind?: components["schemas"]["FxsBeKind"];
+            ExitSLWhy?: components["schemas"]["FxsCloseReason"];
             /** Format: int32 */
             ExitErr?: number | null;
             ExitFix?: boolean | null;
@@ -3899,12 +3965,15 @@ export interface components {
          *                 PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag.
          */
         DtoFxsPair: {
+            Removing?: boolean;
+            RemovalBlocker?: string | null;
             AccountModes?: components["schemas"]["DtoPairAccountModes"];
             Enabled?: boolean | null;
             /** Format: int32 */
             Digits?: number | null;
             /** Format: int32 */
             OpenTradeCount?: number | null;
+            PoolReading?: components["schemas"]["DtoPlexReading"];
             Reading?: components["schemas"]["DtoPairReading"];
             NewsSettings?: components["schemas"]["FxsNewsSettings"];
             NewsCycle?: components["schemas"]["FxsNewsCycle"];
@@ -4121,6 +4190,21 @@ export interface components {
             /** Format: date-time */
             SyncMkAt?: string | null;
         };
+        DtoFxsPairRemoval: {
+            Symbol?: string | null;
+            /** Format: date-time */
+            Since?: string;
+            By?: string | null;
+            /** Format: int32 */
+            OpenTrades?: number;
+            /** Format: int32 */
+            PendingOrders?: number;
+            /** Format: int32 */
+            PendingToCancel?: number;
+            RemovalBlocker?: string | null;
+            /** Format: int32 */
+            WaitingOrders?: number;
+        };
         DtoFxsPairResPaged: {
             data?: components["schemas"]["DtoFxsPair"][] | null;
             paging?: components["schemas"]["ResPage"];
@@ -4298,6 +4382,12 @@ export interface components {
             ExitTSNotch?: number | null;
             ExitTSArmed?: boolean | null;
             ExitTSOnSLField?: boolean | null;
+            /** Format: double */
+            ExitBELevel?: number | null;
+            /** Format: date-time */
+            ExitBEAt?: string | null;
+            ExitBEKind?: components["schemas"]["FxsBeKind"];
+            ExitSLWhy?: components["schemas"]["FxsCloseReason"];
             OwnExits?: boolean;
             /** Format: date-time */
             ExpiresAt?: string | null;
@@ -4383,6 +4473,12 @@ export interface components {
             ExitTSNotch?: number | null;
             ExitTSArmed?: boolean | null;
             ExitTSOnSLField?: boolean | null;
+            /** Format: double */
+            ExitBELevel?: number | null;
+            /** Format: date-time */
+            ExitBEAt?: string | null;
+            ExitBEKind?: components["schemas"]["FxsBeKind"];
+            ExitSLWhy?: components["schemas"]["FxsCloseReason"];
             OwnExits?: boolean;
             OTY?: components["schemas"]["FxsOrderType"];
             /** Format: date-time */
@@ -4748,10 +4844,6 @@ export interface components {
             STSP?: components["schemas"]["DecRng"];
             BADDCAP?: components["schemas"]["DecRng"];
             SADDCAP?: components["schemas"]["DecRng"];
-            BETAP?: components["schemas"]["DecRng"];
-            SETAP?: components["schemas"]["DecRng"];
-            BETDP?: components["schemas"]["DecRng"];
-            SETDP?: components["schemas"]["DecRng"];
             BBE?: boolean | null;
             SBE?: boolean | null;
             BBEP?: components["schemas"]["DecRng"];
@@ -4826,14 +4918,6 @@ export interface components {
             BADDCAP?: number | null;
             /** Format: double */
             SADDCAP?: number | null;
-            /** Format: double */
-            BETAP?: number | null;
-            /** Format: double */
-            SETAP?: number | null;
-            /** Format: double */
-            BETDP?: number | null;
-            /** Format: double */
-            SETDP?: number | null;
             BBE?: boolean | null;
             SBE?: boolean | null;
             /** Format: double */
@@ -4883,6 +4967,8 @@ export interface components {
             AccountType?: components["schemas"]["DtoFxsAccountType"];
             /** @description Symbols enabled for this account (quotes stream every sync). */
             EnabledSymbols?: string[] | null;
+            PairRemovals?: components["schemas"]["DtoFxsPairRemoval"][] | null;
+            SymbolHoldings?: components["schemas"]["DtoFxsSymbolHolding"][] | null;
             /** @description Every symbol the broker offers, as the terminal last reported it. */
             AllSymbols?: string[] | null;
             Symbols?: components["schemas"]["DtoFxsSymbolSpec"][] | null;
@@ -4895,6 +4981,18 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
             chksum?: string | null;
+        };
+        DtoFxsSymbolHolding: {
+            Symbol?: string | null;
+            /** Format: int32 */
+            OpenTrades?: number;
+            /** Format: int32 */
+            PendingOrders?: number;
+            /** Format: int32 */
+            PendingToCancel?: number;
+            RemovalBlocker?: string | null;
+            /** Format: int32 */
+            WaitingOrders?: number;
         };
         DtoFxsSymbolSpec: {
             Symbol?: string | null;
@@ -5197,6 +5295,85 @@ export interface components {
             AsOf?: string | null;
             Status?: string | null;
         };
+        /** @description Market-only member reading, with no account, member, provider, model, price or usage ledger data. */
+        DtoPlexReading: {
+            SYM6?: string | null;
+            /** Format: int32 */
+            Bull?: number;
+            /** Format: int32 */
+            Bear?: number;
+            /** Format: int32 */
+            None?: number;
+            Reason?: string | null;
+            /** Format: date-time */
+            AsOf?: string;
+            /** Format: date-time */
+            WrittenAt?: string;
+            Fresh?: boolean;
+            SnapshotId?: string | null;
+            History?: components["schemas"]["DtoPlexReadingPoint"][] | null;
+        };
+        DtoPlexReadingPoint: {
+            /** Format: int32 */
+            Bull?: number;
+            /** Format: int32 */
+            Bear?: number;
+            /** Format: int32 */
+            None?: number;
+            Reason?: string | null;
+            /** Format: date-time */
+            At?: string;
+        };
+        DtoSeat: {
+            Id?: string;
+            IdText?: string | null;
+            /** Format: int64 */
+            USNO?: number;
+            OwnerName?: string | null;
+            OwnerEmail?: string | null;
+            UID?: string | null;
+            Kind?: components["schemas"]["SeatKind"];
+            Kind_?: components["schemas"]["SeatKind"];
+            Status?: components["schemas"]["SubStatus"];
+            Status_?: components["schemas"]["SubStatus"];
+            /** Format: uuid */
+            PkgId?: string | null;
+            OrdSN?: string | null;
+            SubSN?: string | null;
+            ProviderSubId?: string | null;
+            /** Format: date-time */
+            CurrentPeriodStart?: string | null;
+            /** Format: date-time */
+            CurrentPeriodEnd?: string | null;
+            CancelAtPeriodEnd?: boolean;
+            /** Format: double */
+            Amount?: number | null;
+            /** Format: int32 */
+            DurNo?: number;
+            Currency?: string | null;
+            TermAccountId?: string | null;
+            /**
+             * Format: int64
+             * @description The ACNO of the account holding this seat, resolved from TermAccountId for the member's screens (their account
+             *                 lists carry the ACNO, not the internal id); 0 when no account holds it or the account is gone.
+             */
+            ACNO?: number;
+            Login?: string | null;
+            /** Format: date-time */
+            EndsAt?: string | null;
+            GrantedBy?: string | null;
+            Note?: string | null;
+            /** Format: date-time */
+            LastEventAt?: string | null;
+            /** Format: date-time */
+            EndingNoticeAt?: string | null;
+            /**
+             * Format: date-time
+             * @description TP571 Q170-B: when this seat's plan credits next renew (or end): the end of its current billing month. Null for a
+             *                 seat that is not an active paid seat with a period.
+             */
+            CreditsResetAt?: string | null;
+        };
         /**
          * @description FinGraph's current FXS reading for one symbol on the member's accounts. The codes are FinGraph's
          *                 (Signal VSS … VSB, Trend VSD … VSU, Confidence None … VHigh), sent as their names.
@@ -5284,6 +5461,8 @@ export interface components {
             RestartCount?: number;
             /** Format: int32 */
             ConsecutiveFailures?: number;
+            /** Format: date-time */
+            BrokerFindWaitingSince?: string | null;
             /** Format: date-time */
             NextRetryAt?: string | null;
             /** Format: date-time */
@@ -5422,6 +5601,8 @@ export interface components {
             Bull?: number;
             /** Format: int32 */
             Bear?: number;
+            /** Format: int32 */
+            None?: number;
             BullBearWhy?: string | null;
             /** Format: date-time */
             AsOf?: string | null;
@@ -5441,6 +5622,13 @@ export interface components {
          * @enum {string}
          */
         FtrdPosture: "FULL" | "EASED" | "DEFEND" | "HALT";
+        /**
+         * @description TP624 Q811-A (EA 2.56): which break-even armed first for a trade (`ExitBEKind`). NONE: none has; SIDE: the side's own
+         *                 (BBE / SBE at its start %); REVERSAL: the trader product's reversal request (the BBET / SBET ticket list, TP529); OWN: the trade's own SL
+         *                 (COPY and HOOK). Mirrors the EA's 0..3 by name on this side of the wire.
+         * @enum {string}
+         */
+        FxsBeKind: "NONE" | "SIDE" | "REVERSAL" | "OWN";
         /**
          * @description The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy, never My range).
          *                 The stored camp no longer changes trading by itself. While PlexTrader's hourly posture is EASED or DEFEND, the Defensive
@@ -5493,8 +5681,8 @@ export interface components {
             ModeWhy?: string | null;
             Changes?: components["schemas"]["FxsFadvChange"][] | null;
             /**
-             * @description The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps its own decision.
-             *                 Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens the side's loss limit (the
+             * @description The protective actions proposed on the pair's sides: a close, or a loss alert. Each keeps its own decision.
+             *                 Under AutoProtect a close applies by itself, and so does a loss alert that only tightens the side's loss limit (the
              *                 side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.
              */
             Protect?: components["schemas"]["FxsFadvProtect"][] | null;
@@ -5507,19 +5695,29 @@ export interface components {
          *                 answer's hold time, at most 24 hours. Undo of that answer clears it.
          */
         FxsFadvCap: {
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Risk-level cap set by Fadv AutoProtect or a member's accepted answer; PlexTrader reads it while Until is in force.
+             */
             Level?: number;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description Expiry time in UTC; Fadv writes it and PlexTrader ignores the cap after this time.
+             */
             Until?: string;
             /** @description The answer (an fc_fadv_ask id) that set it. */
             AskId?: string | null;
+            /** @description Reason supplied by the Fadv action or accepted answer; Fadv writes it and account views display it. */
             Why?: string | null;
             /**
              * @description Who applied it: the value Fadv when PlexAdvisor's AutoProtect set it, or the member's sign-in when they accepted
              *                 it.
              */
             By?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the cap was applied; Fadv writes it for the audit record.
+             */
             At?: string;
         };
         /**
@@ -5550,7 +5748,7 @@ export interface components {
          */
         FxsFadvProtect: {
             /**
-             * @description CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the
+             * @description CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a loss alert on the
              *                 side's trades at the price in Level).
              */
             Action?: string | null;
@@ -5578,30 +5776,60 @@ export interface components {
          *                 at.
          */
         FxsFadvSettings: {
+            /** @description Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice. */
             Enabled?: boolean;
+            /** @description Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it. */
             AdviceTime?: string | null;
             /**
              * @description REVIEW (the default: advice waits for your Accept) or AUTOPROTECT (protective actions apply by themselves). Any
              *                 other value reads as REVIEW.
              */
             AdviceMode?: string | null;
+            /** @description Member switch for four-hour advice reviews; the scheduler reads it. */
             EveryFourHours?: boolean;
+            /** @description Member switch allowing paid re-asks; the Fadv service reads it before charging a re-ask. */
             PaidReasks?: boolean;
+            /** @description Member switch for manual advice requests; the Fadv service reads it when validating a request. */
             Manual?: boolean;
-            /** @description Only opt-outs are stored, so a pair added later starts included. */
+            /**
+             * Format: int32
+             * @description Count of unread expired scheduled deep answers since the read watermark, capped at two; Fadv recounts or resets it and the schedule gate and member UI read it.
+             */
+            UnreadDeepExpiries?: number;
+            /**
+             * Format: date-time
+             * @description UTC time scheduled deep reviews paused after two unread expiries, null when unpaused; Fadv sets it, Resume clears it, and scheduled-ask gates and the member UI read it.
+             */
+            DeepPausedAt?: string | null;
+            /**
+             * Format: date-time
+             * @description UTC watermark advanced by Fadv when an answer is first read or deep reviews resume; the unread-expiry counter reads it to exclude earlier expiries.
+             */
+            LastAnswerReadAt?: string | null;
+            /** @description Member's excluded symbol names; only opt-outs are stored, so a pair added later starts included, and Fadv filters these names. */
             ExcludedSymbols?: string[] | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Count of advice requests today; Fadv processing increments and reads it for daily limits.
+             */
             AsksToday?: number;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC date key for AsksToday; Fadv processing sets it when the daily counter resets.
+             */
             DayKey?: string | null;
+            /** @description Whether the included-symbol advice run was used today; Fadv processing writes and reads this daily latch. */
             IncludedUsed?: boolean;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time of the latest advice request; Fadv processing writes it for scheduling and display.
+             */
             LastAdviceAt?: string | null;
             /** @description Email the member when an answer is ready, applied or failed. On by default. */
             NotifyEmail?: boolean;
             /** @description Tell the member on the TradePlex bot (Telegram). On by default. */
             NotifyBot?: boolean;
-            /** @description The Id of the applied answer Undo reverts; null when there is none. */
+            /** @description The Fadv answer ID the member's Undo action reverts; Fadv writes it after applying an answer, null when there is none. */
             UndoAskId?: string | null;
             Depth?: components["schemas"]["FadvDepth"];
             Depth_?: components["schemas"]["FadvDepth"];
@@ -5621,10 +5849,16 @@ export interface components {
         };
         /** @description One value PlexAdvisor set on a pair (Field and Value), and the answer that set it (AskId). */
         FxsFtrdAdvised: {
+            /** @description Symbol-settings field PlexAdvisor changed; Fadv writes the field name for provenance and Undo. */
             Field?: string | null;
+            /** @description Value PlexAdvisor wrote to Field; Fadv stores it to recognize member overrides and Undo. */
             Value?: string | null;
+            /** @description PlexAdvisor answer identifier that wrote the field; Fadv stores it for Undo. */
             AskId?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the field was advised; Fadv writes it for the audit history.
+             */
             At?: string;
         };
         FxsFtrdAutoSettings: {
@@ -5688,7 +5922,7 @@ export interface components {
             DcaOff?: boolean;
         };
         /**
-         * @description One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
+         * @description One book's catastrophe SL: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
          *                 that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or
          *                 PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the
          *                 book closes, the pair's sync clears it.
@@ -5711,8 +5945,12 @@ export interface components {
             Gen?: number;
             /** @description Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed). */
             By?: string | null;
+            /** @description Action source for the last set or clear; the code that applies it writes this audit value. */
             Source?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the catastrophe SL was last set or cleared; the applying flow records it.
+             */
             At?: string;
             /** @description The broker refusal last said for this generation (FleetService's pair sync), so it is said once. */
             Alerted?: string | null;
@@ -5751,31 +5989,57 @@ export interface components {
          */
         FxsFtrdSideState: {
             BMode?: components["schemas"]["BMode"];
+            /** @description Reason for the current book signal mode; PlexTrader writes it for the pair view. */
             BModeReason?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the current book signal mode began; PlexTrader writes it for mode-duration checks.
+             */
             BModeSince?: string | null;
+            /** @description Fingerprint of the latest entry reading assessed for this book; PlexTrader writes and compares it to avoid duplicate decisions. */
             EntryFingerprint?: string | null;
+            /** @description Fingerprint of the latest WATCH-only reading; PlexTrader writes and compares it to avoid duplicate observations. */
             WatchFingerprint?: string | null;
+            /** @description Key for the current SL-wait state on this book; PlexTrader writes and reads it when deciding whether the wait expired. */
             SlWaitKey?: string | null;
+            /** @description Fingerprint of the latest reversal reading; PlexTrader writes and compares it across consecutive readings. */
             ReversalFingerprint?: string | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Count of consecutive reversal readings; PlexTrader increments and reads it before a reversal decision.
+             */
             ReversalReadings?: number;
+            /** @description Identifier for the latest hedge decision on this book; PlexTrader writes it for audit correlation. */
             HedgeDecisionId?: string | null;
+            /** @description Whether this book's current risk posture has been tightened; PlexTrader writes and reads the state in its risk checks. */
             Tightened?: boolean;
             /** @description The exact tickets of this side that ask for a break-even SL that covers costs; empty is off. */
             BreakEvenTickets?: number[] | null;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Original TS distance in percent of price before a PlexTrader tune; the tune service records and restores it.
+             */
             OriginalTs?: number | null;
             EntryConfidence?: components["schemas"]["Confidence"];
             EntryConfidence_?: components["schemas"]["Confidence"];
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Score of the book's latest entry reading; PlexTrader writes and reads it during entry evaluation.
+             */
             EntryScore?: number | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC week key when the book was last tuned; PlexTrader writes it to enforce the tune cadence.
+             */
             TunedWeek?: string | null;
             PreviousConfidence?: components["schemas"]["Confidence"];
             PreviousConfidence_?: components["schemas"]["Confidence"];
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Entry score before the latest tune; PlexTrader records it so the member can undo.
+             */
             PreviousScore?: number | null;
+            /** @description Whether the latest tune can be undone; PlexTrader writes and reads this guard. */
             CanUndoTune?: boolean;
             /**
              * @description The code of the side's current entry refusal; its words are the side's refusal reason. A new code replaces the
@@ -5800,10 +6064,12 @@ export interface components {
          *                 limit: PlexTrader holds at most one book on each side of a pair (a NEW only on a flat side).
          */
         FxsFtrdStgLimits: {
+            /** @description Trading-hours preset (TradingHours): the strategy owner or staff saves ANY, ASIA, LONDON or NEW_YORK; limit comparison reads it for cascade and PlexTrader checks the account window, null leaves it unchanged (TP496 Q285-A). */
             TradingHours?: string | null;
             MaximumHoldHours?: components["schemas"]["DecRng"];
         };
         FxsFtrdStgPair: {
+            /** @description Pair mode default (Mode): the strategy owner or staff saves OFF, WATCH, EXITS or FULL; normalization and pair-default consumers read it, and null carries no mode change (TP496 Q285-A). */
             Mode?: string | null;
             Entry?: components["schemas"]["FxsFtrdEntryRules"];
         };
@@ -5822,101 +6088,213 @@ export interface components {
         };
         /** @description The complete immutable plan copied onto one ARM instruction. */
         FxsNewsArm: {
+            /** @description Staff-set notch: true sends a hard broker SL; FxsNews processing reads this when it builds the order. */
             HardSL?: boolean;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Identifier of the source cycle; FxsNews processing copies it onto the arm instruction.
+             */
             CycleId?: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description UTC release time in Unix seconds; FxsNews processing copies it from the calendar plan.
+             */
             ReleaseUtc?: number;
+            /** @description Calendar release category or NOW for an immediate arm; FxsNews processing writes and reads it. */
             ReleaseKind?: string | null;
+            /** @description Whether the arm is for a demo account; scheduling code writes it from the account context. */
             Demo?: boolean;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.
+             */
             StopPercent?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.
+             */
             TpMultiple?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.
+             */
             TrailingMultiple?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.
+             */
             LotFactor?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.
+             */
             MaximumFlips?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.
+             */
             CapPercent?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.
+             */
             ArmMinutes?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.
+             */
             WithdrawalMinutes?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.
+             */
             CloseHours?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.
+             */
             LargestFirstLot?: number;
+            /** @description Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it. */
             NFP?: boolean;
+            /** @description Member/staff switch for FOMC releases; the calendar filter reads it. */
             FOMC?: boolean;
+            /** @description Member/staff switch for CPI releases; the calendar filter reads it. */
             CPI?: boolean;
+            /** @description Member/staff switch for jobless-claims releases; the calendar filter reads it. */
             CLAIMS?: boolean;
+            /** @description Member/staff switch for PPI releases; the calendar filter reads it. */
             PPI?: boolean;
+            /** @description Member/staff switch for retail-sales releases; the calendar filter reads it. */
             RETAIL?: boolean;
+            /** @description Member/staff switch for PCE releases; the calendar filter reads it. */
             PCE?: boolean;
+            /** @description Member/staff switch for GDP releases; the calendar filter reads it. */
             GDP?: boolean;
+            /** @description Member/staff switch for central-bank rate releases; the calendar filter reads it. */
             RATE?: boolean;
         };
         /** @description Evidence captured at one of Q589-A's two checkpoints, never backfilled. */
         FxsNewsCalendarCheck: {
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the checkpoint was checked; the calendar agreement service writes it.
+             */
             CheckedAt?: string;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description MT5 calendar release time in Unix seconds; the EA calendar report supplies it.
+             */
             Mt5Utc?: number;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description FXStreet release time in Unix seconds when available; calendar agreement processing stores it.
+             */
             FxStreetUtc?: number | null;
+            /** @description Calendar occurrence key compared across sources; agreement processing writes and reads it. */
             OccurrenceKey?: string | null;
+            /** @description Agreement or refusal reason for this checkpoint; calendar processing writes it for review. */
             Reason?: string | null;
+            /** @description Whether the sources agreed at this checkpoint; agreement processing writes it and arming checks read it. */
             Agrees?: boolean;
         };
         /** @description Durable staff schedule and current cycle, held on its pair. */
         FxsNewsCycle: {
             Plan?: components["schemas"]["FxsNewsArm"];
+            /** @description Current lifecycle state; FxsNews processing writes it as the schedule advances. */
             State?: string | null;
+            /** @description Staff or system actor that created the cycle; scheduling code writes this audit identity. */
             Actor?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the cycle was armed; scheduling code records it.
+             */
             ArmAt?: string;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Last processed news event identifier; FxsNews processing writes it to avoid repeating an event.
+             */
             LastEvent?: number;
+            /** @description Reason for the current cycle state; FxsNews processing writes it for the cycle log. */
             Reason?: string | null;
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Calendar release identifier linked to this cycle; FxsNews processing writes and reads it.
+             */
             ReleaseId?: number;
+            /** @description Whether FxsNews created the cycle automatically; scheduling code writes this flag. */
             Automatic?: boolean;
             DayBefore?: components["schemas"]["FxsNewsCalendarCheck"];
             HourBefore?: components["schemas"]["FxsNewsCalendarCheck"];
         };
         /** @description TP618: pair settings, never part of the EA SYMSTG block. Percent values use member units. */
         FxsNewsSettings: {
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.
+             */
             StopPercent?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.
+             */
             TpMultiple?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.
+             */
             TrailingMultiple?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.
+             */
             LotFactor?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.
+             */
             MaximumFlips?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.
+             */
             CapPercent?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.
+             */
             ArmMinutes?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.
+             */
             WithdrawalMinutes?: number;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.
+             */
             CloseHours?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.
+             */
             LargestFirstLot?: number;
+            /** @description Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it. */
             NFP?: boolean;
+            /** @description Member/staff switch for FOMC releases; the calendar filter reads it. */
             FOMC?: boolean;
+            /** @description Member/staff switch for CPI releases; the calendar filter reads it. */
             CPI?: boolean;
+            /** @description Member/staff switch for jobless-claims releases; the calendar filter reads it. */
             CLAIMS?: boolean;
+            /** @description Member/staff switch for PPI releases; the calendar filter reads it. */
             PPI?: boolean;
+            /** @description Member/staff switch for retail-sales releases; the calendar filter reads it. */
             RETAIL?: boolean;
+            /** @description Member/staff switch for PCE releases; the calendar filter reads it. */
             PCE?: boolean;
+            /** @description Member/staff switch for GDP releases; the calendar filter reads it. */
             GDP?: boolean;
+            /** @description Member/staff switch for central-bank rate releases; the calendar filter reads it. */
             RATE?: boolean;
         };
         /** @enum {string} */
@@ -5950,16 +6328,27 @@ export interface components {
             /** @description BUY or SELL. */
             Side?: string | null;
             AMODE?: components["schemas"]["AMode"];
-            /** Format: double */
+            /**
+             * Format: double
+             * @description New SL distance in percent of price for this side; the change writer copies it from SYMSTG.
+             */
             SLP?: number | null;
+            /** @description New hard-SL notch for this side; the change writer copies it from SYMSTG. */
             HRSL?: boolean | null;
             SentAMODE?: components["schemas"]["AMode"];
-            /** Format: double */
+            /**
+             * Format: double
+             * @description SL distance in percent of price currently sent to the EA for this side; sync writes it when the change is held.
+             */
             SentSLP?: number | null;
+            /** @description Hard-SL notch currently sent to the EA for this side; sync writes it when the change is held. */
             SentHRSL?: boolean | null;
             /** @description Who wrote the change (a name, PlexTrader, PlexAdvisor, an admin, the EA), and when TradePlex held it (At). */
             By?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time TradePlex held the change; the hold flow records it.
+             */
             At?: string;
             /**
              * Format: date-time
@@ -5968,27 +6357,47 @@ export interface components {
             RefreshedAt?: string | null;
             /** @description The trades the change would close now, and their P/L now (the price it was checked at). */
             Trades?: components["schemas"]["FxsSlHoldTrade"][] | null;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Current account-currency P/L of affected trades; the hold refresher computes it.
+             */
             Profit?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Quote price used to calculate Trades and Profit; the hold refresher records it.
+             */
             Price?: number;
+            /** @description Member confirmation flag; the Trading PIN confirmation flow writes it. */
             Confirmed?: boolean;
+            /** @description Member identity that confirmed the held change; confirmation flow writes it. */
             ConfirmedBy?: string | null;
-            /** Format: date-time */
+            /**
+             * Format: date-time
+             * @description UTC time the member confirmed the held change; confirmation flow writes it.
+             */
             ConfirmedAt?: string | null;
         };
         /** @description One open trade a held SL change would close now. */
         FxsSlHoldTrade: {
-            /** Format: int64 */
+            /**
+             * Format: int64
+             * @description Broker ticket of the affected open trade; the hold calculator copies it from the order.
+             */
             TID?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Trade volume in lots; the hold calculator copies it from the order.
+             */
             LOT?: number;
             /**
              * Format: double
              * @description The fill price and the SL price the change would give it.
              */
             PRC?: number;
-            /** Format: double */
+            /**
+             * Format: double
+             * @description Quote price of the SL the pending change would give this trade; the hold calculator computes it.
+             */
             SLPRC?: number;
             /**
              * Format: double
@@ -6091,6 +6500,8 @@ export interface components {
             /** Format: int64 */
             resCount?: number;
         };
+        /** @enum {string} */
+        SeatKind: "Paid" | "Free";
         SigMins: {
             /** Format: double */
             Score?: number | null;
@@ -6127,6 +6538,8 @@ export interface components {
             Min?: components["schemas"]["Signal"] | null;
             Max?: components["schemas"]["Signal"] | null;
         };
+        /** @enum {string} */
+        SubStatus: "Incomplete" | "Active" | "PastDue" | "Unpaid" | "Canceled" | "Expired";
         /** @enum {string} */
         TMode: TMode;
         /** @enum {string} */

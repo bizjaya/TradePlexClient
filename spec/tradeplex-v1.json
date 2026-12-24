@@ -10178,6 +10178,19 @@
       "CmdFadvAskMake": {
         "type": "object",
         "properties": {
+          "NewBot": {
+            "type": "boolean",
+            "description": "Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols."
+          },
+          "AutoAccept": {
+            "type": "boolean",
+            "description": "Apply the answer automatically after all accept checks pass."
+          },
+          "TrPin": {
+            "type": "string",
+            "description": "Trading PIN required for AutoAccept; checked at Send, never stored or logged.",
+            "nullable": true
+          },
           "SourceApp": {
             "$ref": "#/components/schemas/FadvSourceApp"
           },
@@ -10207,6 +10220,12 @@
           },
           "Depth": {
             "$ref": "#/components/schemas/FadvDepth"
+          },
+          "RssLevel": {
+            "type": "number",
+            "description": "TP647: a Let AI choose plan's RS level (PLAN only); must match the preview's when a PreviewId is given.",
+            "format": "double",
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -10215,6 +10234,10 @@
       "CmdFadvAskPtch": {
         "type": "object",
         "properties": {
+          "AcceptAll": {
+            "type": "boolean",
+            "description": "Accept every undecided change of the answer; requires the Trading PIN."
+          },
           "ACNO": {
             "type": "integer",
             "format": "int64"
@@ -10260,6 +10283,9 @@
       "CmdFadvStgEdit": {
         "type": "object",
         "properties": {
+          "ResumeDeep": {
+            "type": "boolean"
+          },
           "ACNO": {
             "type": "integer",
             "format": "int64"
@@ -10540,27 +10566,6 @@
           },
           "STRAIL": {
             "type": "boolean",
-            "nullable": true
-          },
-          "BETAP": {
-            "type": "number",
-            "description": "The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance the SL\n            then trails by (BETDP / SETDP). No TP, no early trail.",
-            "format": "double",
-            "nullable": true
-          },
-          "SETAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "BETDP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "SETDP": {
-            "type": "number",
-            "format": "double",
             "nullable": true
           },
           "BBE": {
@@ -11951,6 +11956,18 @@
             "type": "string",
             "nullable": true
           },
+          "Source": {
+            "type": "string",
+            "nullable": true
+          },
+          "FinderSnapshotNodeId": {
+            "type": "string",
+            "nullable": true
+          },
+          "FinderSnapshotSha256": {
+            "type": "string",
+            "nullable": true
+          },
           "NoSymbolMatchAt": {
             "type": "string",
             "format": "date-time",
@@ -12159,6 +12176,7 @@
           },
           "DCATGMINS": {
             "type": "integer",
+            "description": "Effective DCA target cooldown (DCATGMINS), in minutes; FINC resolves it from DCACooloffMins for sync and does not store it in the account settings block (FINQ-FINC-EA-LOGIC.md §7.1).",
             "format": "int32",
             "nullable": true
           }
@@ -12325,27 +12343,6 @@
             "nullable": true
           },
           "SADDCAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "BETAP": {
-            "type": "number",
-            "description": "The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each\n            as a % of price. The sync sends them only to EA version 2.44 or later.",
-            "format": "double",
-            "nullable": true
-          },
-          "SETAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "BETDP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "SETDP": {
             "type": "number",
             "format": "double",
             "nullable": true
@@ -12530,6 +12527,12 @@
           "Depth": {
             "$ref": "#/components/schemas/FadvDepth"
           },
+          "RssLevel": {
+            "type": "number",
+            "description": "TP647: the RS level the plan was built for (a Let AI choose plan only); Send keeps it.",
+            "format": "double",
+            "nullable": true
+          },
           "Syms": {
             "type": "array",
             "items": {
@@ -12625,6 +12628,10 @@
       "DtoFadvCharge": {
         "type": "object",
         "properties": {
+          "Payer": {
+            "type": "string",
+            "nullable": true
+          },
           "Depth": {
             "$ref": "#/components/schemas/FadvDepth"
           },
@@ -12967,6 +12974,15 @@
       "DtoFadvState": {
         "type": "object",
         "properties": {
+          "PlanCredits": {
+            "type": "number",
+            "description": "Flat plan price from the FADV_PLAN credit action.",
+            "format": "double"
+          },
+          "OwnKey": {
+            "type": "boolean",
+            "description": "The member's own model key pays, so a plan charges zero AI credits."
+          },
           "ACNO": {
             "type": "integer",
             "format": "int64"
@@ -13117,6 +13133,15 @@
       "DtoFadvStg": {
         "type": "object",
         "properties": {
+          "UnreadDeepExpiries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "DeepPausedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
           "Enabled": {
             "type": "boolean"
           },
@@ -13368,6 +13393,18 @@
           "MemberEmail": {
             "type": "string",
             "nullable": true
+          },
+          "MemberName": {
+            "type": "string",
+            "nullable": true
+          },
+          "AddedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ApprovalSeat": {
+            "$ref": "#/components/schemas/DtoSeat"
           },
           "AccountName": {
             "type": "string",
@@ -14551,6 +14588,20 @@
             "description": "Symbols the operator or member enabled for this account (quotes stream every sync).",
             "nullable": true
           },
+          "PairRemovals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsPairRemoval"
+            },
+            "nullable": true
+          },
+          "SymbolHoldings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsSymbolHolding"
+            },
+            "nullable": true
+          },
           "AllSymbols": {
             "type": "array",
             "items": {
@@ -15227,6 +15278,51 @@
       "DtoFxsFadvAsk": {
         "type": "object",
         "properties": {
+          "NewBot": {
+            "type": "boolean",
+            "description": "Sent from New bot's express Let AI choose plan."
+          },
+          "AddedSyms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Pairs this express ask added with PlexTrader off.",
+            "nullable": true
+          },
+          "AutoAccept": {
+            "type": "boolean",
+            "description": "Accept automatically after every accept check passes."
+          },
+          "FtrdStarted": {
+            "type": "boolean",
+            "description": "This accept started the account PlexTrader switch."
+          },
+          "FtrdStartNote": {
+            "type": "string",
+            "description": "Why PlexTrader did not start after the answer and RS level were applied.",
+            "nullable": true
+          },
+          "FtrdStateBefore": {
+            "type": "string",
+            "description": "The account PlexTrader switch before accept, restored by Undo.",
+            "nullable": true
+          },
+          "PairsRemovedAt": {
+            "type": "string",
+            "description": "When cleanup checked and removed eligible pairs added by this ask.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "AccountRssLevel": {
+            "type": "number",
+            "description": "The account's current member-chosen level, for the consent line before applying a plan.",
+            "format": "double"
+          },
+          "Payer": {
+            "type": "string",
+            "nullable": true
+          },
           "SourceApp": {
             "$ref": "#/components/schemas/FadvSourceApp"
           },
@@ -15328,6 +15424,23 @@
           },
           "TriggerSym": {
             "type": "string",
+            "nullable": true
+          },
+          "TargetRssLevel": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "RssLevelBefore": {
+            "type": "number",
+            "description": "The member's own RS level before this plan was first accepted; null if it did not move the dial.",
+            "format": "double",
+            "nullable": true
+          },
+          "RssAppliedAt": {
+            "type": "string",
+            "description": "The dial move made by this accept. Undo keeps any subsequent member choice, even a move away and back.",
+            "format": "date-time",
             "nullable": true
           },
           "DecidedAt": {
@@ -15489,7 +15602,7 @@
           },
           "CatStopReady": {
             "type": "boolean",
-            "description": "A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept."
+            "description": "A loss alert can be set. False: a CATSTOP proposal is shown only, with no Accept."
           },
           "AnswerSecs": {
             "type": "integer",
@@ -15759,6 +15872,22 @@
           "ExitTSOnSLField": {
             "type": "boolean",
             "nullable": true
+          },
+          "ExitBELevel": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "ExitBEAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ExitBEKind": {
+            "$ref": "#/components/schemas/FxsBeKind"
+          },
+          "ExitSLWhy": {
+            "$ref": "#/components/schemas/FxsCloseReason"
           },
           "ExitErr": {
             "type": "integer",
@@ -16144,6 +16273,22 @@
             "type": "boolean",
             "nullable": true
           },
+          "ExitBELevel": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "ExitBEAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ExitBEKind": {
+            "$ref": "#/components/schemas/FxsBeKind"
+          },
+          "ExitSLWhy": {
+            "$ref": "#/components/schemas/FxsCloseReason"
+          },
           "ExitErr": {
             "type": "integer",
             "format": "int32",
@@ -16397,6 +16542,13 @@
       "DtoFxsPair": {
         "type": "object",
         "properties": {
+          "Removing": {
+            "type": "boolean"
+          },
+          "RemovalBlocker": {
+            "type": "string",
+            "nullable": true
+          },
           "AccountModes": {
             "$ref": "#/components/schemas/DtoPairAccountModes"
           },
@@ -16413,6 +16565,9 @@
             "type": "integer",
             "format": "int32",
             "nullable": true
+          },
+          "PoolReading": {
+            "$ref": "#/components/schemas/DtoPlexReading"
           },
           "Reading": {
             "$ref": "#/components/schemas/DtoPairReading"
@@ -16977,6 +17132,44 @@
         "additionalProperties": false,
         "description": "Full trading pair with settings, values, behaviour and projected list facts. List reads omit only\n            PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag."
       },
+      "DtoFxsPairRemoval": {
+        "type": "object",
+        "properties": {
+          "Symbol": {
+            "type": "string",
+            "nullable": true
+          },
+          "Since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "By": {
+            "type": "string",
+            "nullable": true
+          },
+          "OpenTrades": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PendingOrders": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PendingToCancel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "RemovalBlocker": {
+            "type": "string",
+            "nullable": true
+          },
+          "WaitingOrders": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoFxsPairResPaged": {
         "type": "object",
         "properties": {
@@ -17504,6 +17697,22 @@
             "type": "boolean",
             "nullable": true
           },
+          "ExitBELevel": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "ExitBEAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ExitBEKind": {
+            "$ref": "#/components/schemas/FxsBeKind"
+          },
+          "ExitSLWhy": {
+            "$ref": "#/components/schemas/FxsCloseReason"
+          },
           "OwnExits": {
             "type": "boolean"
           },
@@ -17748,6 +17957,22 @@
           "ExitTSOnSLField": {
             "type": "boolean",
             "nullable": true
+          },
+          "ExitBELevel": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "ExitBEAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "ExitBEKind": {
+            "$ref": "#/components/schemas/FxsBeKind"
+          },
+          "ExitSLWhy": {
+            "$ref": "#/components/schemas/FxsCloseReason"
           },
           "OwnExits": {
             "type": "boolean"
@@ -18740,18 +18965,6 @@
           "SADDCAP": {
             "$ref": "#/components/schemas/DecRng"
           },
-          "BETAP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "SETAP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "BETDP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
-          "SETDP": {
-            "$ref": "#/components/schemas/DecRng"
-          },
           "BBE": {
             "type": "boolean",
             "nullable": true
@@ -18979,26 +19192,6 @@
             "format": "double",
             "nullable": true
           },
-          "BETAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "SETAP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "BETDP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "SETDP": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
           "BBE": {
             "type": "boolean",
             "nullable": true
@@ -19136,6 +19329,20 @@
             "description": "Symbols enabled for this account (quotes stream every sync).",
             "nullable": true
           },
+          "PairRemovals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsPairRemoval"
+            },
+            "nullable": true
+          },
+          "SymbolHoldings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsSymbolHolding"
+            },
+            "nullable": true
+          },
           "AllSymbols": {
             "type": "array",
             "items": {
@@ -19182,6 +19389,36 @@
           "chksum": {
             "type": "string",
             "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsSymbolHolding": {
+        "type": "object",
+        "properties": {
+          "Symbol": {
+            "type": "string",
+            "nullable": true
+          },
+          "OpenTrades": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PendingOrders": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PendingToCancel": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "RemovalBlocker": {
+            "type": "string",
+            "nullable": true
+          },
+          "WaitingOrders": {
+            "type": "integer",
+            "format": "int32"
           }
         },
         "additionalProperties": false
@@ -20107,6 +20344,207 @@
         "additionalProperties": false,
         "description": "Compact member signal from FinGraph's stored fxs reading."
       },
+      "DtoPlexReading": {
+        "type": "object",
+        "properties": {
+          "SYM6": {
+            "type": "string",
+            "nullable": true
+          },
+          "Bull": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Bear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "None": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "AsOf": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "WrittenAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "Fresh": {
+            "type": "boolean"
+          },
+          "SnapshotId": {
+            "type": "string",
+            "nullable": true
+          },
+          "History": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoPlexReadingPoint"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Market-only member reading, with no account, member, provider, model, price or usage ledger data."
+      },
+      "DtoPlexReadingPoint": {
+        "type": "object",
+        "properties": {
+          "Bull": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Bear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "None": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "At": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoSeat": {
+        "type": "object",
+        "properties": {
+          "Id": {
+            "type": "string"
+          },
+          "IdText": {
+            "type": "string",
+            "nullable": true
+          },
+          "USNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "OwnerName": {
+            "type": "string",
+            "nullable": true
+          },
+          "OwnerEmail": {
+            "type": "string",
+            "nullable": true
+          },
+          "UID": {
+            "type": "string",
+            "nullable": true
+          },
+          "Kind": {
+            "$ref": "#/components/schemas/SeatKind"
+          },
+          "Kind_": {
+            "$ref": "#/components/schemas/SeatKind"
+          },
+          "Status": {
+            "$ref": "#/components/schemas/SubStatus"
+          },
+          "Status_": {
+            "$ref": "#/components/schemas/SubStatus"
+          },
+          "PkgId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "OrdSN": {
+            "type": "string",
+            "nullable": true
+          },
+          "SubSN": {
+            "type": "string",
+            "nullable": true
+          },
+          "ProviderSubId": {
+            "type": "string",
+            "nullable": true
+          },
+          "CurrentPeriodStart": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CurrentPeriodEnd": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CancelAtPeriodEnd": {
+            "type": "boolean"
+          },
+          "Amount": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "DurNo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "TermAccountId": {
+            "type": "string",
+            "nullable": true
+          },
+          "ACNO": {
+            "type": "integer",
+            "description": "The ACNO of the account holding this seat, resolved from TermAccountId for the member's screens (their account\n            lists carry the ACNO, not the internal id); 0 when no account holds it or the account is gone.",
+            "format": "int64"
+          },
+          "Login": {
+            "type": "string",
+            "nullable": true
+          },
+          "EndsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "GrantedBy": {
+            "type": "string",
+            "nullable": true
+          },
+          "Note": {
+            "type": "string",
+            "nullable": true
+          },
+          "LastEventAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "EndingNoticeAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "CreditsResetAt": {
+            "type": "string",
+            "description": "TP571 Q170-B: when this seat's plan credits next renew (or end): the end of its current billing month. Null for a\n            seat that is not an active paid seat with a period.",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoShelfSignal": {
         "type": "object",
         "properties": {
@@ -20361,6 +20799,11 @@
           "ConsecutiveFailures": {
             "type": "integer",
             "format": "int32"
+          },
+          "BrokerFindWaitingSince": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
           },
           "NextRetryAt": {
             "type": "string",
@@ -20749,6 +21192,10 @@
             "type": "integer",
             "format": "int32"
           },
+          "None": {
+            "type": "integer",
+            "format": "int32"
+          },
           "BullBearWhy": {
             "type": "string",
             "nullable": true
@@ -20812,6 +21259,22 @@
         ],
         "type": "string",
         "description": "PlexTrader's posture for the account, worked out every hour from its margin, the drawdown and daily-loss room it has\n            used, and how many open sides strong readings oppose: FULL (Full: new trades may open), EASED (Eased: new trades wait),\n            DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL holds every DCA order.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "FxsBeKind": {
+        "enum": [
+          "NONE",
+          "SIDE",
+          "REVERSAL",
+          "OWN"
+        ],
+        "type": "string",
+        "description": "TP624 Q811-A (EA 2.56): which break-even armed first for a trade (`ExitBEKind`). NONE: none has; SIDE: the side's own\n            (BBE / SBE at its start %); REVERSAL: the trader product's reversal request (the BBET / SBET ticket list, TP529); OWN: the trade's own SL\n            (COPY and HOOK). Mirrors the EA's 0..3 by name on this side of the wire.",
         "x-enum-values": [
           0,
           1,
@@ -20963,7 +21426,7 @@
             "items": {
               "$ref": "#/components/schemas/FxsFadvProtect"
             },
-            "description": "The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps its own decision.\n            Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens the side's loss limit (the\n            side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.",
+            "description": "The protective actions proposed on the pair's sides: a close, or a loss alert. Each keeps its own decision.\n            Under AutoProtect a close applies by itself, and so does a loss alert that only tightens the side's loss limit (the\n            side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.",
             "nullable": true
           }
         },
@@ -20975,10 +21438,12 @@
         "properties": {
           "Level": {
             "type": "number",
+            "description": "Risk-level cap set by Fadv AutoProtect or a member's accepted answer; PlexTrader reads it while Until is in force.",
             "format": "double"
           },
           "Until": {
             "type": "string",
+            "description": "Expiry time in UTC; Fadv writes it and PlexTrader ignores the cap after this time.",
             "format": "date-time"
           },
           "AskId": {
@@ -20988,6 +21453,7 @@
           },
           "Why": {
             "type": "string",
+            "description": "Reason supplied by the Fadv action or accepted answer; Fadv writes it and account views display it.",
             "nullable": true
           },
           "By": {
@@ -20997,6 +21463,7 @@
           },
           "At": {
             "type": "string",
+            "description": "UTC time the cap was applied; Fadv writes it for the audit record.",
             "format": "date-time"
           }
         },
@@ -21047,7 +21514,7 @@
         "properties": {
           "Action": {
             "type": "string",
-            "description": "CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the\n            side's trades at the price in Level).",
+            "description": "CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a loss alert on the\n            side's trades at the price in Level).",
             "nullable": true
           },
           "Side": {
@@ -21098,10 +21565,12 @@
         "type": "object",
         "properties": {
           "Enabled": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice."
           },
           "AdviceTime": {
             "type": "string",
+            "description": "Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it.",
             "nullable": true
           },
           "AdviceMode": {
@@ -21110,36 +21579,60 @@
             "nullable": true
           },
           "EveryFourHours": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member switch for four-hour advice reviews; the scheduler reads it."
           },
           "PaidReasks": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member switch allowing paid re-asks; the Fadv service reads it before charging a re-ask."
           },
           "Manual": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member switch for manual advice requests; the Fadv service reads it when validating a request."
+          },
+          "UnreadDeepExpiries": {
+            "type": "integer",
+            "description": "Count of unread expired scheduled deep answers since the read watermark, capped at two; Fadv recounts or resets it and the schedule gate and member UI read it.",
+            "format": "int32"
+          },
+          "DeepPausedAt": {
+            "type": "string",
+            "description": "UTC time scheduled deep reviews paused after two unread expiries, null when unpaused; Fadv sets it, Resume clears it, and scheduled-ask gates and the member UI read it.",
+            "format": "date-time",
+            "nullable": true
+          },
+          "LastAnswerReadAt": {
+            "type": "string",
+            "description": "UTC watermark advanced by Fadv when an answer is first read or deep reviews resume; the unread-expiry counter reads it to exclude earlier expiries.",
+            "format": "date-time",
+            "nullable": true
           },
           "ExcludedSymbols": {
             "type": "array",
             "items": {
               "type": "string"
             },
-            "description": "Only opt-outs are stored, so a pair added later starts included.",
+            "description": "Member's excluded symbol names; only opt-outs are stored, so a pair added later starts included, and Fadv filters these names.",
             "nullable": true
           },
           "AsksToday": {
             "type": "integer",
+            "description": "Count of advice requests today; Fadv processing increments and reads it for daily limits.",
             "format": "int32"
           },
           "DayKey": {
             "type": "string",
+            "description": "UTC date key for AsksToday; Fadv processing sets it when the daily counter resets.",
             "format": "date-time",
             "nullable": true
           },
           "IncludedUsed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the included-symbol advice run was used today; Fadv processing writes and reads this daily latch."
           },
           "LastAdviceAt": {
             "type": "string",
+            "description": "UTC time of the latest advice request; Fadv processing writes it for scheduling and display.",
             "format": "date-time",
             "nullable": true
           },
@@ -21153,7 +21646,7 @@
           },
           "UndoAskId": {
             "type": "string",
-            "description": "The Id of the applied answer Undo reverts; null when there is none.",
+            "description": "The Fadv answer ID the member's Undo action reverts; Fadv writes it after applying an answer, null when there is none.",
             "nullable": true
           },
           "Depth": {
@@ -21201,18 +21694,22 @@
         "properties": {
           "Field": {
             "type": "string",
+            "description": "Symbol-settings field PlexAdvisor changed; Fadv writes the field name for provenance and Undo.",
             "nullable": true
           },
           "Value": {
             "type": "string",
+            "description": "Value PlexAdvisor wrote to Field; Fadv stores it to recognize member overrides and Undo.",
             "nullable": true
           },
           "AskId": {
             "type": "string",
+            "description": "PlexAdvisor answer identifier that wrote the field; Fadv stores it for Undo.",
             "nullable": true
           },
           "At": {
             "type": "string",
+            "description": "UTC time the field was advised; Fadv writes it for the audit history.",
             "format": "date-time"
           }
         },
@@ -21347,10 +21844,12 @@
           },
           "Source": {
             "type": "string",
+            "description": "Action source for the last set or clear; the code that applies it writes this audit value.",
             "nullable": true
           },
           "At": {
             "type": "string",
+            "description": "UTC time the catastrophe SL was last set or cleared; the applying flow records it.",
             "format": "date-time"
           },
           "Alerted": {
@@ -21360,7 +21859,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money loss for the whole book\n            that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or\n            PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the\n            book closes, the pair's sync clears it."
+        "description": "One book's catastrophe SL: the last loss bound a ladder book has. Either a price, or a money loss for the whole book\n            that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or\n            PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the\n            book closes, the pair's sync clears it."
       },
       "FxsFtrdEntryRules": {
         "type": "object",
@@ -21432,39 +21931,48 @@
           },
           "BModeReason": {
             "type": "string",
+            "description": "Reason for the current book signal mode; PlexTrader writes it for the pair view.",
             "nullable": true
           },
           "BModeSince": {
             "type": "string",
+            "description": "UTC time the current book signal mode began; PlexTrader writes it for mode-duration checks.",
             "format": "date-time",
             "nullable": true
           },
           "EntryFingerprint": {
             "type": "string",
+            "description": "Fingerprint of the latest entry reading assessed for this book; PlexTrader writes and compares it to avoid duplicate decisions.",
             "nullable": true
           },
           "WatchFingerprint": {
             "type": "string",
+            "description": "Fingerprint of the latest WATCH-only reading; PlexTrader writes and compares it to avoid duplicate observations.",
             "nullable": true
           },
           "SlWaitKey": {
             "type": "string",
+            "description": "Key for the current SL-wait state on this book; PlexTrader writes and reads it when deciding whether the wait expired.",
             "nullable": true
           },
           "ReversalFingerprint": {
             "type": "string",
+            "description": "Fingerprint of the latest reversal reading; PlexTrader writes and compares it across consecutive readings.",
             "nullable": true
           },
           "ReversalReadings": {
             "type": "integer",
+            "description": "Count of consecutive reversal readings; PlexTrader increments and reads it before a reversal decision.",
             "format": "int32"
           },
           "HedgeDecisionId": {
             "type": "string",
+            "description": "Identifier for the latest hedge decision on this book; PlexTrader writes it for audit correlation.",
             "nullable": true
           },
           "Tightened": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether this book's current risk posture has been tightened; PlexTrader writes and reads the state in its risk checks."
           },
           "BreakEvenTickets": {
             "type": "array",
@@ -21477,6 +21985,7 @@
           },
           "OriginalTs": {
             "type": "number",
+            "description": "Original TS distance in percent of price before a PlexTrader tune; the tune service records and restores it.",
             "format": "double",
             "nullable": true
           },
@@ -21488,11 +21997,13 @@
           },
           "EntryScore": {
             "type": "number",
+            "description": "Score of the book's latest entry reading; PlexTrader writes and reads it during entry evaluation.",
             "format": "double",
             "nullable": true
           },
           "TunedWeek": {
             "type": "string",
+            "description": "UTC week key when the book was last tuned; PlexTrader writes it to enforce the tune cadence.",
             "format": "date-time",
             "nullable": true
           },
@@ -21504,11 +22015,13 @@
           },
           "PreviousScore": {
             "type": "number",
+            "description": "Entry score before the latest tune; PlexTrader records it so the member can undo.",
             "format": "double",
             "nullable": true
           },
           "CanUndoTune": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the latest tune can be undone; PlexTrader writes and reads this guard."
           },
           "RefusalCode": {
             "type": "string",
@@ -21532,6 +22045,7 @@
         "properties": {
           "TradingHours": {
             "type": "string",
+            "description": "Trading-hours preset (TradingHours): the strategy owner or staff saves ANY, ASIA, LONDON or NEW_YORK; limit comparison reads it for cascade and PlexTrader checks the account window, null leaves it unchanged (TP496 Q285-A).",
             "nullable": true
           },
           "MaximumHoldHours": {
@@ -21546,6 +22060,7 @@
         "properties": {
           "Mode": {
             "type": "string",
+            "description": "Pair mode default (Mode): the strategy owner or staff saves OFF, WATCH, EXITS or FULL; normalization and pair-default consumers read it, and null carries no mode change (TP496 Q285-A).",
             "nullable": true
           },
           "Entry": {
@@ -21585,89 +22100,113 @@
         "type": "object",
         "properties": {
           "HardSL": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Staff-set notch: true sends a hard broker SL; FxsNews processing reads this when it builds the order."
           },
           "CycleId": {
             "type": "integer",
+            "description": "Identifier of the source cycle; FxsNews processing copies it onto the arm instruction.",
             "format": "int64"
           },
           "ReleaseUtc": {
             "type": "integer",
+            "description": "UTC release time in Unix seconds; FxsNews processing copies it from the calendar plan.",
             "format": "int64"
           },
           "ReleaseKind": {
             "type": "string",
+            "description": "Calendar release category or NOW for an immediate arm; FxsNews processing writes and reads it.",
             "nullable": true
           },
           "Demo": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the arm is for a demo account; scheduling code writes it from the account context."
           },
           "StopPercent": {
             "type": "number",
+            "description": "Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.",
             "format": "double"
           },
           "TpMultiple": {
             "type": "number",
+            "description": "Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.",
             "format": "double"
           },
           "TrailingMultiple": {
             "type": "number",
+            "description": "Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.",
             "format": "double"
           },
           "LotFactor": {
             "type": "number",
+            "description": "Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.",
             "format": "double"
           },
           "MaximumFlips": {
             "type": "integer",
+            "description": "Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.",
             "format": "int32"
           },
           "CapPercent": {
             "type": "number",
+            "description": "Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.",
             "format": "double"
           },
           "ArmMinutes": {
             "type": "integer",
+            "description": "Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.",
             "format": "int32"
           },
           "WithdrawalMinutes": {
             "type": "integer",
+            "description": "Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.",
             "format": "int32"
           },
           "CloseHours": {
             "type": "integer",
+            "description": "Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.",
             "format": "int32"
           },
           "LargestFirstLot": {
             "type": "number",
+            "description": "Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.",
             "format": "double"
           },
           "NFP": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it."
           },
           "FOMC": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for FOMC releases; the calendar filter reads it."
           },
           "CPI": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for CPI releases; the calendar filter reads it."
           },
           "CLAIMS": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for jobless-claims releases; the calendar filter reads it."
           },
           "PPI": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for PPI releases; the calendar filter reads it."
           },
           "RETAIL": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for retail-sales releases; the calendar filter reads it."
           },
           "PCE": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for PCE releases; the calendar filter reads it."
           },
           "GDP": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for GDP releases; the calendar filter reads it."
           },
           "RATE": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for central-bank rate releases; the calendar filter reads it."
           }
         },
         "additionalProperties": false,
@@ -21678,27 +22217,33 @@
         "properties": {
           "CheckedAt": {
             "type": "string",
+            "description": "UTC time the checkpoint was checked; the calendar agreement service writes it.",
             "format": "date-time"
           },
           "Mt5Utc": {
             "type": "integer",
+            "description": "MT5 calendar release time in Unix seconds; the EA calendar report supplies it.",
             "format": "int64"
           },
           "FxStreetUtc": {
             "type": "integer",
+            "description": "FXStreet release time in Unix seconds when available; calendar agreement processing stores it.",
             "format": "int64",
             "nullable": true
           },
           "OccurrenceKey": {
             "type": "string",
+            "description": "Calendar occurrence key compared across sources; agreement processing writes and reads it.",
             "nullable": true
           },
           "Reason": {
             "type": "string",
+            "description": "Agreement or refusal reason for this checkpoint; calendar processing writes it for review.",
             "nullable": true
           },
           "Agrees": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether the sources agreed at this checkpoint; agreement processing writes it and arming checks read it."
           }
         },
         "additionalProperties": false,
@@ -21712,30 +22257,37 @@
           },
           "State": {
             "type": "string",
+            "description": "Current lifecycle state; FxsNews processing writes it as the schedule advances.",
             "nullable": true
           },
           "Actor": {
             "type": "string",
+            "description": "Staff or system actor that created the cycle; scheduling code writes this audit identity.",
             "nullable": true
           },
           "ArmAt": {
             "type": "string",
+            "description": "UTC time the cycle was armed; scheduling code records it.",
             "format": "date-time"
           },
           "LastEvent": {
             "type": "integer",
+            "description": "Last processed news event identifier; FxsNews processing writes it to avoid repeating an event.",
             "format": "int64"
           },
           "Reason": {
             "type": "string",
+            "description": "Reason for the current cycle state; FxsNews processing writes it for the cycle log.",
             "nullable": true
           },
           "ReleaseId": {
             "type": "integer",
+            "description": "Calendar release identifier linked to this cycle; FxsNews processing writes and reads it.",
             "format": "int64"
           },
           "Automatic": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Whether FxsNews created the cycle automatically; scheduling code writes this flag."
           },
           "DayBefore": {
             "$ref": "#/components/schemas/FxsNewsCalendarCheck"
@@ -21752,70 +22304,89 @@
         "properties": {
           "StopPercent": {
             "type": "number",
+            "description": "Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.",
             "format": "double"
           },
           "TpMultiple": {
             "type": "number",
+            "description": "Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.",
             "format": "double"
           },
           "TrailingMultiple": {
             "type": "number",
+            "description": "Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.",
             "format": "double"
           },
           "LotFactor": {
             "type": "number",
+            "description": "Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.",
             "format": "double"
           },
           "MaximumFlips": {
             "type": "integer",
+            "description": "Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.",
             "format": "int32"
           },
           "CapPercent": {
             "type": "number",
+            "description": "Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.",
             "format": "double"
           },
           "ArmMinutes": {
             "type": "integer",
+            "description": "Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.",
             "format": "int32"
           },
           "WithdrawalMinutes": {
             "type": "integer",
+            "description": "Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.",
             "format": "int32"
           },
           "CloseHours": {
             "type": "integer",
+            "description": "Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.",
             "format": "int32"
           },
           "LargestFirstLot": {
             "type": "number",
+            "description": "Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.",
             "format": "double"
           },
           "NFP": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it."
           },
           "FOMC": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for FOMC releases; the calendar filter reads it."
           },
           "CPI": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for CPI releases; the calendar filter reads it."
           },
           "CLAIMS": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for jobless-claims releases; the calendar filter reads it."
           },
           "PPI": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for PPI releases; the calendar filter reads it."
           },
           "RETAIL": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for retail-sales releases; the calendar filter reads it."
           },
           "PCE": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for PCE releases; the calendar filter reads it."
           },
           "GDP": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for GDP releases; the calendar filter reads it."
           },
           "RATE": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member/staff switch for central-bank rate releases; the calendar filter reads it."
           }
         },
         "additionalProperties": false,
@@ -21984,11 +22555,13 @@
           },
           "SLP": {
             "type": "number",
+            "description": "New SL distance in percent of price for this side; the change writer copies it from SYMSTG.",
             "format": "double",
             "nullable": true
           },
           "HRSL": {
             "type": "boolean",
+            "description": "New hard-SL notch for this side; the change writer copies it from SYMSTG.",
             "nullable": true
           },
           "SentAMODE": {
@@ -21996,11 +22569,13 @@
           },
           "SentSLP": {
             "type": "number",
+            "description": "SL distance in percent of price currently sent to the EA for this side; sync writes it when the change is held.",
             "format": "double",
             "nullable": true
           },
           "SentHRSL": {
             "type": "boolean",
+            "description": "Hard-SL notch currently sent to the EA for this side; sync writes it when the change is held.",
             "nullable": true
           },
           "By": {
@@ -22010,6 +22585,7 @@
           },
           "At": {
             "type": "string",
+            "description": "UTC time TradePlex held the change; the hold flow records it.",
             "format": "date-time"
           },
           "RefreshedAt": {
@@ -22028,21 +22604,26 @@
           },
           "Profit": {
             "type": "number",
+            "description": "Current account-currency P/L of affected trades; the hold refresher computes it.",
             "format": "double"
           },
           "Price": {
             "type": "number",
+            "description": "Quote price used to calculate Trades and Profit; the hold refresher records it.",
             "format": "double"
           },
           "Confirmed": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Member confirmation flag; the Trading PIN confirmation flow writes it."
           },
           "ConfirmedBy": {
             "type": "string",
+            "description": "Member identity that confirmed the held change; confirmation flow writes it.",
             "nullable": true
           },
           "ConfirmedAt": {
             "type": "string",
+            "description": "UTC time the member confirmed the held change; confirmation flow writes it.",
             "format": "date-time",
             "nullable": true
           }
@@ -22055,10 +22636,12 @@
         "properties": {
           "TID": {
             "type": "integer",
+            "description": "Broker ticket of the affected open trade; the hold calculator copies it from the order.",
             "format": "int64"
           },
           "LOT": {
             "type": "number",
+            "description": "Trade volume in lots; the hold calculator copies it from the order.",
             "format": "double"
           },
           "PRC": {
@@ -22068,6 +22651,7 @@
           },
           "SLPRC": {
             "type": "number",
+            "description": "Quote price of the SL the pending change would give this trade; the hold calculator computes it.",
             "format": "double"
           },
           "PRO": {
@@ -22404,6 +22988,17 @@
         },
         "additionalProperties": false
       },
+      "SeatKind": {
+        "enum": [
+          "Paid",
+          "Free"
+        ],
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1
+        ]
+      },
       "SigMins": {
         "type": "object",
         "properties": {
@@ -22544,6 +23139,25 @@
           }
         },
         "additionalProperties": false
+      },
+      "SubStatus": {
+        "enum": [
+          "Incomplete",
+          "Active",
+          "PastDue",
+          "Unpaid",
+          "Canceled",
+          "Expired"
+        ],
+        "type": "string",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
       },
       "TMode": {
         "enum": [

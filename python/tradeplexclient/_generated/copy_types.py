@@ -150,6 +150,12 @@ class CmdFadvAskMake(TypedDict, total=False):
     without one it is
     priced now. Returns at once with the ask (QUEUED); the runner answers it.
     """
+    NewBot: bool
+    """Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols."""
+    AutoAccept: bool
+    """Apply the answer automatically after all accept checks pass."""
+    TrPin: Optional[str]
+    """Trading PIN required for AutoAccept; checked at Send, never stored or logged."""
     SourceApp: "FadvSourceApp"
     ACNO: int
     Kind: Optional[str]
@@ -161,12 +167,15 @@ class CmdFadvAskMake(TypedDict, total=False):
     SaveSelection: bool
     """Keep this selection for scheduled asks (stored as Fadv.ExcludedSymbols, the pairs left out)."""
     Depth: "FadvDepth"
+    RssLevel: Optional[float]
 
 class CmdFadvAskPtch(TypedDict, total=False):
     """Decide individual pair and account changes, or cancel a QUEUED ask. Anything accepted needs the
     Trading
     PIN (on the member routes); a change left out of Changes stays undecided.
     """
+    AcceptAll: bool
+    """Accept every undecided change of the answer; requires the Trading PIN."""
     ACNO: int
     AskId: Optional[str]
     Cancel: bool
@@ -183,6 +192,7 @@ class CmdFadvAskRset(TypedDict, total=False):
 
 class CmdFadvStgEdit(TypedDict, total=False):
     """Save the account's PlexAdvisor settings."""
+    ResumeDeep: bool
     ACNO: int
     Settings: "DtoFadvStg"
 
@@ -289,14 +299,6 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     SADDCAP: Optional[float]
     BTRAIL: Optional[bool]
     STRAIL: Optional[bool]
-    BETAP: Optional[float]
-    """The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance
-    the SL
-    then trails by (BETDP / SETDP). No TP, no early trail.
-    """
-    SETAP: Optional[float]
-    BETDP: Optional[float]
-    SETDP: Optional[float]
     BBE: Optional[bool]
     SBE: Optional[bool]
     BBEP: Optional[float]
@@ -722,6 +724,9 @@ class DtoBrokerServer(TypedDict, total=False):
     SuccessCount: int
     FailureCount: int
     NoSymbolMatchPattern: Optional[str]
+    Source: Optional[str]
+    FinderSnapshotNodeId: Optional[str]
+    FinderSnapshotSha256: Optional[str]
     NoSymbolMatchAt: Optional[str]
 
 class DtoBrokerServerSearch(TypedDict, total=False):
@@ -827,14 +832,6 @@ class DtoEASymStg(TypedDict, total=False):
     STSP: Optional[float]
     BADDCAP: Optional[float]
     SADDCAP: Optional[float]
-    BETAP: Optional[float]
-    """The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance
-    (BETDP, SETDP), each
-    as a % of price. The sync sends them only to EA version 2.44 or later.
-    """
-    SETAP: Optional[float]
-    BETDP: Optional[float]
-    SETDP: Optional[float]
     BBE: Optional[bool]
     SBE: Optional[bool]
     BBEP: Optional[float]
@@ -878,6 +875,7 @@ class DtoFadvAskPreview(TypedDict, total=False):
     ACNO: int
     Kind: Optional[str]
     Depth: "FadvDepth"
+    RssLevel: Optional[float]
     Syms: Optional[List[str]]
     Chars: int
     """Characters of the exact text."""
@@ -914,6 +912,7 @@ class DtoFadvCharge(TypedDict, total=False):
     flat price; another
     deep review is priced by its size; a Let AI choose plan has its own fixed price.
     """
+    Payer: Optional[str]
     Depth: "FadvDepth"
     Basis: "FadvChargeBasis"
     Credits: float
@@ -1045,6 +1044,10 @@ class DtoFadvState(TypedDict, total=False):
     the credits and the
     day's count, the pairs to tick, the running ask and the newest answer.
     """
+    PlanCredits: float
+    """Flat plan price from the FADV_PLAN credit action."""
+    OwnKey: bool
+    """The member's own model key pays, so a plan charges zero AI credits."""
     ACNO: int
     Login: Optional[str]
     Allowed: bool
@@ -1096,6 +1099,8 @@ class DtoFadvStg(TypedDict, total=False):
     times are never
     taken from it.
     """
+    UnreadDeepExpiries: int
+    DeepPausedAt: Optional[str]
     Enabled: bool
     AdviceTime: Optional[str]
     """When the day's included ask runs, UTC, HH:mm."""
@@ -1176,6 +1181,9 @@ class DtoFleetAccount(TypedDict, total=False):
     LastPingMs: Optional[float]
     AvgLatencyMs: Optional[float]
     MemberEmail: Optional[str]
+    MemberName: Optional[str]
+    AddedAt: Optional[str]
+    ApprovalSeat: "DtoSeat"
     AccountName: Optional[str]
     """The name on the MT4/MT5 account, as the EA reports it; null until the first sync."""
     OperationId: Optional[str]
@@ -1557,6 +1565,8 @@ class DtoFxsAccountState(TypedDict, total=False):
     TradedSymbols: Optional[List[str]]
     EnabledSymbols: Optional[List[str]]
     """Symbols the operator or member enabled for this account (quotes stream every sync)."""
+    PairRemovals: Optional[List["DtoFxsPairRemoval"]]
+    SymbolHoldings: Optional[List["DtoFxsSymbolHolding"]]
     AllSymbols: Optional[List[str]]
     """Every symbol the broker offers, as the terminal last reported it."""
     PairLimit: Optional[int]
@@ -1736,6 +1746,23 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     cost. A null field is left off
     the wire.
     """
+    NewBot: bool
+    """Sent from New bot's express Let AI choose plan."""
+    AddedSyms: Optional[List[str]]
+    """Pairs this express ask added with PlexTrader off."""
+    AutoAccept: bool
+    """Accept automatically after every accept check passes."""
+    FtrdStarted: bool
+    """This accept started the account PlexTrader switch."""
+    FtrdStartNote: Optional[str]
+    """Why PlexTrader did not start after the answer and RS level were applied."""
+    FtrdStateBefore: Optional[str]
+    """The account PlexTrader switch before accept, restored by Undo."""
+    PairsRemovedAt: Optional[str]
+    """When cleanup checked and removed eligible pairs added by this ask."""
+    AccountRssLevel: float
+    """The account's current member-chosen level, for the consent line before applying a plan."""
+    Payer: Optional[str]
     SourceApp: "FadvSourceApp"
     SourceApp_: "FadvSourceApp"
     Login: Optional[str]
@@ -1762,6 +1789,13 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     FinApiJobId: Optional[str]
     Note: Optional[str]
     TriggerSym: Optional[str]
+    TargetRssLevel: Optional[float]
+    RssLevelBefore: Optional[float]
+    """The member's own RS level before this plan was first accepted; null if it did not move the dial."""
+    RssAppliedAt: Optional[str]
+    """The dial move made by this accept. Undo keeps any subsequent member choice, even a move away and
+    back.
+    """
     DecidedAt: Optional[str]
     DecidedBy: Optional[str]
     Input: Optional[str]
@@ -1803,7 +1837,7 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     CanUndo: bool
     """This is the answer Undo reverts: the account's last applied answer."""
     CatStopReady: bool
-    """A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept."""
+    """A loss alert can be set. False: a CATSTOP proposal is shown only, with no Accept."""
     AnswerSecs: Optional[int]
     """Seconds from QueuedAt to AnsweredAt, for History's "answered in"; null while it runs."""
 
@@ -1871,6 +1905,10 @@ class DtoFxsOrdh(TypedDict, total=False):
     ExitTSNotch: Optional[int]
     ExitTSArmed: Optional[bool]
     ExitTSOnSLField: Optional[bool]
+    ExitBELevel: Optional[float]
+    ExitBEAt: Optional[str]
+    ExitBEKind: "FxsBeKind"
+    ExitSLWhy: "FxsCloseReason"
     ExitErr: Optional[int]
     ExitFix: Optional[bool]
     OwnExits: bool
@@ -1966,6 +2004,10 @@ class DtoFxsOrdr(TypedDict, total=False):
     ExitTSNotch: Optional[int]
     ExitTSArmed: Optional[bool]
     ExitTSOnSLField: Optional[bool]
+    ExitBELevel: Optional[float]
+    ExitBEAt: Optional[str]
+    ExitBEKind: "FxsBeKind"
+    ExitSLWhy: "FxsCloseReason"
     ExitErr: Optional[int]
     ExitFix: Optional[bool]
     OwnExits: bool
@@ -2028,10 +2070,13 @@ class DtoFxsOrdrResPonse(TypedDict, total=False):
 DtoFxsPair = TypedDict(
     "DtoFxsPair",
     {
+        "Removing": bool,
+        "RemovalBlocker": Optional[str],
         "AccountModes": "DtoPairAccountModes",
         "Enabled": Optional[bool],
         "Digits": Optional[int],
         "OpenTradeCount": Optional[int],
+        "PoolReading": "DtoPlexReading",
         "Reading": "DtoPairReading",
         "NewsSettings": "FxsNewsSettings",
         "NewsCycle": "FxsNewsCycle",
@@ -2158,6 +2203,16 @@ PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON 
 extra-elements bag.
 """
 
+class DtoFxsPairRemoval(TypedDict, total=False):
+    Symbol: Optional[str]
+    Since: str
+    By: Optional[str]
+    OpenTrades: int
+    PendingOrders: int
+    PendingToCancel: int
+    RemovalBlocker: Optional[str]
+    WaitingOrders: int
+
 class DtoFxsPairResPaged(TypedDict, total=False):
     data: Optional[List["DtoFxsPair"]]
     paging: "ResPage"
@@ -2283,6 +2338,10 @@ class DtoFxsPosition(TypedDict, total=False):
     ExitTSNotch: Optional[int]
     ExitTSArmed: Optional[bool]
     ExitTSOnSLField: Optional[bool]
+    ExitBELevel: Optional[float]
+    ExitBEAt: Optional[str]
+    ExitBEKind: "FxsBeKind"
+    ExitSLWhy: "FxsCloseReason"
     OwnExits: bool
     ExpiresAt: Optional[str]
     OrderType: Optional[str]
@@ -2348,6 +2407,10 @@ class DtoFxsPreInfoLeg(TypedDict, total=False):
     ExitTSNotch: Optional[int]
     ExitTSArmed: Optional[bool]
     ExitTSOnSLField: Optional[bool]
+    ExitBELevel: Optional[float]
+    ExitBEAt: Optional[str]
+    ExitBEKind: "FxsBeKind"
+    ExitSLWhy: "FxsCloseReason"
     OwnExits: bool
     OTY: "FxsOrderType"
     ODT: Optional[str]
@@ -2630,10 +2693,6 @@ class DtoFxsStgSymRng(TypedDict, total=False):
     STSP: "DecRng"
     BADDCAP: "DecRng"
     SADDCAP: "DecRng"
-    BETAP: "DecRng"
-    SETAP: "DecRng"
-    BETDP: "DecRng"
-    SETDP: "DecRng"
     BBE: Optional[bool]
     SBE: Optional[bool]
     BBEP: "DecRng"
@@ -2692,10 +2751,6 @@ class DtoFxsStgSymStg(TypedDict, total=False):
     STSP: Optional[float]
     BADDCAP: Optional[float]
     SADDCAP: Optional[float]
-    BETAP: Optional[float]
-    SETAP: Optional[float]
-    BETDP: Optional[float]
-    SETDP: Optional[float]
     BBE: Optional[bool]
     SBE: Optional[bool]
     BBEP: Optional[float]
@@ -2726,6 +2781,8 @@ class DtoFxsSymbolCatalog(TypedDict, total=False):
     AccountType: "DtoFxsAccountType"
     EnabledSymbols: Optional[List[str]]
     """Symbols enabled for this account (quotes stream every sync)."""
+    PairRemovals: Optional[List["DtoFxsPairRemoval"]]
+    SymbolHoldings: Optional[List["DtoFxsSymbolHolding"]]
     AllSymbols: Optional[List[str]]
     """Every symbol the broker offers, as the terminal last reported it."""
     Symbols: Optional[List["DtoFxsSymbolSpec"]]
@@ -2737,6 +2794,14 @@ class DtoFxsSymbolCatalogResPonse(TypedDict, total=False):
     message: Optional[str]
     errors: Optional[List[str]]
     chksum: Optional[str]
+
+class DtoFxsSymbolHolding(TypedDict, total=False):
+    Symbol: Optional[str]
+    OpenTrades: int
+    PendingOrders: int
+    PendingToCancel: int
+    RemovalBlocker: Optional[str]
+    WaitingOrders: int
 
 class DtoFxsSymbolSpec(TypedDict, total=False):
     Symbol: Optional[str]
@@ -2991,6 +3056,61 @@ DtoPairReading = TypedDict(
 )
 """Compact member signal from FinGraph's stored fxs reading."""
 
+DtoPlexReading = TypedDict(
+    "DtoPlexReading",
+    {
+        "SYM6": Optional[str],
+        "Bull": int,
+        "Bear": int,
+        "None": int,
+        "Reason": Optional[str],
+        "AsOf": str,
+        "WrittenAt": str,
+        "Fresh": bool,
+        "SnapshotId": Optional[str],
+        "History": Optional[List["DtoPlexReadingPoint"]],
+    },
+    total=False,
+)
+"""Market-only member reading, with no account, member, provider, model, price or usage ledger data."""
+
+DtoPlexReadingPoint = TypedDict("DtoPlexReadingPoint", {"Bull": int, "Bear": int, "None": int, "Reason": Optional[str], "At": str}, total=False)
+
+class DtoSeat(TypedDict, total=False):
+    Id: str
+    IdText: Optional[str]
+    USNO: int
+    OwnerName: Optional[str]
+    OwnerEmail: Optional[str]
+    UID: Optional[str]
+    Kind: "SeatKind"
+    Kind_: "SeatKind"
+    Status: "SubStatus"
+    Status_: "SubStatus"
+    PkgId: Optional[str]
+    OrdSN: Optional[str]
+    SubSN: Optional[str]
+    ProviderSubId: Optional[str]
+    CurrentPeriodStart: Optional[str]
+    CurrentPeriodEnd: Optional[str]
+    CancelAtPeriodEnd: bool
+    Amount: Optional[float]
+    DurNo: int
+    Currency: Optional[str]
+    TermAccountId: Optional[str]
+    ACNO: int
+    """The ACNO of the account holding this seat, resolved from TermAccountId for the member's screens
+    (their account
+    lists carry the ACNO, not the internal id); 0 when no account holds it or the account is gone.
+    """
+    Login: Optional[str]
+    EndsAt: Optional[str]
+    GrantedBy: Optional[str]
+    Note: Optional[str]
+    LastEventAt: Optional[str]
+    EndingNoticeAt: Optional[str]
+    CreditsResetAt: Optional[str]
+
 class DtoShelfSignal(TypedDict, total=False):
     """FinGraph's current FXS reading for one symbol on the member's accounts. The codes are FinGraph's
     (Signal VSS … VSB, Trend VSD … VSU, Confidence None … VHigh), sent as their names.
@@ -3060,6 +3180,7 @@ class DtoTermTerminal(TypedDict, total=False):
     PreviousEaVersion: Optional[str]
     RestartCount: int
     ConsecutiveFailures: int
+    BrokerFindWaitingSince: Optional[str]
     NextRetryAt: Optional[str]
     LastErrorAt: Optional[str]
     LastError: Optional[str]
@@ -3161,20 +3282,26 @@ The wire
 carries the value's name, not a number.
 """
 
-class FinRatingReading(TypedDict, total=False):
-    Frames: Optional[List["RatingFrame"]]
-    Patterns: "RatingPatterns"
-    News: "RatingNews"
-    Calendar: "RatingCalendar"
-    Symbol: Optional[str]
-    Bull: int
-    Bear: int
-    BullBearWhy: Optional[str]
-    AsOf: Optional[str]
-    Levels: "RatingLevels"
-    Swing: "RatingSwing"
-    Exits: "RatingExits"
-    Warnings: Optional[List[str]]
+FinRatingReading = TypedDict(
+    "FinRatingReading",
+    {
+        "Frames": Optional[List["RatingFrame"]],
+        "Patterns": "RatingPatterns",
+        "News": "RatingNews",
+        "Calendar": "RatingCalendar",
+        "Symbol": Optional[str],
+        "Bull": int,
+        "Bear": int,
+        "None": int,
+        "BullBearWhy": Optional[str],
+        "AsOf": Optional[str],
+        "Levels": "RatingLevels",
+        "Swing": "RatingSwing",
+        "Exits": "RatingExits",
+        "Warnings": Optional[List[str]],
+    },
+    total=False,
+)
 
 FrameStrength = Literal["WEAK", "MODERATE", "STRONG"]
 
@@ -3188,6 +3315,8 @@ used, and how many open sides strong readings oppose: FULL (Full: new trades may
 DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL
 holds every DCA order.
 """
+
+FxsBeKind = Literal["NONE", "SIDE", "REVERSAL", "OWN"]
 
 FxsCamp = Literal["DEFENSIVE", "AGGRESSIVE"]
 """The account's camp, DEFENSIVE or AGGRESSIVE, kept as a value with its state (Fixed or Strategy,
@@ -3238,10 +3367,10 @@ class FxsFadvAskPair(TypedDict, total=False):
     ModeWhy: Optional[str]
     Changes: Optional[List["FxsFadvChange"]]
     Protect: Optional[List["FxsFadvProtect"]]
-    """The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps
-    its own decision.
-    Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens
-    the side's loss limit (the
+    """The protective actions proposed on the pair's sides: a close, or a loss alert. Each keeps its
+    own decision.
+    Under AutoProtect a close applies by itself, and so does a loss alert that only tightens the
+    side's loss limit (the
     side has no stop yet, or the new price is tighter than its price stop); the rest waits for its
     own change decision.
     """
@@ -3258,16 +3387,24 @@ class FxsFadvCap(TypedDict, total=False):
     answer's hold time, at most 24 hours. Undo of that answer clears it.
     """
     Level: float
+    """Risk-level cap set by Fadv AutoProtect or a member's accepted answer; PlexTrader reads it while
+    Until is in force.
+    """
     Until: str
+    """Expiry time in UTC; Fadv writes it and PlexTrader ignores the cap after this time."""
     AskId: Optional[str]
     """The answer (an fc_fadv_ask id) that set it."""
     Why: Optional[str]
+    """Reason supplied by the Fadv action or accepted answer; Fadv writes it and account views display
+    it.
+    """
     By: Optional[str]
     """Who applied it: the value Fadv when PlexAdvisor's AutoProtect set it, or the member's sign-in
     when they accepted
     it.
     """
     At: str
+    """UTC time the cap was applied; Fadv writes it for the audit record."""
 
 class FxsFadvChange(TypedDict, total=False):
     """One value PlexAdvisor wants changed, from Old to New. Refused, when set, says why TradePlex's
@@ -3300,8 +3437,8 @@ class FxsFadvProtect(TypedDict, total=False):
     Nothing here opens a trade, places a DCA order or widens what PlexTrader may do.
     """
     Action: Optional[str]
-    """CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a
-    catastrophe stop on the
+    """CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a loss
+    alert on the
     side's trades at the price in Level).
     """
     Side: Optional[str]
@@ -3328,27 +3465,54 @@ class FxsFadvSettings(TypedDict, total=False):
     at.
     """
     Enabled: bool
+    """Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice."""
     AdviceTime: Optional[str]
+    """Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it."""
     AdviceMode: Optional[str]
     """REVIEW (the default: advice waits for your Accept) or AUTOPROTECT (protective actions apply by
     themselves). Any
     other value reads as REVIEW.
     """
     EveryFourHours: bool
+    """Member switch for four-hour advice reviews; the scheduler reads it."""
     PaidReasks: bool
+    """Member switch allowing paid re-asks; the Fadv service reads it before charging a re-ask."""
     Manual: bool
+    """Member switch for manual advice requests; the Fadv service reads it when validating a request."""
+    UnreadDeepExpiries: int
+    """Count of unread expired scheduled deep answers since the read watermark, capped at two; Fadv
+    recounts or resets it and the schedule gate and member UI read it.
+    """
+    DeepPausedAt: Optional[str]
+    """UTC time scheduled deep reviews paused after two unread expiries, null when unpaused; Fadv sets
+    it, Resume clears it, and scheduled-ask gates and the member UI read it.
+    """
+    LastAnswerReadAt: Optional[str]
+    """UTC watermark advanced by Fadv when an answer is first read or deep reviews resume; the
+    unread-expiry counter reads it to exclude earlier expiries.
+    """
     ExcludedSymbols: Optional[List[str]]
-    """Only opt-outs are stored, so a pair added later starts included."""
+    """Member's excluded symbol names; only opt-outs are stored, so a pair added later starts included,
+    and Fadv filters these names.
+    """
     AsksToday: int
+    """Count of advice requests today; Fadv processing increments and reads it for daily limits."""
     DayKey: Optional[str]
+    """UTC date key for AsksToday; Fadv processing sets it when the daily counter resets."""
     IncludedUsed: bool
+    """Whether the included-symbol advice run was used today; Fadv processing writes and reads this
+    daily latch.
+    """
     LastAdviceAt: Optional[str]
+    """UTC time of the latest advice request; Fadv processing writes it for scheduling and display."""
     NotifyEmail: bool
     """Email the member when an answer is ready, applied or failed. On by default."""
     NotifyBot: bool
     """Tell the member on the TradePlex bot (Telegram). On by default."""
     UndoAskId: Optional[str]
-    """The Id of the applied answer Undo reverts; null when there is none."""
+    """The Fadv answer ID the member's Undo action reverts; Fadv writes it after applying an answer,
+    null when there is none.
+    """
     Depth: "FadvDepth"
     Depth_: "FadvDepth"
 
@@ -3365,9 +3529,13 @@ class FxsFadvSource(TypedDict, total=False):
 class FxsFtrdAdvised(TypedDict, total=False):
     """One value PlexAdvisor set on a pair (Field and Value), and the answer that set it (AskId)."""
     Field: Optional[str]
+    """Symbol-settings field PlexAdvisor changed; Fadv writes the field name for provenance and Undo."""
     Value: Optional[str]
+    """Value PlexAdvisor wrote to Field; Fadv stores it to recognize member overrides and Undo."""
     AskId: Optional[str]
+    """PlexAdvisor answer identifier that wrote the field; Fadv stores it for Undo."""
     At: str
+    """UTC time the field was advised; Fadv writes it for the audit history."""
 
 class FxsFtrdAutoSettings(TypedDict, total=False):
     CeilingsProfile: bool
@@ -3414,7 +3582,7 @@ class FxsFtrdAutoSettings(TypedDict, total=False):
     """
 
 class FxsFtrdCatStop(TypedDict, total=False):
-    """One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money
+    """One book's catastrophe SL: the last loss bound a ladder book has. Either a price, or a money
     loss for the whole book
     that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's
     SL %. Only the member, staff or
@@ -3437,7 +3605,9 @@ class FxsFtrdCatStop(TypedDict, total=False):
     By: Optional[str]
     """Who set or cleared it last (the actor), and how: MEMBER, STAFF, FADV or BOOK (the book closed)."""
     Source: Optional[str]
+    """Action source for the last set or clear; the code that applies it writes this audit value."""
     At: str
+    """UTC time the catastrophe SL was last set or cleared; the applying flow records it."""
     Alerted: Optional[str]
     """The broker refusal last said for this generation (FleetService's pair sync), so it is said once."""
 
@@ -3539,71 +3709,171 @@ class FxsFtrdStrategy(TypedDict, total=False):
 class FxsNewsArm(TypedDict, total=False):
     """The complete immutable plan copied onto one ARM instruction."""
     HardSL: bool
+    """Staff-set notch: true sends a hard broker SL; FxsNews processing reads this when it builds the
+    order.
+    """
     CycleId: int
+    """Identifier of the source cycle; FxsNews processing copies it onto the arm instruction."""
     ReleaseUtc: int
+    """UTC release time in Unix seconds; FxsNews processing copies it from the calendar plan."""
     ReleaseKind: Optional[str]
+    """Calendar release category or NOW for an immediate arm; FxsNews processing writes and reads it."""
     Demo: bool
+    """Whether the arm is for a demo account; scheduling code writes it from the account context."""
     StopPercent: float
+    """Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place
+    the SL.
+    """
     TpMultiple: float
+    """Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for
+    the news trade's TP.
+    """
     TrailingMultiple: float
+    """Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for
+    the news trade's TS.
+    """
     LotFactor: float
+    """Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it
+    to the lot schedule.
+    """
     MaximumFlips: int
+    """Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing
+    enforces this count.
+    """
     CapPercent: float
+    """Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound
+    cycle exposure.
+    """
     ArmMinutes: int
+    """Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when
+    scheduling.
+    """
     WithdrawalMinutes: int
+    """Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle
+    removal.
+    """
     CloseHours: int
+    """Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this
+    limit.
+    """
     LargestFirstLot: float
+    """Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the
+    cycle's orders.
+    """
     NFP: bool
+    """Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it."""
     FOMC: bool
+    """Member/staff switch for FOMC releases; the calendar filter reads it."""
     CPI: bool
+    """Member/staff switch for CPI releases; the calendar filter reads it."""
     CLAIMS: bool
+    """Member/staff switch for jobless-claims releases; the calendar filter reads it."""
     PPI: bool
+    """Member/staff switch for PPI releases; the calendar filter reads it."""
     RETAIL: bool
+    """Member/staff switch for retail-sales releases; the calendar filter reads it."""
     PCE: bool
+    """Member/staff switch for PCE releases; the calendar filter reads it."""
     GDP: bool
+    """Member/staff switch for GDP releases; the calendar filter reads it."""
     RATE: bool
+    """Member/staff switch for central-bank rate releases; the calendar filter reads it."""
 
 class FxsNewsCalendarCheck(TypedDict, total=False):
     CheckedAt: str
+    """UTC time the checkpoint was checked; the calendar agreement service writes it."""
     Mt5Utc: int
+    """MT5 calendar release time in Unix seconds; the EA calendar report supplies it."""
     FxStreetUtc: Optional[int]
+    """FXStreet release time in Unix seconds when available; calendar agreement processing stores it."""
     OccurrenceKey: Optional[str]
+    """Calendar occurrence key compared across sources; agreement processing writes and reads it."""
     Reason: Optional[str]
+    """Agreement or refusal reason for this checkpoint; calendar processing writes it for review."""
     Agrees: bool
+    """Whether the sources agreed at this checkpoint; agreement processing writes it and arming checks
+    read it.
+    """
 
 class FxsNewsCycle(TypedDict, total=False):
     """Durable staff schedule and current cycle, held on its pair."""
     Plan: "FxsNewsArm"
     State: Optional[str]
+    """Current lifecycle state; FxsNews processing writes it as the schedule advances."""
     Actor: Optional[str]
+    """Staff or system actor that created the cycle; scheduling code writes this audit identity."""
     ArmAt: str
+    """UTC time the cycle was armed; scheduling code records it."""
     LastEvent: int
+    """Last processed news event identifier; FxsNews processing writes it to avoid repeating an event."""
     Reason: Optional[str]
+    """Reason for the current cycle state; FxsNews processing writes it for the cycle log."""
     ReleaseId: int
+    """Calendar release identifier linked to this cycle; FxsNews processing writes and reads it."""
     Automatic: bool
+    """Whether FxsNews created the cycle automatically; scheduling code writes this flag."""
     DayBefore: "FxsNewsCalendarCheck"
     HourBefore: "FxsNewsCalendarCheck"
 
 class FxsNewsSettings(TypedDict, total=False):
     StopPercent: float
+    """Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place
+    the SL.
+    """
     TpMultiple: float
+    """Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for
+    the news trade's TP.
+    """
     TrailingMultiple: float
+    """Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for
+    the news trade's TS.
+    """
     LotFactor: float
+    """Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it
+    to the lot schedule.
+    """
     MaximumFlips: int
+    """Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing
+    enforces this count.
+    """
     CapPercent: float
+    """Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound
+    cycle exposure.
+    """
     ArmMinutes: int
+    """Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when
+    scheduling.
+    """
     WithdrawalMinutes: int
+    """Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle
+    removal.
+    """
     CloseHours: int
+    """Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this
+    limit.
+    """
     LargestFirstLot: float
+    """Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the
+    cycle's orders.
+    """
     NFP: bool
+    """Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it."""
     FOMC: bool
+    """Member/staff switch for FOMC releases; the calendar filter reads it."""
     CPI: bool
+    """Member/staff switch for CPI releases; the calendar filter reads it."""
     CLAIMS: bool
+    """Member/staff switch for jobless-claims releases; the calendar filter reads it."""
     PPI: bool
+    """Member/staff switch for PPI releases; the calendar filter reads it."""
     RETAIL: bool
+    """Member/staff switch for retail-sales releases; the calendar filter reads it."""
     PCE: bool
+    """Member/staff switch for PCE releases; the calendar filter reads it."""
     GDP: bool
+    """Member/staff switch for GDP releases; the calendar filter reads it."""
     RATE: bool
+    """Member/staff switch for central-bank rate releases; the calendar filter reads it."""
 
 FxsOrderAction = Literal["NEW", "AVL", "AVG", "CLO", "CLA", "CLG", "STP", "CSL", "MOD", "RBL", "ARM"]
 
@@ -3637,32 +3907,47 @@ class FxsSlHold(TypedDict, total=False):
     """BUY or SELL."""
     AMODE: "AMode"
     SLP: Optional[float]
+    """New SL distance in percent of price for this side; the change writer copies it from SYMSTG."""
     HRSL: Optional[bool]
+    """New hard-SL notch for this side; the change writer copies it from SYMSTG."""
     SentAMODE: "AMode"
     SentSLP: Optional[float]
+    """SL distance in percent of price currently sent to the EA for this side; sync writes it when the
+    change is held.
+    """
     SentHRSL: Optional[bool]
+    """Hard-SL notch currently sent to the EA for this side; sync writes it when the change is held."""
     By: Optional[str]
     """Who wrote the change (a name, PlexTrader, PlexAdvisor, an admin, the EA), and when TradePlex
     held it (At).
     """
     At: str
+    """UTC time TradePlex held the change; the hold flow records it."""
     RefreshedAt: Optional[str]
     """When the trades and P/L below were last worked out (null: at At, when the change was held)."""
     Trades: Optional[List["FxsSlHoldTrade"]]
     """The trades the change would close now, and their P/L now (the price it was checked at)."""
     Profit: float
+    """Current account-currency P/L of affected trades; the hold refresher computes it."""
     Price: float
+    """Quote price used to calculate Trades and Profit; the hold refresher records it."""
     Confirmed: bool
+    """Member confirmation flag; the Trading PIN confirmation flow writes it."""
     ConfirmedBy: Optional[str]
+    """Member identity that confirmed the held change; confirmation flow writes it."""
     ConfirmedAt: Optional[str]
+    """UTC time the member confirmed the held change; confirmation flow writes it."""
 
 class FxsSlHoldTrade(TypedDict, total=False):
     """One open trade a held SL change would close now."""
     TID: int
+    """Broker ticket of the affected open trade; the hold calculator copies it from the order."""
     LOT: float
+    """Trade volume in lots; the hold calculator copies it from the order."""
     PRC: float
     """The fill price and the SL price the change would give it."""
     SLPRC: float
+    """Quote price of the SL the pending change would give this trade; the hold calculator computes it."""
     PRO: float
     """Its P/L now."""
     Source: Optional[str]
@@ -3743,6 +4028,8 @@ class ResPage(TypedDict, total=False):
     pageCount: int
     resCount: int
 
+SeatKind = Literal["Paid", "Free"]
+
 class SigMins(TypedDict, total=False):
     Score: Optional[float]
     BuySig: "Signal"
@@ -3777,6 +4064,8 @@ class SignalBotStep(TypedDict, total=False):
     Val: Optional["Signal"]
     Min: Optional["Signal"]
     Max: Optional["Signal"]
+
+SubStatus = Literal["Incomplete", "Active", "PastDue", "Unpaid", "Canceled", "Expired"]
 
 TaGuard = Literal["TV", "TRENDS"]
 """What the Trend guard reads beside FinGraph's medium and long trends (the TA guard). TV, the default:

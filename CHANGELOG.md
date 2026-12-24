@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.28.0 (2026-12-24)
+
+- BREAKING: the early trail is gone (TradePlex TP624, EA 2.58). BETAP, SETAP, BETDP and SETDP are removed from
+  CmdFtrdAutoSettings, DtoEASymStg, DtoFxsStgSymStg and DtoFxsStgSymRng. In profit a trade now has two exits only: the
+  trailing stop (a virtual TP with a TS value) and break-even (BE on with a BEP value). FxsCloseReason.ETRAIL stays, so
+  trades the early trail closed before 2.58 still read.
+- Break-even facts on every trade read (DtoFxsOrdr, DtoFxsOrdh, DtoFxsPosition, DtoFxsPreInfoLeg): ExitBEKind (the new
+  FxsBeKind: NONE, SIDE, REVERSAL, OWN), ExitBELevel, ExitBEAt and ExitSLWhy.
+- Pair removal: DtoFxsPair carries Removing and RemovalBlocker; DtoFxsAccountState and DtoFxsSymbolCatalog carry
+  PairRemovals (DtoFxsPairRemoval) and SymbolHoldings (DtoFxsSymbolHolding).
+- FinAdvisor asks carry the RS level (RssLevel, AccountRssLevel, TargetRssLevel, RssLevelBefore, RssAppliedAt), AutoAccept,
+  NewBot, the payer and the bot start; FinAdvisor settings carry the deep-read pause fields.
+- New DtoSeat (SeatKind, SubStatus) and DtoPlexReading / DtoPlexReadingPoint; DtoFleetAccount adds AddedAt, ApprovalSeat
+  and MemberName; DtoBrokerServer adds Source and the finder snapshot fields.
+- The spec is refreshed from TradePlex as deployed on 2026-12-24 (FINC Native Deploy on `9fe7d210`), and the .NET,
+  TypeScript and Python models are regenerated from it. The 82 operations are unchanged.
+
 ## 0.27.0 (2026-12-22)
 
 - Add pure .NET TradingView alert parsing, key and intake rules, and per-bot trade limits for TradePlex and FinQuest consumers.
