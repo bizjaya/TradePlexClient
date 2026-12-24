@@ -464,6 +464,24 @@ namespace TradePlex
     public partial class CmdFadvAskMake
     {
 
+        /// <summary>
+        /// Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("NewBot")]
+        public bool? NewBot { get; set; } = default!;
+
+        /// <summary>
+        /// Apply the answer automatically after all accept checks pass.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AutoAccept")]
+        public bool? AutoAccept { get; set; } = default!;
+
+        /// <summary>
+        /// Trading PIN required for AutoAccept; checked at Send, never stored or logged.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("TrPin")]
+        public string? TrPin { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("SourceApp")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvSourceApp>))]
         public FadvSourceApp? SourceApp { get; set; } = default!;
@@ -493,6 +511,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDepth>))]
         public FadvDepth? Depth { get; set; } = default!;
 
+        /// <summary>
+        /// TP647: a Let AI choose plan's RS level (PLAN only); must match the preview's when a PreviewId is given.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssLevel")]
+        public double? RssLevel { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -502,6 +526,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFadvAskPtch
     {
+
+        /// <summary>
+        /// Accept every undecided change of the answer; requires the Trading PIN.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AcceptAll")]
+        public bool? AcceptAll { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
@@ -544,6 +574,9 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFadvStgEdit
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("ResumeDeep")]
+        public bool? ResumeDeep { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
@@ -779,22 +812,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("STRAIL")]
         public bool? STRAIL { get; set; } = default!;
-
-        /// <summary>
-        /// The early trail per side, in % of price: the start (BETAP / SETAP; 0 is off) and the distance the SL
-        /// <br/>            then trails by (BETDP / SETDP). No TP, no early trail.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
-        public double? BETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETAP")]
-        public double? SETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BETDP")]
-        public double? BETDP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
-        public double? SETDP { get; set; } = default!;
 
         /// <summary>
         /// TP624 (Q637-A): break-even per side: the switch (BBE / SBE) and where it starts (BBEP / SBEP, % of price beyond
@@ -1990,6 +2007,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("NoSymbolMatchPattern")]
         public string? NoSymbolMatchPattern { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("Source")]
+        public string? Source { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FinderSnapshotNodeId")]
+        public string? FinderSnapshotNodeId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FinderSnapshotSha256")]
+        public string? FinderSnapshotSha256 { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("NoSymbolMatchAt")]
         public System.DateTimeOffset? NoSymbolMatchAt { get; set; } = default!;
 
@@ -2160,6 +2186,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("CONF")]
         public bool? CONF { get; set; } = default!;
 
+        /// <summary>
+        /// Effective DCA target cooldown (DCATGMINS), in minutes; FINC resolves it from DCACooloffMins for sync and does not store it in the account settings block (FINQ-FINC-EA-LOGIC.md §7.1).
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DCATGMINS")]
         public int? DCATGMINS { get; set; } = default!;
 
@@ -2289,22 +2318,6 @@ namespace TradePlex
         public double? SADDCAP { get; set; } = default!;
 
         /// <summary>
-        /// The BUY and SELL early trailing stop (TS): where it starts (BETAP, SETAP) and its distance (BETDP, SETDP), each
-        /// <br/>            as a % of price. The sync sends them only to EA version 2.44 or later.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
-        public double? BETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETAP")]
-        public double? SETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BETDP")]
-        public double? BETDP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
-        public double? SETDP { get; set; } = default!;
-
-        /// <summary>
         /// TP624 (Q637-A): break-even per side, the switch and where it starts (% of price beyond the set's average); the sync
         /// <br/>            sends them to EA 2.50 or later only (FxsBreakEven.Wire).
         /// </summary>
@@ -2432,6 +2445,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDepth>))]
         public FadvDepth? Depth { get; set; } = default!;
 
+        /// <summary>
+        /// TP647: the RS level the plan was built for (a Let AI choose plan only); Send keeps it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssLevel")]
+        public double? RssLevel { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("Syms")]
         public System.Collections.Generic.ICollection<string>? Syms { get; set; } = default!;
 
@@ -2519,6 +2538,9 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvCharge
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Payer")]
+        public string? Payer { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Depth")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvDepth>))]
@@ -2851,6 +2873,18 @@ namespace TradePlex
     public partial class DtoFadvState
     {
 
+        /// <summary>
+        /// Flat plan price from the FADV_PLAN credit action.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("PlanCredits")]
+        public double? PlanCredits { get; set; } = default!;
+
+        /// <summary>
+        /// The member's own model key pays, so a plan charges zero AI credits.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("OwnKey")]
+        public bool? OwnKey { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
 
@@ -2988,6 +3022,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvStg
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("UnreadDeepExpiries")]
+        public int? UnreadDeepExpiries { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DeepPausedAt")]
+        public System.DateTimeOffset? DeepPausedAt { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Enabled")]
         public bool? Enabled { get; set; } = default!;
@@ -3204,6 +3244,15 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("MemberEmail")]
         public string? MemberEmail { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MemberName")]
+        public string? MemberName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AddedAt")]
+        public System.DateTimeOffset? AddedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ApprovalSeat")]
+        public DtoSeat? ApprovalSeat { get; set; } = default!;
 
         /// <summary>
         /// The name on the MT4/MT5 account, as the EA reports it; null until the first sync.
@@ -4160,6 +4209,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("EnabledSymbols")]
         public System.Collections.Generic.ICollection<string>? EnabledSymbols { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("PairRemovals")]
+        public System.Collections.Generic.ICollection<DtoFxsPairRemoval>? PairRemovals { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SymbolHoldings")]
+        public System.Collections.Generic.ICollection<DtoFxsSymbolHolding>? SymbolHoldings { get; set; } = default!;
+
         /// <summary>
         /// Every symbol the broker offers, as the terminal last reported it.
         /// </summary>
@@ -4666,6 +4721,57 @@ namespace TradePlex
     public partial class DtoFxsFadvAsk
     {
 
+        /// <summary>
+        /// Sent from New bot's express Let AI choose plan.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("NewBot")]
+        public bool? NewBot { get; set; } = default!;
+
+        /// <summary>
+        /// Pairs this express ask added with PlexTrader off.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AddedSyms")]
+        public System.Collections.Generic.ICollection<string>? AddedSyms { get; set; } = default!;
+
+        /// <summary>
+        /// Accept automatically after every accept check passes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AutoAccept")]
+        public bool? AutoAccept { get; set; } = default!;
+
+        /// <summary>
+        /// This accept started the account PlexTrader switch.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdStarted")]
+        public bool? FtrdStarted { get; set; } = default!;
+
+        /// <summary>
+        /// Why PlexTrader did not start after the answer and RS level were applied.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdStartNote")]
+        public string? FtrdStartNote { get; set; } = default!;
+
+        /// <summary>
+        /// The account PlexTrader switch before accept, restored by Undo.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("FtrdStateBefore")]
+        public string? FtrdStateBefore { get; set; } = default!;
+
+        /// <summary>
+        /// When cleanup checked and removed eligible pairs added by this ask.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("PairsRemovedAt")]
+        public System.DateTimeOffset? PairsRemovedAt { get; set; } = default!;
+
+        /// <summary>
+        /// The account's current member-chosen level, for the consent line before applying a plan.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("AccountRssLevel")]
+        public double? AccountRssLevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Payer")]
+        public string? Payer { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("SourceApp")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FadvSourceApp>))]
         public FadvSourceApp? SourceApp { get; set; } = default!;
@@ -4749,6 +4855,21 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("TriggerSym")]
         public string? TriggerSym { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TargetRssLevel")]
+        public double? TargetRssLevel { get; set; } = default!;
+
+        /// <summary>
+        /// The member's own RS level before this plan was first accepted; null if it did not move the dial.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssLevelBefore")]
+        public double? RssLevelBefore { get; set; } = default!;
+
+        /// <summary>
+        /// The dial move made by this accept. Undo keeps any subsequent member choice, even a move away and back.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RssAppliedAt")]
+        public System.DateTimeOffset? RssAppliedAt { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("DecidedAt")]
         public System.DateTimeOffset? DecidedAt { get; set; } = default!;
@@ -4867,7 +4988,7 @@ namespace TradePlex
         public bool? CanUndo { get; set; } = default!;
 
         /// <summary>
-        /// A catastrophe stop can be set. False: a CATSTOP proposal is shown only, with no Accept.
+        /// A loss alert can be set. False: a CATSTOP proposal is shown only, with no Accept.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CatStopReady")]
         public bool? CatStopReady { get; set; } = default!;
@@ -5082,6 +5203,20 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("ExitTSOnSLField")]
         public bool? ExitTSOnSLField { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBELevel")]
+        public double? ExitBELevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEAt")]
+        public System.DateTimeOffset? ExitBEAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEKind")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsBeKind>))]
+        public FxsBeKind? ExitBEKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitSLWhy")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsCloseReason>))]
+        public FxsCloseReason? ExitSLWhy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("ExitErr")]
         public int? ExitErr { get; set; } = default!;
@@ -5378,6 +5513,20 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ExitTSOnSLField")]
         public bool? ExitTSOnSLField { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBELevel")]
+        public double? ExitBELevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEAt")]
+        public System.DateTimeOffset? ExitBEAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEKind")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsBeKind>))]
+        public FxsBeKind? ExitBEKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitSLWhy")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsCloseReason>))]
+        public FxsCloseReason? ExitSLWhy { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("ExitErr")]
         public int? ExitErr { get; set; } = default!;
 
@@ -5562,6 +5711,12 @@ namespace TradePlex
     public partial class DtoFxsPair
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("Removing")]
+        public bool? Removing { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RemovalBlocker")]
+        public string? RemovalBlocker { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("AccountModes")]
         public DtoPairAccountModes? AccountModes { get; set; } = default!;
 
@@ -5573,6 +5728,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("OpenTradeCount")]
         public int? OpenTradeCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PoolReading")]
+        public DtoPlexReading? PoolReading { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Reading")]
         public DtoPairReading? Reading { get; set; } = default!;
@@ -5936,6 +6094,36 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SyncMkAt")]
         public System.DateTimeOffset? SyncMkAt { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsPairRemoval
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Since")]
+        public System.DateTimeOffset? Since { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("By")]
+        public string? By { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OpenTrades")]
+        public int? OpenTrades { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PendingOrders")]
+        public int? PendingOrders { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PendingToCancel")]
+        public int? PendingToCancel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RemovalBlocker")]
+        public string? RemovalBlocker { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WaitingOrders")]
+        public int? WaitingOrders { get; set; } = default!;
 
     }
 
@@ -6315,6 +6503,20 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ExitTSOnSLField")]
         public bool? ExitTSOnSLField { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBELevel")]
+        public double? ExitBELevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEAt")]
+        public System.DateTimeOffset? ExitBEAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEKind")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsBeKind>))]
+        public FxsBeKind? ExitBEKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitSLWhy")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsCloseReason>))]
+        public FxsCloseReason? ExitSLWhy { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("OwnExits")]
         public bool? OwnExits { get; set; } = default!;
 
@@ -6497,6 +6699,20 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("ExitTSOnSLField")]
         public bool? ExitTSOnSLField { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBELevel")]
+        public double? ExitBELevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEAt")]
+        public System.DateTimeOffset? ExitBEAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitBEKind")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsBeKind>))]
+        public FxsBeKind? ExitBEKind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ExitSLWhy")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<FxsCloseReason>))]
+        public FxsCloseReason? ExitSLWhy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("OwnExits")]
         public bool? OwnExits { get; set; } = default!;
@@ -7280,18 +7496,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SADDCAP")]
         public DecRng? SADDCAP { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
-        public DecRng? BETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETAP")]
-        public DecRng? SETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BETDP")]
-        public DecRng? BETDP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
-        public DecRng? SETDP { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BBE")]
         public bool? BBE { get; set; } = default!;
 
@@ -7472,18 +7676,6 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SADDCAP")]
         public double? SADDCAP { get; set; } = default!;
 
-        [System.Text.Json.Serialization.JsonPropertyName("BETAP")]
-        public double? BETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETAP")]
-        public double? SETAP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("BETDP")]
-        public double? BETDP { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("SETDP")]
-        public double? SETDP { get; set; } = default!;
-
         [System.Text.Json.Serialization.JsonPropertyName("BBE")]
         public bool? BBE { get; set; } = default!;
 
@@ -7574,6 +7766,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("EnabledSymbols")]
         public System.Collections.Generic.ICollection<string>? EnabledSymbols { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("PairRemovals")]
+        public System.Collections.Generic.ICollection<DtoFxsPairRemoval>? PairRemovals { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SymbolHoldings")]
+        public System.Collections.Generic.ICollection<DtoFxsSymbolHolding>? SymbolHoldings { get; set; } = default!;
+
         /// <summary>
         /// Every symbol the broker offers, as the terminal last reported it.
         /// </summary>
@@ -7606,6 +7804,30 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("chksum")]
         public string? Chksum { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsSymbolHolding
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Symbol")]
+        public string? Symbol { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OpenTrades")]
+        public int? OpenTrades { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PendingOrders")]
+        public int? PendingOrders { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PendingToCancel")]
+        public int? PendingToCancel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RemovalBlocker")]
+        public string? RemovalBlocker { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WaitingOrders")]
+        public int? WaitingOrders { get; set; } = default!;
 
     }
 
@@ -8347,6 +8569,171 @@ namespace TradePlex
     }
 
     /// <summary>
+    /// Market-only member reading, with no account, member, provider, model, price or usage ledger data.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPlexReading
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("SYM6")]
+        public string? SYM6 { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Bull")]
+        public int? Bull { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Bear")]
+        public int? Bear { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("None")]
+        public int? None { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reason")]
+        public string? Reason { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AsOf")]
+        public System.DateTimeOffset? AsOf { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("WrittenAt")]
+        public System.DateTimeOffset? WrittenAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Fresh")]
+        public bool? Fresh { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SnapshotId")]
+        public string? SnapshotId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("History")]
+        public System.Collections.Generic.ICollection<DtoPlexReadingPoint>? History { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPlexReadingPoint
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Bull")]
+        public int? Bull { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Bear")]
+        public int? Bear { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("None")]
+        public int? None { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reason")]
+        public string? Reason { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("At")]
+        public System.DateTimeOffset? At { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoSeat
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("IdText")]
+        public string? IdText { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("USNO")]
+        public long? USNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OwnerName")]
+        public string? OwnerName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OwnerEmail")]
+        public string? OwnerEmail { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("UID")]
+        public string? UID { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Kind")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<SeatKind>))]
+        public SeatKind? Kind { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Kind_")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<SeatKind>))]
+        public SeatKind? Kind_ { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<SubStatus>))]
+        public SubStatus? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Status_")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<SubStatus>))]
+        public SubStatus? Status_ { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PkgId")]
+        public System.Guid? PkgId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OrdSN")]
+        public string? OrdSN { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SubSN")]
+        public string? SubSN { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ProviderSubId")]
+        public string? ProviderSubId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CurrentPeriodStart")]
+        public System.DateTimeOffset? CurrentPeriodStart { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CurrentPeriodEnd")]
+        public System.DateTimeOffset? CurrentPeriodEnd { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("CancelAtPeriodEnd")]
+        public bool? CancelAtPeriodEnd { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Amount")]
+        public double? Amount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("DurNo")]
+        public int? DurNo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Currency")]
+        public string? Currency { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TermAccountId")]
+        public string? TermAccountId { get; set; } = default!;
+
+        /// <summary>
+        /// The ACNO of the account holding this seat, resolved from TermAccountId for the member's screens (their account
+        /// <br/>            lists carry the ACNO, not the internal id); 0 when no account holds it or the account is gone.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
+        public long? ACNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Login")]
+        public string? Login { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("EndsAt")]
+        public System.DateTimeOffset? EndsAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("GrantedBy")]
+        public string? GrantedBy { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Note")]
+        public string? Note { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("LastEventAt")]
+        public System.DateTimeOffset? LastEventAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("EndingNoticeAt")]
+        public System.DateTimeOffset? EndingNoticeAt { get; set; } = default!;
+
+        /// <summary>
+        /// TP571 Q170-B: when this seat's plan credits next renew (or end): the end of its current billing month. Null for a
+        /// <br/>            seat that is not an active paid seat with a period.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("CreditsResetAt")]
+        public System.DateTimeOffset? CreditsResetAt { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// FinGraph's current FXS reading for one symbol on the member's accounts. The codes are FinGraph's
     /// <br/>            (Signal VSS … VSB, Trend VSD … VSU, Confidence None … VHigh), sent as their names.
     /// </summary>
@@ -8552,6 +8939,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("ConsecutiveFailures")]
         public int? ConsecutiveFailures { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BrokerFindWaitingSince")]
+        public System.DateTimeOffset? BrokerFindWaitingSince { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("NextRetryAt")]
         public System.DateTimeOffset? NextRetryAt { get; set; } = default!;
@@ -8897,6 +9287,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Bear")]
         public int? Bear { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("None")]
+        public int? None { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BullBearWhy")]
         public string? BullBearWhy { get; set; } = default!;
 
@@ -8967,6 +9360,29 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"HALT")]
         HALT = 3,
+
+    }
+
+    /// <summary>
+    /// TP624 Q811-A (EA 2.56): which break-even armed first for a trade (`ExitBEKind`). NONE: none has; SIDE: the side's own
+    /// <br/>            (BBE / SBE at its start %); REVERSAL: the trader product's reversal request (the BBET / SBET ticket list, TP529); OWN: the trade's own SL
+    /// <br/>            (COPY and HOOK). Mirrors the EA's 0..3 by name on this side of the wire.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum FxsBeKind
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"NONE")]
+        NONE = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"SIDE")]
+        SIDE = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"REVERSAL")]
+        REVERSAL = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"OWN")]
+        OWN = 3,
 
     }
 
@@ -9086,8 +9502,8 @@ namespace TradePlex
         public System.Collections.Generic.ICollection<FxsFadvChange>? Changes { get; set; } = default!;
 
         /// <summary>
-        /// The protective actions proposed on the pair's sides: a close, or a catastrophe stop. Each keeps its own decision.
-        /// <br/>            Under AutoProtect a close applies by itself, and so does a catastrophe stop that only tightens the side's loss limit (the
+        /// The protective actions proposed on the pair's sides: a close, or a loss alert. Each keeps its own decision.
+        /// <br/>            Under AutoProtect a close applies by itself, and so does a loss alert that only tightens the side's loss limit (the
         /// <br/>            side has no stop yet, or the new price is tighter than its price stop); the rest waits for its own change decision.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Protect")]
@@ -9106,9 +9522,15 @@ namespace TradePlex
     public partial class FxsFadvCap
     {
 
+        /// <summary>
+        /// Risk-level cap set by Fadv AutoProtect or a member's accepted answer; PlexTrader reads it while Until is in force.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Level")]
         public double? Level { get; set; } = default!;
 
+        /// <summary>
+        /// Expiry time in UTC; Fadv writes it and PlexTrader ignores the cap after this time.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Until")]
         public System.DateTimeOffset? Until { get; set; } = default!;
 
@@ -9118,6 +9540,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("AskId")]
         public string? AskId { get; set; } = default!;
 
+        /// <summary>
+        /// Reason supplied by the Fadv action or accepted answer; Fadv writes it and account views display it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Why")]
         public string? Why { get; set; } = default!;
 
@@ -9128,6 +9553,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("By")]
         public string? By { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the cap was applied; Fadv writes it for the audit record.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("At")]
         public System.DateTimeOffset? At { get; set; } = default!;
 
@@ -9188,7 +9616,7 @@ namespace TradePlex
     {
 
         /// <summary>
-        /// CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a catastrophe stop on the
+        /// CLA (close every trade on the side), CLG (close the side's newest group) or CATSTOP (a loss alert on the
         /// <br/>            side's trades at the price in Level).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Action")]
@@ -9246,9 +9674,15 @@ namespace TradePlex
     public partial class FxsFadvSettings
     {
 
+        /// <summary>
+        /// Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Enabled")]
         public bool? Enabled { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AdviceTime")]
         public string? AdviceTime { get; set; } = default!;
 
@@ -9259,30 +9693,69 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("AdviceMode")]
         public string? AdviceMode { get; set; } = default!;
 
+        /// <summary>
+        /// Member switch for four-hour advice reviews; the scheduler reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("EveryFourHours")]
         public bool? EveryFourHours { get; set; } = default!;
 
+        /// <summary>
+        /// Member switch allowing paid re-asks; the Fadv service reads it before charging a re-ask.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PaidReasks")]
         public bool? PaidReasks { get; set; } = default!;
 
+        /// <summary>
+        /// Member switch for manual advice requests; the Fadv service reads it when validating a request.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Manual")]
         public bool? Manual { get; set; } = default!;
 
         /// <summary>
-        /// Only opt-outs are stored, so a pair added later starts included.
+        /// Count of unread expired scheduled deep answers since the read watermark, capped at two; Fadv recounts or resets it and the schedule gate and member UI read it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("UnreadDeepExpiries")]
+        public int? UnreadDeepExpiries { get; set; } = default!;
+
+        /// <summary>
+        /// UTC time scheduled deep reviews paused after two unread expiries, null when unpaused; Fadv sets it, Resume clears it, and scheduled-ask gates and the member UI read it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("DeepPausedAt")]
+        public System.DateTimeOffset? DeepPausedAt { get; set; } = default!;
+
+        /// <summary>
+        /// UTC watermark advanced by Fadv when an answer is first read or deep reviews resume; the unread-expiry counter reads it to exclude earlier expiries.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("LastAnswerReadAt")]
+        public System.DateTimeOffset? LastAnswerReadAt { get; set; } = default!;
+
+        /// <summary>
+        /// Member's excluded symbol names; only opt-outs are stored, so a pair added later starts included, and Fadv filters these names.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ExcludedSymbols")]
         public System.Collections.Generic.ICollection<string>? ExcludedSymbols { get; set; } = default!;
 
+        /// <summary>
+        /// Count of advice requests today; Fadv processing increments and reads it for daily limits.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AsksToday")]
         public int? AsksToday { get; set; } = default!;
 
+        /// <summary>
+        /// UTC date key for AsksToday; Fadv processing sets it when the daily counter resets.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayKey")]
         public System.DateTimeOffset? DayKey { get; set; } = default!;
 
+        /// <summary>
+        /// Whether the included-symbol advice run was used today; Fadv processing writes and reads this daily latch.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("IncludedUsed")]
         public bool? IncludedUsed { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time of the latest advice request; Fadv processing writes it for scheduling and display.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LastAdviceAt")]
         public System.DateTimeOffset? LastAdviceAt { get; set; } = default!;
 
@@ -9299,7 +9772,7 @@ namespace TradePlex
         public bool? NotifyBot { get; set; } = default!;
 
         /// <summary>
-        /// The Id of the applied answer Undo reverts; null when there is none.
+        /// The Fadv answer ID the member's Undo action reverts; Fadv writes it after applying an answer, null when there is none.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("UndoAskId")]
         public string? UndoAskId { get; set; } = default!;
@@ -9351,15 +9824,27 @@ namespace TradePlex
     public partial class FxsFtrdAdvised
     {
 
+        /// <summary>
+        /// Symbol-settings field PlexAdvisor changed; Fadv writes the field name for provenance and Undo.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Field")]
         public string? Field { get; set; } = default!;
 
+        /// <summary>
+        /// Value PlexAdvisor wrote to Field; Fadv stores it to recognize member overrides and Undo.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Value")]
         public string? Value { get; set; } = default!;
 
+        /// <summary>
+        /// PlexAdvisor answer identifier that wrote the field; Fadv stores it for Undo.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AskId")]
         public string? AskId { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the field was advised; Fadv writes it for the audit history.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("At")]
         public System.DateTimeOffset? At { get; set; } = default!;
 
@@ -9461,7 +9946,7 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// One book's catastrophe stop: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
+    /// One book's catastrophe SL: the last loss bound a ladder book has. Either a price, or a money loss for the whole book
     /// <br/>            that the EA (version 2.47) turns into a price from the side's open trades; it is not the side's SL %. Only the member, staff or
     /// <br/>            PlexAdvisor set it, never PlexTrader's own engine. Off is both values empty; the object stays so Gen keeps counting. When the
     /// <br/>            book closes, the pair's sync clears it.
@@ -9494,9 +9979,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("By")]
         public string? By { get; set; } = default!;
 
+        /// <summary>
+        /// Action source for the last set or clear; the code that applies it writes this audit value.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Source")]
         public string? Source { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the catastrophe SL was last set or cleared; the applying flow records it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("At")]
         public System.DateTimeOffset? At { get; set; } = default!;
 
@@ -9585,30 +10076,57 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<BMode>))]
         public BMode? BMode { get; set; } = default!;
 
+        /// <summary>
+        /// Reason for the current book signal mode; PlexTrader writes it for the pair view.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BModeReason")]
         public string? BModeReason { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the current book signal mode began; PlexTrader writes it for mode-duration checks.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BModeSince")]
         public System.DateTimeOffset? BModeSince { get; set; } = default!;
 
+        /// <summary>
+        /// Fingerprint of the latest entry reading assessed for this book; PlexTrader writes and compares it to avoid duplicate decisions.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("EntryFingerprint")]
         public string? EntryFingerprint { get; set; } = default!;
 
+        /// <summary>
+        /// Fingerprint of the latest WATCH-only reading; PlexTrader writes and compares it to avoid duplicate observations.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("WatchFingerprint")]
         public string? WatchFingerprint { get; set; } = default!;
 
+        /// <summary>
+        /// Key for the current SL-wait state on this book; PlexTrader writes and reads it when deciding whether the wait expired.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SlWaitKey")]
         public string? SlWaitKey { get; set; } = default!;
 
+        /// <summary>
+        /// Fingerprint of the latest reversal reading; PlexTrader writes and compares it across consecutive readings.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ReversalFingerprint")]
         public string? ReversalFingerprint { get; set; } = default!;
 
+        /// <summary>
+        /// Count of consecutive reversal readings; PlexTrader increments and reads it before a reversal decision.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ReversalReadings")]
         public int? ReversalReadings { get; set; } = default!;
 
+        /// <summary>
+        /// Identifier for the latest hedge decision on this book; PlexTrader writes it for audit correlation.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("HedgeDecisionId")]
         public string? HedgeDecisionId { get; set; } = default!;
 
+        /// <summary>
+        /// Whether this book's current risk posture has been tightened; PlexTrader writes and reads the state in its risk checks.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Tightened")]
         public bool? Tightened { get; set; } = default!;
 
@@ -9618,6 +10136,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("BreakEvenTickets")]
         public System.Collections.Generic.ICollection<long>? BreakEvenTickets { get; set; } = default!;
 
+        /// <summary>
+        /// Original TS distance in percent of price before a PlexTrader tune; the tune service records and restores it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("OriginalTs")]
         public double? OriginalTs { get; set; } = default!;
 
@@ -9629,9 +10150,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<Confidence>))]
         public Confidence? EntryConfidence_ { get; set; } = default!;
 
+        /// <summary>
+        /// Score of the book's latest entry reading; PlexTrader writes and reads it during entry evaluation.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("EntryScore")]
         public double? EntryScore { get; set; } = default!;
 
+        /// <summary>
+        /// UTC week key when the book was last tuned; PlexTrader writes it to enforce the tune cadence.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TunedWeek")]
         public System.DateTimeOffset? TunedWeek { get; set; } = default!;
 
@@ -9643,9 +10170,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<Confidence>))]
         public Confidence? PreviousConfidence_ { get; set; } = default!;
 
+        /// <summary>
+        /// Entry score before the latest tune; PlexTrader records it so the member can undo.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PreviousScore")]
         public double? PreviousScore { get; set; } = default!;
 
+        /// <summary>
+        /// Whether the latest tune can be undone; PlexTrader writes and reads this guard.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CanUndoTune")]
         public bool? CanUndoTune { get; set; } = default!;
 
@@ -9682,6 +10215,9 @@ namespace TradePlex
     public partial class FxsFtrdStgLimits
     {
 
+        /// <summary>
+        /// Trading-hours preset (TradingHours): the strategy owner or staff saves ANY, ASIA, LONDON or NEW_YORK; limit comparison reads it for cascade and PlexTrader checks the account window, null leaves it unchanged (TP496 Q285-A).
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TradingHours")]
         public string? TradingHours { get; set; } = default!;
 
@@ -9694,6 +10230,9 @@ namespace TradePlex
     public partial class FxsFtrdStgPair
     {
 
+        /// <summary>
+        /// Pair mode default (Mode): the strategy owner or staff saves OFF, WATCH, EXITS or FULL; normalization and pair-default consumers read it, and null carries no mode change (TP496 Q285-A).
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mode")]
         public string? Mode { get; set; } = default!;
 
@@ -9739,75 +10278,147 @@ namespace TradePlex
     public partial class FxsNewsArm
     {
 
+        /// <summary>
+        /// Staff-set notch: true sends a hard broker SL; FxsNews processing reads this when it builds the order.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("HardSL")]
         public bool? HardSL { get; set; } = default!;
 
+        /// <summary>
+        /// Identifier of the source cycle; FxsNews processing copies it onto the arm instruction.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CycleId")]
         public long? CycleId { get; set; } = default!;
 
+        /// <summary>
+        /// UTC release time in Unix seconds; FxsNews processing copies it from the calendar plan.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ReleaseUtc")]
         public long? ReleaseUtc { get; set; } = default!;
 
+        /// <summary>
+        /// Calendar release category or NOW for an immediate arm; FxsNews processing writes and reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ReleaseKind")]
         public string? ReleaseKind { get; set; } = default!;
 
+        /// <summary>
+        /// Whether the arm is for a demo account; scheduling code writes it from the account context.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Demo")]
         public bool? Demo { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("StopPercent")]
         public double? StopPercent { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TpMultiple")]
         public double? TpMultiple { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TrailingMultiple")]
         public double? TrailingMultiple { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LotFactor")]
         public double? LotFactor { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaximumFlips")]
         public int? MaximumFlips { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CapPercent")]
         public double? CapPercent { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ArmMinutes")]
         public int? ArmMinutes { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("WithdrawalMinutes")]
         public int? WithdrawalMinutes { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CloseHours")]
         public int? CloseHours { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LargestFirstLot")]
         public double? LargestFirstLot { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NFP")]
         public bool? NFP { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for FOMC releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FOMC")]
         public bool? FOMC { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for CPI releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CPI")]
         public bool? CPI { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for jobless-claims releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CLAIMS")]
         public bool? CLAIMS { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for PPI releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PPI")]
         public bool? PPI { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for retail-sales releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RETAIL")]
         public bool? RETAIL { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for PCE releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PCE")]
         public bool? PCE { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for GDP releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("GDP")]
         public bool? GDP { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for central-bank rate releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RATE")]
         public bool? RATE { get; set; } = default!;
 
@@ -9820,21 +10431,39 @@ namespace TradePlex
     public partial class FxsNewsCalendarCheck
     {
 
+        /// <summary>
+        /// UTC time the checkpoint was checked; the calendar agreement service writes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CheckedAt")]
         public System.DateTimeOffset? CheckedAt { get; set; } = default!;
 
+        /// <summary>
+        /// MT5 calendar release time in Unix seconds; the EA calendar report supplies it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Mt5Utc")]
         public long? Mt5Utc { get; set; } = default!;
 
+        /// <summary>
+        /// FXStreet release time in Unix seconds when available; calendar agreement processing stores it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FxStreetUtc")]
         public long? FxStreetUtc { get; set; } = default!;
 
+        /// <summary>
+        /// Calendar occurrence key compared across sources; agreement processing writes and reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("OccurrenceKey")]
         public string? OccurrenceKey { get; set; } = default!;
 
+        /// <summary>
+        /// Agreement or refusal reason for this checkpoint; calendar processing writes it for review.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Reason")]
         public string? Reason { get; set; } = default!;
 
+        /// <summary>
+        /// Whether the sources agreed at this checkpoint; agreement processing writes it and arming checks read it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Agrees")]
         public bool? Agrees { get; set; } = default!;
 
@@ -9850,24 +10479,45 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Plan")]
         public FxsNewsArm? Plan { get; set; } = default!;
 
+        /// <summary>
+        /// Current lifecycle state; FxsNews processing writes it as the schedule advances.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("State")]
         public string? State { get; set; } = default!;
 
+        /// <summary>
+        /// Staff or system actor that created the cycle; scheduling code writes this audit identity.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Actor")]
         public string? Actor { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the cycle was armed; scheduling code records it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ArmAt")]
         public System.DateTimeOffset? ArmAt { get; set; } = default!;
 
+        /// <summary>
+        /// Last processed news event identifier; FxsNews processing writes it to avoid repeating an event.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LastEvent")]
         public long? LastEvent { get; set; } = default!;
 
+        /// <summary>
+        /// Reason for the current cycle state; FxsNews processing writes it for the cycle log.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Reason")]
         public string? Reason { get; set; } = default!;
 
+        /// <summary>
+        /// Calendar release identifier linked to this cycle; FxsNews processing writes and reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ReleaseId")]
         public long? ReleaseId { get; set; } = default!;
 
+        /// <summary>
+        /// Whether FxsNews created the cycle automatically; scheduling code writes this flag.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Automatic")]
         public bool? Automatic { get; set; } = default!;
 
@@ -9886,60 +10536,117 @@ namespace TradePlex
     public partial class FxsNewsSettings
     {
 
+        /// <summary>
+        /// Member/staff-set SL distance, in percent, for a news trade; FxsNews processing uses it to place the SL.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("StopPercent")]
         public double? StopPercent { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set TP distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TP.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TpMultiple")]
         public double? TpMultiple { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set TS distance as a multiple of the SL distance; FxsNews processing uses it for the news trade's TS.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TrailingMultiple")]
         public double? TrailingMultiple { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set multiplier for sizing successive news-trade lots; FxsNews processing applies it to the lot schedule.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LotFactor")]
         public double? LotFactor { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set maximum number of direction changes in a news cycle; FxsNews processing enforces this count.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaximumFlips")]
         public int? MaximumFlips { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set cap as percent of the account balance; FxsNews processing uses it to bound cycle exposure.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CapPercent")]
         public double? CapPercent { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set delay in minutes before arming the cycle; FxsNews processing reads it when scheduling.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ArmMinutes")]
         public int? ArmMinutes { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set withdrawal period in minutes; FxsNews processing reads it when scheduling cycle removal.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("WithdrawalMinutes")]
         public int? WithdrawalMinutes { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set maximum cycle duration in hours; FxsNews processing closes the cycle at this limit.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CloseHours")]
         public int? CloseHours { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff-set largest-first lot multiplier; FxsNews processing reads it when sizing the cycle's orders.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LargestFirstLot")]
         public double? LargestFirstLot { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for Non-Farm Payroll releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("NFP")]
         public bool? NFP { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for FOMC releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("FOMC")]
         public bool? FOMC { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for CPI releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CPI")]
         public bool? CPI { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for jobless-claims releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CLAIMS")]
         public bool? CLAIMS { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for PPI releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PPI")]
         public bool? PPI { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for retail-sales releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RETAIL")]
         public bool? RETAIL { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for PCE releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("PCE")]
         public bool? PCE { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for GDP releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("GDP")]
         public bool? GDP { get; set; } = default!;
 
+        /// <summary>
+        /// Member/staff switch for central-bank rate releases; the calendar filter reads it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("RATE")]
         public bool? RATE { get; set; } = default!;
 
@@ -10151,9 +10858,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
         public AMode? AMODE { get; set; } = default!;
 
+        /// <summary>
+        /// New SL distance in percent of price for this side; the change writer copies it from SYMSTG.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SLP")]
         public double? SLP { get; set; } = default!;
 
+        /// <summary>
+        /// New hard-SL notch for this side; the change writer copies it from SYMSTG.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("HRSL")]
         public bool? HRSL { get; set; } = default!;
 
@@ -10161,9 +10874,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
         public AMode? SentAMODE { get; set; } = default!;
 
+        /// <summary>
+        /// SL distance in percent of price currently sent to the EA for this side; sync writes it when the change is held.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SentSLP")]
         public double? SentSLP { get; set; } = default!;
 
+        /// <summary>
+        /// Hard-SL notch currently sent to the EA for this side; sync writes it when the change is held.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SentHRSL")]
         public bool? SentHRSL { get; set; } = default!;
 
@@ -10173,6 +10892,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("By")]
         public string? By { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time TradePlex held the change; the hold flow records it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("At")]
         public System.DateTimeOffset? At { get; set; } = default!;
 
@@ -10188,18 +10910,33 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Trades")]
         public System.Collections.Generic.ICollection<FxsSlHoldTrade>? Trades { get; set; } = default!;
 
+        /// <summary>
+        /// Current account-currency P/L of affected trades; the hold refresher computes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Profit")]
         public double? Profit { get; set; } = default!;
 
+        /// <summary>
+        /// Quote price used to calculate Trades and Profit; the hold refresher records it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Price")]
         public double? Price { get; set; } = default!;
 
+        /// <summary>
+        /// Member confirmation flag; the Trading PIN confirmation flow writes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Confirmed")]
         public bool? Confirmed { get; set; } = default!;
 
+        /// <summary>
+        /// Member identity that confirmed the held change; confirmation flow writes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ConfirmedBy")]
         public string? ConfirmedBy { get; set; } = default!;
 
+        /// <summary>
+        /// UTC time the member confirmed the held change; confirmation flow writes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("ConfirmedAt")]
         public System.DateTimeOffset? ConfirmedAt { get; set; } = default!;
 
@@ -10212,9 +10949,15 @@ namespace TradePlex
     public partial class FxsSlHoldTrade
     {
 
+        /// <summary>
+        /// Broker ticket of the affected open trade; the hold calculator copies it from the order.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TID")]
         public long? TID { get; set; } = default!;
 
+        /// <summary>
+        /// Trade volume in lots; the hold calculator copies it from the order.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("LOT")]
         public double? LOT { get; set; } = default!;
 
@@ -10224,6 +10967,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("PRC")]
         public double? PRC { get; set; } = default!;
 
+        /// <summary>
+        /// Quote price of the SL the pending change would give this trade; the hold calculator computes it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("SLPRC")]
         public double? SLPRC { get; set; } = default!;
 
@@ -10499,6 +11245,18 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum SeatKind
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Paid")]
+        Paid = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Free")]
+        Free = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SigMins
     {
 
@@ -10652,6 +11410,30 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Max")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<Signal>))]
         public Signal? Max { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum SubStatus
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Incomplete")]
+        Incomplete = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Active")]
+        Active = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PastDue")]
+        PastDue = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Unpaid")]
+        Unpaid = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Canceled")]
+        Canceled = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Expired")]
+        Expired = 5,
 
     }
 
