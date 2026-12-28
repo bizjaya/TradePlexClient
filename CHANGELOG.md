@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.29.0 (2026-12-29)
+
+- .NET: `TradePlex.Fxs` holds the FXS rule arithmetic, cut from TradePlex's server so it and FinQuest's share one copy:
+  `FxsMethodRules` (the known and selectable methods, MART, Premium, DemoOnly, the signal copies, own exits, the effective
+  method, which methods keep an SL: FIXD, COPY, HOOK and STRA, DYNM only at version 2; ladder, DCA, FIXD and held-side facts),
+  `FxsBreakEvenMath` (lock percent, defaults, TP %, the trigger, level and lock prices) and `FxsExitUnitMath` (TS share and
+  percent of price, the TS limit and level, a ticket's TP %). Arithmetic only: no words, data access or version gates.
+- .NET: `TradePlex.Fxs.Wire` names every key and string value of the EA sync, as constants with an `All` list per group:
+  Route, Header (`TerminalKey` = `X-Terminal-Key`, the brand-neutral terminal key), SyncRequest (with `EaName` = `EANAME`,
+  `EaVersion` = `EAVER` and `EaBuild` = `EABUILD`), SyncReply (with `EaLatest` = `EAVERLATEST` and `EaMinimum` = `EAVERMIN`
+  for an EA update prompt), Order, Position, Pair, Quote, AccountSettings, SymbolSettings, FinSide, FinSettings, the news
+  plan, events, calendar and tick reports, and the verb, status, signal, order type, direction, kind and close values. Each
+  key's summary ends with the kind of value the EA reads or writes there: a number, an enum number (`BAMODE`, `SAMODE` and
+  the other methods carry an `AMode` number, `REBALMODE` a RebalanceMode number), a name (text), true or false, a list or an
+  object. Names only; the wire itself is unchanged.
+- TypeScript and Python: version only.
+
 ## 0.28.0 (2026-12-24)
 
 - BREAKING: the early trail is gone (TradePlex TP624, EA 2.58). BETAP, SETAP, BETDP and SETDP are removed from
