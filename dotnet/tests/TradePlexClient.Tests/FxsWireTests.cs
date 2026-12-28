@@ -62,7 +62,7 @@ public sealed class FxsWireTests
         Within<FxsOrderAction>(Verb.All);
         Within<FxsOrderStatus>(OrderStatus.All);
         Within<FxsOrderKind>(OrderKind.All);
-        Within<FxsOrderType>(OrderType.All, "OP_UNKNOWN");
+        Within<FxsOrderType>(OrderType.All);
         Within<FxsSignalStatus>(SignalState.All);
         Within<FxsCloseReason>(CloseReason.All);
     }
