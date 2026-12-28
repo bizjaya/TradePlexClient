@@ -94,4 +94,4 @@ def test_every_method_matches_spec_and_every_spec_operation_has_a_method() -> No
             else:
                 assert declared == "Iterator[StreamEvent]", name
     assert covered == set(OPERATIONS)
-    assert count == 82
+    assert count == 85

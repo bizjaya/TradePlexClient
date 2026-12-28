@@ -15,7 +15,19 @@
   key's summary ends with the kind of value the EA reads or writes there: a number, an enum number (`BAMODE`, `SAMODE` and
   the other methods carry an `AMode` number, `REBALMODE` a RebalanceMode number), a name (text), true or false, a list or an
   object. Names only; the wire itself is unchanged.
-- TypeScript and Python: version only.
+- Partner pool reading (TradePlex TP670 Q218-A, Q219-B), for partner keys only: a key an admin granted partner pool
+  reading reads the pooled PlexAdvisor market reading of one symbol and keeps a watch list of symbols that TradePlex
+  refreshes in its pool at its own cost. A read never starts a refresh, a model call or a charge. A member's own key
+  cannot call these routes.
+  - .NET `Copy.Fx.ReadingViewAsync(sym6)`, `WatchListAsync()` and `WatchEditAsync(command)`; TypeScript
+    `copy.fx.readingView(sym6)`, `watchList()` and `watchEdit(command)`; Python `copy.fx.reading_view(sym6)`,
+    `watch_list()` and `watch_edit(command)`.
+  - `GET /v1/fxs/readings/view?SYM6=` returns DtoPlexReadingView: `Status` (the new PlexReadingStatus: Disabled,
+    Missing, Stale, Fresh), `Reading` (DtoPlexReading, for Stale and Fresh) and `ValidUntil` (Fresh only).
+    `GET` and `PUT /v1/fxs/readings/watch` read and replace DtoPoolWatch (`Symbols`, `Cap`) with CmdPoolWatchEdit.
+  - The three routes and their DTOs were added to spec/tradeplex-v1.json by hand, matching FINC's DTOs exactly (FINC
+    dev 3180bf26, before TradePlex deploys it); the models are regenerated from it. Conformance has 85
+    operations; the three partner ones are their own `partner` group.
 
 ## 0.28.0 (2026-12-24)
 

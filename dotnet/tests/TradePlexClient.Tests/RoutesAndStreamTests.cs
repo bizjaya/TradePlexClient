@@ -221,6 +221,56 @@ public sealed class RoutesAndStreamTests
         Assert.Equal(HttpMethod.Delete, handler.Requests[0].Method);
     }
 
+    [Fact]
+    public async Task PartnerPoolReadingReadsOneSymbolAndItsStatus()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{\"Status\":\"Fresh\",\"Reading\":{\"SYM6\":\"XAUUSD\",\"Bull\":62,\"Bear\":25,\"None\":13," +
+            "\"Fresh\":true},\"ValidUntil\":\"2026-12-29T10:00:00Z\"},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+
+        var view = await fin.Copy.Fx.ReadingViewAsync(" xauusd ");
+
+        Assert.Equal("GET https://api.tradeplex.io/v1/fxs/readings/view?SYM6=XAUUSD", $"{handler.Requests[0].Method} {handler.Requests[0].RequestUri!.AbsoluteUri}");
+        Assert.Equal(PlexReadingStatus.Fresh, view.Status);
+        Assert.Equal(62, view.Reading!.Bull);
+        Assert.Equal(new DateTimeOffset(2026, 12, 29, 10, 0, 0, TimeSpan.Zero), view.ValidUntil);
+        await Assert.ThrowsAsync<ArgumentException>(() => fin.Copy.Fx.ReadingViewAsync(" "));
+        Assert.Single(handler.Requests);
+    }
+
+    [Fact]
+    public async Task PartnerPoolReadingWithoutAReadingSaysWhy()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{\"Status\":\"Missing\",\"Reading\":null,\"ValidUntil\":null},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+
+        var view = await fin.Copy.Fx.ReadingViewAsync("EURUSD");
+
+        Assert.Equal(PlexReadingStatus.Missing, view.Status);
+        Assert.Null(view.Reading);
+        Assert.Null(view.ValidUntil);
+    }
+
+    [Fact]
+    public async Task PartnerWatchListIsReadAndReplacedWithAnIdempotencyKey()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{\"Symbols\":[\"XAUUSD\",\"EURUSD\"],\"Cap\":50},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+
+        var watch = await fin.Copy.Fx.WatchListAsync();
+        await fin.Copy.Fx.WatchEditAsync(new CmdPoolWatchEdit { Symbols = ["XAUUSD", "EURUSD"] }, idempotencyKey: "watch-once");
+
+        Assert.Equal(new[] { "XAUUSD", "EURUSD" }, watch.Symbols);
+        Assert.Equal(50, watch.Cap);
+        Assert.Equal(new[]
+        {
+            "GET https://api.tradeplex.io/v1/fxs/readings/watch",
+            "PUT https://api.tradeplex.io/v1/fxs/readings/watch"
+        }, handler.Requests.Select(x => $"{x.Method} {x.RequestUri!.AbsoluteUri}"));
+        Assert.Equal("watch-once", handler.Requests[1].Headers.GetValues("Idempotency-Key").Single());
+        Assert.Contains("\"Symbols\":[\"XAUUSD\",\"EURUSD\"]", handler.Bodies[1]);
+    }
+
     private static HttpResponseMessage Json(string body) =>
         new(HttpStatusCode.OK) { Content = new StringContent(body, Encoding.UTF8, "application/json") };
 

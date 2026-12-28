@@ -132,12 +132,19 @@ def python_inventory():
     return result
 
 
+def group_of(case):
+    """Partner routes (x-partner-only) need a key an admin granted partner pool reading, so they run on their own."""
+    if OPS[case["id"]].get("x-partner-only"):
+        return "partner"
+    return "read-only" if case["method"] == "GET" else "write"
+
+
 def check_inventory():
-    assert len(CASES) == len(OPS) == 82
+    assert len(CASES) == len(OPS) == 85
     assert {c["id"] for c in CASES} == set(OPS) == set(python_inventory())
     for c in CASES:
-        assert c["group"] == ("read-only" if c["method"] == "GET" else "write")
-    print("PASS inventory: 82 public operations")
+        assert c["group"] == group_of(c)
+    print("PASS inventory: 85 public operations")
 
 
 class PythonAdapter:
@@ -335,6 +342,7 @@ def execute(adapter, chosen, offline):
         "id": "fixture",
         "ask_id": "fixture",
         "symbol": os.getenv("TRADEPLEX_SYMBOL", "EURUSD"),
+        "sym6": os.getenv("TRADEPLEX_SYM6", "XAUUSD"),
     }
     context.update(json.loads(os.getenv("TRADEPLEX_CONTEXT", "{}")))
     fixtures = json.loads(os.getenv("TRADEPLEX_CASE_INPUTS", "{}"))
@@ -376,6 +384,10 @@ def execute(adapter, chosen, offline):
         return data
 
     write = chosen[0]["group"] == "write"
+    if not offline and chosen[0]["group"] == "partner":
+        for case in chosen:
+            if case["method"] != "GET" and not fixtures.get(case["id"], {}).get("restore"):
+                raise RuntimeError(case["id"] + ": explicit restoration requests required")
     if not offline and write:
         account = call("AccountView")
         require_demo(account)
@@ -471,7 +483,7 @@ def execute(adapter, chosen, offline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--language", choices=["python", "typescript", "dotnet"], default="python")
-    parser.add_argument("--group", choices=["read-only", "write"], default="read-only")
+    parser.add_argument("--group", choices=["read-only", "write", "partner"], default="read-only")
     parser.add_argument("--run", action="store_true")
     parser.add_argument("--offline", action="store_true", help="synthetic transport replies; no network")
     parser.add_argument("--case", action="append", dest="ids", help="operation ID; repeat for a focused scenario")

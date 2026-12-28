@@ -271,6 +271,36 @@
   },
   {
     "method": "GET",
+    "path": "/v1/fxs/readings/view",
+    "id": "ReadingView",
+    "response": "DtoPlexReadingViewResPonse",
+    "group": "partner",
+    "responseSchema": "DtoPlexReadingViewResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
+    "path": "/v1/fxs/readings/watch",
+    "id": "ReadingWatchList",
+    "response": "DtoPoolWatchResPonse",
+    "group": "partner",
+    "responseSchema": "DtoPoolWatchResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "PUT",
+    "path": "/v1/fxs/readings/watch",
+    "id": "ReadingWatchEdit",
+    "response": "DtoPoolWatchResPonse",
+    "group": "partner",
+    "responseSchema": "DtoPoolWatchResPonse",
+    "requestSchema": "CmdPoolWatchEdit",
+    "idempotencyRequired": true
+  },
+  {
+    "method": "GET",
     "path": "/v1/fxs/accounts/{acno}/performance",
     "id": "AccountPerformance",
     "response": "DtoFxsPerfIReadOnlyListResPonse",

@@ -1311,6 +1311,19 @@ namespace TradePlex
     }
 
     /// <summary>
+    /// Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the
+    /// <br/>            key's cap, is refused and nothing is saved.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CmdPoolWatchEdit
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Symbols")]
+        public System.Collections.Generic.ICollection<string>? Symbols { get; set; } = default!;
+
+    }
+
+    /// <summary>
     /// The managing system's own id for a hosted account; empty clears it.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -8628,6 +8641,90 @@ namespace TradePlex
 
     }
 
+    /// <summary>
+    /// One symbol's pooled market reading for a partner key. `Reading` is set when the pool holds one
+    /// <br/>            (Stale or Fresh); `ValidUntil` only when it is Fresh: the earlier of the reading's window end and its source's end.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPlexReadingView
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<PlexReadingStatus>))]
+        public PlexReadingStatus? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reading")]
+        public DtoPlexReading? Reading { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ValidUntil")]
+        public System.DateTimeOffset? ValidUntil { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPlexReadingViewResPonse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public DtoPlexReadingView? Data { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOk")]
+        public bool? IsOk { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.ICollection<string>? Errors { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("chksum")]
+        public string? Chksum { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// A partner key's watch list: the SYM6 symbols TradePlex keeps fresh in its pool, at most
+    /// <br/>            `Cap` of them.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPoolWatch
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Symbols")]
+        public System.Collections.Generic.ICollection<string>? Symbols { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Cap")]
+        public int? Cap { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoPoolWatchResPonse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public DtoPoolWatch? Data { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOk")]
+        public bool? IsOk { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.ICollection<string>? Errors { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("chksum")]
+        public string? Chksum { get; set; } = default!;
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoSeat
     {
@@ -11032,6 +11129,29 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"Removed")]
         Removed = 5,
+
+    }
+
+    /// <summary>
+    /// What a partner key's pooled market reading is. Disabled: the shared market prompt
+    /// <br/>            (FC_FADV_MARKET) is missing or off. Missing: the pool has no reading for the symbol, or the symbol is not a pool market.
+    /// <br/>            Stale: the newest reading is past its window or no longer matches the prompt. Fresh: the reading is current.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public enum PlexReadingStatus
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Disabled")]
+        Disabled = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Missing")]
+        Missing = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Stale")]
+        Stale = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"Fresh")]
+        Fresh = 3,
 
     }
 

@@ -404,6 +404,26 @@ export class FxResource {
     return this.http.requestPage("GET", queryPath("v1/fxs/alerts", page), options);
   }
   /**
+   * Partner keys only (a key an admin granted partner pool reading): the pooled PlexAdvisor market reading of one symbol,
+   * by its SYM6 name (XAUUSD, EURUSD). `Status` is Disabled, Missing, Stale or Fresh; `ValidUntil` is set only when it is
+   * Fresh. A read never starts a refresh, a model call or a charge.
+   */
+  readingView(sym6: string, options: FinRequestOptions = {}): Promise<D<"DtoPlexReadingViewResPonse">> {
+    if (!sym6.trim()) throw new TypeError("sym6 is required.");
+    return this.http.request("GET", queryPath("v1/fxs/readings/view", undefined, { SYM6: sym6.trim().toUpperCase() }), undefined, options);
+  }
+  /** Partner keys only: the symbols this key watches, which TradePlex keeps fresh in its pool, and the most it may watch (`Cap`). */
+  watchList(options: FinRequestOptions = {}): Promise<D<"DtoPoolWatchResPonse">> {
+    return this.http.request("GET", "v1/fxs/readings/watch", undefined, options);
+  }
+  /**
+   * Partner keys only: replaces this key's watch list. Names are upper-cased and duplicates dropped; an unknown market, or
+   * more symbols than the cap, is refused and nothing is saved.
+   */
+  watchEdit(command: CopyDto<"CmdPoolWatchEdit">, options: FinRequestOptions = {}): Promise<D<"DtoPoolWatchResPonse">> {
+    return this.http.request("PUT", "v1/fxs/readings/watch", command, options);
+  }
+  /**
    * Opens the live event stream for reachable accounts. It does not reconnect: it ends when the server closes it (about
    * every 30 minutes) or the connection breaks, so open it again in a loop, waiting a few seconds between attempts.
    */
