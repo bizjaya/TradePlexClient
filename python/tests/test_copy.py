@@ -148,6 +148,41 @@ def test_webhook_configuration(make_client: MakeClient) -> None:
     assert (transport.last.method, path_of(transport.last)) == ("DELETE", "/v1/webhook")
 
 
+# -- partner pool reading (partner keys only) --------------------------------------------------------------------------
+
+
+def test_partner_reading_view_reads_one_symbol_by_its_sym6_name(make_client: MakeClient) -> None:
+    reading = {"SYM6": "XAUUSD", "Bull": 62, "Bear": 25, "None": 13, "Fresh": True}
+    view_data = {"Status": "Fresh", "Reading": reading, "ValidUntil": "2026-12-29T10:00:00Z"}
+    fin, transport = make_client(envelope(view_data))
+    view = fin.copy.fx.reading_view(" xauusd ")
+    assert (transport.last.method, path_of(transport.last)) == ("GET", "/v1/fxs/readings/view")
+    assert query_of(transport.last) == {"SYM6": ["XAUUSD"]}
+    assert view["Status"] == "Fresh"
+    assert view["Reading"]["Bull"] == 62
+    assert view["ValidUntil"] == "2026-12-29T10:00:00Z"
+    with pytest.raises(ValueError):
+        fin.copy.fx.reading_view(" ")
+    assert len(transport.requests) == 1
+
+
+def test_partner_reading_view_says_why_there_is_no_reading(make_client: MakeClient) -> None:
+    fin, _ = make_client(envelope({"Status": "Missing", "Reading": None, "ValidUntil": None}))
+    view = fin.copy.fx.reading_view("EURUSD")
+    assert view == {"Status": "Missing", "Reading": None, "ValidUntil": None}
+
+
+def test_partner_watch_list_is_read_and_replaced_with_an_idempotency_key(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({"Symbols": ["XAUUSD", "EURUSD"], "Cap": 50}))
+    watch = fin.copy.fx.watch_list()
+    assert (transport.last.method, path_of(transport.last)) == ("GET", "/v1/fxs/readings/watch")
+    assert watch == {"Symbols": ["XAUUSD", "EURUSD"], "Cap": 50}
+    fin.copy.fx.watch_edit({"Symbols": ["XAUUSD", "EURUSD"]}, idempotency_key="watch-once")
+    assert (transport.last.method, path_of(transport.last)) == ("PUT", "/v1/fxs/readings/watch")
+    assert transport.last.headers["Idempotency-Key"] == "watch-once"
+    assert json.loads(transport.last.body or b"") == {"Symbols": ["XAUUSD", "EURUSD"]}
+
+
 # -- change feed -------------------------------------------------------------------------------------------------------
 
 

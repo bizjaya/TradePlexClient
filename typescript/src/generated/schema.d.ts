@@ -459,6 +459,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fxs/readings/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Partner pool reading
+         * @description Partner keys only. The pooled market reading of one symbol (SYM6, for example XAUUSD): Status is Disabled when
+         *                 the shared market prompt is off, Missing when the pool has no reading for it, Stale when the reading is past its window,
+         *                 and Fresh when it is current. Reading is set for Stale and Fresh; ValidUntil only for Fresh. A read never starts a
+         *                 refresh, a model call or a charge.
+         */
+        get: operations["ReadingView"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/readings/watch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Partner watch list
+         * @description Partner keys only. The symbols this key watches, which TradePlex keeps fresh in its pool at its own cost, and
+         *                 the most the key may watch (Cap).
+         */
+        get: operations["ReadingWatchList"];
+        /**
+         * Partner watch edit
+         * @description Partner keys only. Replace this key's watch list. Each symbol is upper-cased and duplicates are dropped; an
+         *                 unknown market, or more symbols than the key's Cap, is refused and nothing is saved.
+         */
+        put: operations["ReadingWatchEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fxs/accounts/{acno}/performance": {
         parameters: {
             query?: never;
@@ -1934,6 +1983,13 @@ export interface components {
             ServerName?: string | null;
             AccessPoint?: string | null;
             RiskAccepted?: boolean;
+        };
+        /**
+         * @description Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the
+         *                 key's cap, is refused and nothing is saved.
+         */
+        CmdPoolWatchEdit: {
+            Symbols?: string[] | null;
         };
         /** @description The managing system's own id for a hosted account; empty clears it. */
         CmdTermAccountExternalRef: {
@@ -5324,6 +5380,43 @@ export interface components {
             /** Format: date-time */
             At?: string;
         };
+        /**
+         * @description One symbol's pooled market reading for a partner key. `Reading` is set when the pool holds one
+         *                 (Stale or Fresh); `ValidUntil` only when it is Fresh: the earlier of the reading's window end and its source's end.
+         */
+        DtoPlexReadingView: {
+            Status?: components["schemas"]["PlexReadingStatus"];
+            Reading?: components["schemas"]["DtoPlexReading"];
+            /** Format: date-time */
+            ValidUntil?: string | null;
+        };
+        DtoPlexReadingViewResPonse: {
+            data?: components["schemas"]["DtoPlexReadingView"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        /**
+         * @description A partner key's watch list: the SYM6 symbols TradePlex keeps fresh in its pool, at most
+         *                 `Cap` of them.
+         */
+        DtoPoolWatch: {
+            Symbols?: string[] | null;
+            /** Format: int32 */
+            Cap?: number;
+        };
+        DtoPoolWatchResPonse: {
+            data?: components["schemas"]["DtoPoolWatch"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
         DtoSeat: {
             Id?: string;
             IdText?: string | null;
@@ -6420,6 +6513,13 @@ export interface components {
         };
         /** @enum {string} */
         ObservedTermState: "Unknown" | "Starting" | "Running" | "Stopped" | "Faulted" | "Removed";
+        /**
+         * @description What a partner key's pooled market reading is. Disabled: the shared market prompt
+         *                 (FC_FADV_MARKET) is missing or off. Missing: the pool has no reading for the symbol, or the symbol is not a pool market.
+         *                 Stale: the newest reading is past its window or no longer matches the prompt. Fresh: the reading is current.
+         * @enum {string}
+         */
+        PlexReadingStatus: "Disabled" | "Missing" | "Stale" | "Fresh";
         RatingCalendar: {
             Next?: components["schemas"]["RatingCalendarEvent"][] | null;
             Pause?: boolean;
@@ -8910,6 +9010,213 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    ReadingView: {
+        parameters: {
+            query?: {
+                SYM6?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoPlexReadingViewResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    ReadingWatchList: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoPoolWatchResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    ReadingWatchEdit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdPoolWatchEdit"];
+                "application/json": components["schemas"]["CmdPoolWatchEdit"];
+                "text/json": components["schemas"]["CmdPoolWatchEdit"];
+                "application/*+json": components["schemas"]["CmdPoolWatchEdit"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoPoolWatchResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

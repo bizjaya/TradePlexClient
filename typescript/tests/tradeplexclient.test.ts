@@ -149,6 +149,58 @@ describe("TradePlexClient", () => {
   });
 });
 
+describe("partner pool reading", () => {
+  it("reads one symbol's pooled reading by its SYM6 name", async () => {
+    const urls: string[] = [];
+    const fetch = vi.fn<typeof globalThis.fetch>(async input => {
+      urls.push(String(input));
+      return json({ Status: "Fresh", Reading: { SYM6: "XAUUSD", Bull: 62, Bear: 25, None: 13, Fresh: true }, ValidUntil: "2026-12-29T10:00:00Z" });
+    });
+    const client = new TradePlexClient({ apiKey: "example-key", fetch });
+
+    const view = await client.copy.fx.readingView(" xauusd ");
+
+    expect(urls).toEqual(["https://api.tradeplex.io/v1/fxs/readings/view?SYM6=XAUUSD"]);
+    expect(view.Status).toBe("Fresh");
+    expect(view.Reading?.Bull).toBe(62);
+    expect(view.ValidUntil).toBe("2026-12-29T10:00:00Z");
+    expect(() => client.copy.fx.readingView(" ")).toThrow(TypeError);
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("says why there is no reading", async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>(async () => json({ Status: "Missing", Reading: null, ValidUntil: null }));
+    const client = new TradePlexClient({ apiKey: "example-key", fetch });
+
+    const view = await client.copy.fx.readingView("EURUSD");
+
+    expect(view.Status).toBe("Missing");
+    expect(view.Reading).toBeNull();
+    expect(view.ValidUntil).toBeNull();
+  });
+
+  it("reads the watch list and replaces it with an idempotency key", async () => {
+    const calls: { method: string; url: string; key: string | null; body: unknown }[] = [];
+    const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
+      calls.push({ method: init?.method ?? "GET", url: String(input), key: new Headers(init?.headers).get("Idempotency-Key"), body: init?.body });
+      return json({ Symbols: ["XAUUSD", "EURUSD"], Cap: 50 });
+    });
+    const client = new TradePlexClient({ apiKey: "example-key", fetch });
+
+    const watch = await client.copy.fx.watchList();
+    await client.copy.fx.watchEdit({ Symbols: ["XAUUSD", "EURUSD"] }, { idempotencyKey: "watch-once" });
+
+    expect(watch.Symbols).toEqual(["XAUUSD", "EURUSD"]);
+    expect(watch.Cap).toBe(50);
+    expect(calls.map(c => `${c.method} ${c.url}`)).toEqual([
+      "GET https://api.tradeplex.io/v1/fxs/readings/watch",
+      "PUT https://api.tradeplex.io/v1/fxs/readings/watch",
+    ]);
+    expect(calls[1]?.key).toBe("watch-once");
+    expect(JSON.parse(String(calls[1]?.body))).toEqual({ Symbols: ["XAUUSD", "EURUSD"] });
+  });
+});
+
 describe("FinWebhook", () => {
   it("accepts a valid signature and refuses a changed body", () => {
     const timestamp = "1792430400";

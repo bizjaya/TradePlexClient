@@ -9,7 +9,7 @@ from .._generated import copy_types as t
 from .._paging import Page, iter_items
 from .._service import Group
 from .._transport import TransportError
-from ._common import PageQuery, date_filters, iterate_pages, numeric_id, page_pairs, with_filters
+from ._common import PageQuery, date_filters, iterate_pages, numeric_id, page_pairs, require_text, with_filters
 from .sse import SseParser, StreamEvent
 
 DateInput = Union[str, datetime, None]
@@ -197,6 +197,27 @@ class FxResource(Group):
     def alerts(self, page: Optional[PageQuery] = None) -> Page[t.DtoMemberActivity]:
         """List warning and error activity."""
         return self._service.page("GET", "v1/fxs/alerts", query=page_pairs(page))
+
+    def reading_view(self, sym6: str) -> t.DtoPlexReadingView:
+        """Partner keys only: the pooled PlexAdvisor market reading of one symbol, by its SYM6 name (XAUUSD).
+
+        Only a key an admin granted partner pool reading may call it. ``Status`` is Disabled, Missing, Stale or Fresh;
+        ``ValidUntil`` is set only when it is Fresh. A read never starts a refresh, a model call or a charge.
+        """
+        name = require_text(sym6, "sym6").strip().upper()
+        return self._service.data("GET", "v1/fxs/readings/view", query=[("SYM6", name)])
+
+    def watch_list(self) -> t.DtoPoolWatch:
+        """Partner keys only: the symbols this key watches, which TradePlex keeps fresh in its pool, and ``Cap``."""
+        return self._service.data("GET", "v1/fxs/readings/watch")
+
+    def watch_edit(self, command: t.CmdPoolWatchEdit, *, idempotency_key: Optional[str] = None) -> t.DtoPoolWatch:
+        """Partner keys only: replace this key's watch list.
+
+        Names are upper-cased and duplicates dropped; an unknown market, or more symbols than the cap, is refused and
+        nothing is saved.
+        """
+        return self._service.data("PUT", "v1/fxs/readings/watch", body=command, idempotency_key=idempotency_key)
 
     def stream(self) -> Iterator[StreamEvent]:
         """Open the live event stream for reachable accounts and yield its events.

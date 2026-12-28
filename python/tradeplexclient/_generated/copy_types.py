@@ -500,6 +500,13 @@ class CmdMemberDemoMake(TypedDict, total=False):
     AccessPoint: Optional[str]
     RiskAccepted: bool
 
+class CmdPoolWatchEdit(TypedDict, total=False):
+    """Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or
+    more than the
+    key's cap, is refused and nothing is saved.
+    """
+    Symbols: Optional[List[str]]
+
 class CmdTermAccountExternalRef(TypedDict, total=False):
     """The managing system's own id for a hosted account; empty clears it."""
     ExternalRef: Optional[str]
@@ -3076,6 +3083,38 @@ DtoPlexReading = TypedDict(
 
 DtoPlexReadingPoint = TypedDict("DtoPlexReadingPoint", {"Bull": int, "Bear": int, "None": int, "Reason": Optional[str], "At": str}, total=False)
 
+class DtoPlexReadingView(TypedDict, total=False):
+    """One symbol's pooled market reading for a partner key. `Reading` is set when the pool holds one
+    (Stale or Fresh); `ValidUntil` only when it is Fresh: the earlier of the reading's window end
+    and its source's end.
+    """
+    Status: "PlexReadingStatus"
+    Reading: "DtoPlexReading"
+    ValidUntil: Optional[str]
+
+class DtoPlexReadingViewResPonse(TypedDict, total=False):
+    data: "DtoPlexReadingView"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
+
+class DtoPoolWatch(TypedDict, total=False):
+    """A partner key's watch list: the SYM6 symbols TradePlex keeps fresh in its pool, at most
+    `Cap` of them.
+    """
+    Symbols: Optional[List[str]]
+    Cap: int
+
+class DtoPoolWatchResPonse(TypedDict, total=False):
+    data: "DtoPoolWatch"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
+
 class DtoSeat(TypedDict, total=False):
     Id: str
     IdText: Optional[str]
@@ -3962,6 +4001,14 @@ class ObjectResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 ObservedTermState = Literal["Unknown", "Starting", "Running", "Stopped", "Faulted", "Removed"]
+
+PlexReadingStatus = Literal["Disabled", "Missing", "Stale", "Fresh"]
+"""What a partner key's pooled market reading is. Disabled: the shared market prompt
+(FC_FADV_MARKET) is missing or off. Missing: the pool has no reading for the symbol, or the symbol
+is not a pool market.
+Stale: the newest reading is past its window or no longer matches the prompt. Fresh: the reading is
+current.
+"""
 
 class RatingCalendar(TypedDict, total=False):
     Next: Optional[List["RatingCalendarEvent"]]
