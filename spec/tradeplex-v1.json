@@ -3547,6 +3547,284 @@
         }
       }
     },
+    "/v1/fxs/readings/view": {
+      "get": {
+        "tags": [
+          "Partner pool"
+        ],
+        "summary": "Partner pool reading",
+        "description": "Partner keys only. The pooled market reading of one symbol (SYM6, for example XAUUSD): Status is Disabled when\n            the shared market prompt is off, Missing when the pool has no reading for it, Stale when the reading is past its window,\n            and Fresh when it is current. Reading is set for Stale and Fresh; ValidUntil only for Fresh. A read never starts a\n            refresh, a model call or a charge.",
+        "operationId": "ReadingView",
+        "parameters": [
+          {
+            "name": "SYM6",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoPlexReadingViewResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-partner-only": true
+      }
+    },
+    "/v1/fxs/readings/watch": {
+      "get": {
+        "tags": [
+          "Partner pool"
+        ],
+        "summary": "Partner watch list",
+        "description": "Partner keys only. The symbols this key watches, which TradePlex keeps fresh in its pool at its own cost, and\n            the most the key may watch (Cap).",
+        "operationId": "ReadingWatchList",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoPoolWatchResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-partner-only": true
+      },
+      "put": {
+        "tags": [
+          "Partner pool"
+        ],
+        "summary": "Partner watch edit",
+        "description": "Partner keys only. Replace this key's watch list. Each symbol is upper-cased and duplicates are dropped; an\n            unknown market, or more symbols than the key's Cap, is refused and nothing is saved.",
+        "operationId": "ReadingWatchEdit",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdPoolWatchEdit"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdPoolWatchEdit"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdPoolWatchEdit"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdPoolWatchEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoPoolWatchResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-partner-only": true
+      }
+    },
     "/v1/fxs/accounts/{acno}/performance": {
       "get": {
         "tags": [
@@ -11106,6 +11384,20 @@
         },
         "additionalProperties": false,
         "description": "Start the member's one free demo, on a listed server (BrokerServerId) or a typed one (ServerName and an optional\n            private AccessPoint), in any environment. On a server that is not a known demo server, RiskAccepted must be true: the member\n            ticked \"I accept the risk\" under the red warning, and the server records the tick and its time."
+      },
+      "CmdPoolWatchEdit": {
+        "type": "object",
+        "properties": {
+          "Symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the\n            key's cap, is refused and nothing is saved."
       },
       "CmdTermAccountExternalRef": {
         "type": "object",
@@ -20419,6 +20711,106 @@
         },
         "additionalProperties": false
       },
+      "DtoPlexReadingView": {
+        "type": "object",
+        "properties": {
+          "Status": {
+            "$ref": "#/components/schemas/PlexReadingStatus"
+          },
+          "Reading": {
+            "$ref": "#/components/schemas/DtoPlexReading"
+          },
+          "ValidUntil": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "One symbol's pooled market reading for a partner key. `Reading` is set when the pool holds one\n            (Stale or Fresh); `ValidUntil` only when it is Fresh: the earlier of the reading's window end and its source's end."
+      },
+      "DtoPlexReadingViewResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoPlexReadingView"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoPoolWatch": {
+        "type": "object",
+        "properties": {
+          "Symbols": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "Cap": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false,
+        "description": "A partner key's watch list: the SYM6 symbols TradePlex keeps fresh in its pool, at most\n            `Cap` of them."
+      },
+      "DtoPoolWatchResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoPoolWatch"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoSeat": {
         "type": "object",
         "properties": {
@@ -22740,6 +23132,22 @@
           5
         ]
       },
+      "PlexReadingStatus": {
+        "enum": [
+          "Disabled",
+          "Missing",
+          "Stale",
+          "Fresh"
+        ],
+        "type": "string",
+        "description": "What a partner key's pooled market reading is. Disabled: the shared market prompt\n            (FC_FADV_MARKET) is missing or off. Missing: the pool has no reading for the symbol, or the symbol is not a pool market.\n            Stale: the newest reading is past its window or no longer matches the prompt. Fresh: the reading is current.",
+        "x-enum-values": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
       "RatingCalendar": {
         "type": "object",
         "properties": {
@@ -23420,6 +23828,10 @@
     {
       "name": "Following changes",
       "description": "Follow what changes: the change feed, the event stream, and webhooks."
+    },
+    {
+      "name": "Partner pool",
+      "description": "Partner keys only: the pooled market reading of one symbol, and the watch list TradePlex keeps fresh. Only a key an admin granted partner pool reading can call these; a member's own key cannot."
     }
   ]
 }

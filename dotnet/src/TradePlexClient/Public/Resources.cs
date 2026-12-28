@@ -346,7 +346,7 @@ public sealed class AccountsResource
         if (value < (allowZero ? 0 : 1)) throw new ArgumentOutOfRangeException(name);
         return value.ToString(CultureInfo.InvariantCulture);
     }
-    private static string Required(string value, string name) => string.IsNullOrWhiteSpace(value)
+    internal static string Required(string value, string name) => string.IsNullOrWhiteSpace(value)
         ? throw new ArgumentException("A value is required.", name) : value.Trim();
     private static string? DateValue(DateTimeOffset? value) => value?.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture);
 }
@@ -447,6 +447,22 @@ public sealed class FxResource
     /// <summary>Lists warning and error activity.</summary>
     public Task<FinPage<DtoMemberActivity>> AlertsAsync(FinPageQuery? page = null, CancellationToken cancellationToken = default) =>
         _http.SendPageAsync<DtoMemberActivity>("GET", Query("v1/fxs/alerts", page), cancellationToken: cancellationToken);
+    /// <summary>Partner keys only (a key an admin granted partner pool reading): the pooled PlexAdvisor market reading of
+    /// one symbol, by its SYM6 name (XAUUSD, EURUSD). <see cref="DtoPlexReadingView.Status"/> is Disabled, Missing, Stale
+    /// or Fresh; <see cref="DtoPlexReadingView.ValidUntil"/> is set only when it is Fresh. A read never starts a refresh,
+    /// a model call or a charge.</summary>
+    public Task<DtoPlexReadingView> ReadingViewAsync(string sym6, CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoPlexReadingView>("GET", Query("v1/fxs/readings/view", null,
+            ("SYM6", AccountsResource.Required(sym6, nameof(sym6)).ToUpperInvariant())), cancellationToken: cancellationToken);
+    /// <summary>Partner keys only: the symbols this key watches, which TradePlex keeps fresh in its pool at its own cost,
+    /// and the most it may watch (<see cref="DtoPoolWatch.Cap"/>).</summary>
+    public Task<DtoPoolWatch> WatchListAsync(CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoPoolWatch>("GET", "v1/fxs/readings/watch", cancellationToken: cancellationToken);
+    /// <summary>Partner keys only: replaces this key's watch list. Names are upper-cased and duplicates dropped; an unknown
+    /// market, or more symbols than the cap, is refused and nothing is saved.</summary>
+    public Task<DtoPoolWatch> WatchEditAsync(CmdPoolWatchEdit command, string? idempotencyKey = null,
+        CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoPoolWatch>("PUT", "v1/fxs/readings/watch", command, idempotencyKey, cancellationToken);
     /// <summary>Opens the live event stream for reachable accounts. Each event names what changed; re-read it. The stream
     /// does not reconnect: it ends when the server closes it (about every 30 minutes) or the connection breaks, so open it
     /// again in a loop, waiting a few seconds between attempts.</summary>
