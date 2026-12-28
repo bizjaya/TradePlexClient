@@ -99,11 +99,14 @@ public static class OrderType
     public const string BuyStop = "OP_BUYSTOP";
     /// <summary><c>OP_SELLSTOP</c>: A SELL stop order.</summary>
     public const string SellStop = "OP_SELLSTOP";
+    /// <summary><c>OP_UNKNOWN</c>: A type the EA cannot name (a stop-limit order, for example); the EA reports it, a server
+    /// never sends it.</summary>
+    public const string Unknown = "OP_UNKNOWN";
 
     /// <summary>Every name in this group, in order, for drift checks.</summary>
     public static readonly IReadOnlyList<string> All = Array.AsReadOnly(new[]
     {
-        Buy, Sell, BuyLimit, SellLimit, BuyStop, SellStop
+        Buy, Sell, BuyLimit, SellLimit, BuyStop, SellStop, Unknown
     });
 }
 
