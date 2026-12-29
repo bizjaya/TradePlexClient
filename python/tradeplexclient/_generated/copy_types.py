@@ -150,6 +150,12 @@ class CmdFadvAskMake(TypedDict, total=False):
     without one it is
     priced now. Returns at once with the ask (QUEUED); the runner answers it.
     """
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     NewBot: bool
     """Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols."""
     AutoAccept: bool
@@ -211,31 +217,39 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     ResetDrawdown: bool
     ACNO: int
     TradingHours: Optional[str]
-    MaximumHoldHours: float
-    DayFirmPct: float
-    DayClosePct: float
-    DdFirmPct: float
-    DdClosePct: float
+    """The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below
+    keeps the account's
+    value when a save leaves it out (null), so a save may send only what it changes.
+    """
+    MaximumHoldHours: Optional[float]
+    """The longest a trade may stay open, in hours; 0 is off, null leaves it."""
+    DayFirmPct: Optional[float]
+    """The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the
+    drawdown lines (DdFirmPct,
+    DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+    """
+    DayClosePct: Optional[float]
+    DdFirmPct: Optional[float]
+    DdClosePct: Optional[float]
     DdMeasure: Optional[str]
     CurrencyNetTrades: Optional[int]
+    """The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it."""
     DayTargetPct: Optional[float]
     """The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the
     start of the
-    broker's day (week); empty or 0 is off. They are account values, sent with every save as
-    CurrencyNetTrades is: a save that
-    leaves one empty turns it off.
+    broker's day (week); 0 turns one off, null leaves it.
     """
     WeekTargetPct: Optional[float]
     MaxOpenPairs: Optional[int]
-    """The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap."""
+    """The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it."""
     DcaOff: Optional[bool]
     """Admin only. Turn DCA off (true) or back on (false) on the account. When sent, it is saved alone
     (the rest of the
     command is not applied) and logged with who changed it. Null leaves it.
     """
     DAYSL: Optional[float]
-    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty
-    turns it off.
+    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it
+    off, null leaves it.
     """
     MAXDDFRC: Optional[float]
     SigWarm: "SigMins"
@@ -250,6 +264,12 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     SRISK: Optional[float]
     DCACooloffMins: Optional[int]
     """Minutes between two DCA orders on one side, DCA requests included; null leaves it."""
+    BFADVALLOWED: Optional[List["AMode"]]
+    """The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL),
+    within the side's allowed
+    methods (BALLOWED / SALLOWED); null leaves them.
+    """
+    SFADVALLOWED: Optional[List["AMode"]]
     BALLOWED: Optional[List["AMode"]]
     """The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY):
     set on the account's
@@ -820,6 +840,8 @@ class DtoEASymStg(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     BWAITTURN: Optional[bool]
@@ -873,6 +895,12 @@ class DtoFadvAskPreview(TypedDict, total=False):
     may see it. Send with its PreviewId within 15 minutes; the charge Send takes is this preview's,
     never more.
     """
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     Payload: Optional[List["DtoFadvPairPayload"]]
     EstInTok: int
     """Estimated input token count (characters / 4); not a provider tokenizer count."""
@@ -1106,6 +1134,8 @@ class DtoFadvStg(TypedDict, total=False):
     times are never
     taken from it.
     """
+    RsBelow: Optional[float]
+    RsAbove: Optional[float]
     UnreadDeepExpiries: int
     DeepPausedAt: Optional[str]
     Enabled: bool
@@ -1797,6 +1827,12 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     Note: Optional[str]
     TriggerSym: Optional[str]
     TargetRssLevel: Optional[float]
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     RssLevelBefore: Optional[float]
     """The member's own RS level before this plan was first accepted; null if it did not move the dial."""
     RssAppliedAt: Optional[str]
@@ -2683,6 +2719,8 @@ class DtoFxsStgSymRng(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     REBAL: Optional[bool]
@@ -2739,6 +2777,8 @@ class DtoFxsStgSymStg(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     BWAITTURN: Optional[bool]
@@ -3461,6 +3501,9 @@ class FxsFadvChange(TypedDict, total=False):
     """
     Old: Optional[str]
     New: Optional[str]
+    Lo: Optional[str]
+    """Values written by the window endpoints, as invariant text."""
+    Hi: Optional[str]
     Direction: Optional[str]
     """SHARPEN or LOOSEN."""
     Why: Optional[str]
@@ -3505,6 +3548,9 @@ class FxsFadvSettings(TypedDict, total=False):
     """
     Enabled: bool
     """Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice."""
+    RsBelow: Optional[float]
+    """Window distances below and above RS n; null means 0.5."""
+    RsAbove: Optional[float]
     AdviceTime: Optional[str]
     """Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it."""
     AdviceMode: Optional[str]

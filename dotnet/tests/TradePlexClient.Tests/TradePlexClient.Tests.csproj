@@ -21,5 +21,6 @@
   <ItemGroup>
     <None Include="../../../spec/tradeplex-v1.json" Link="tradeplex-v1.json" CopyToOutputDirectory="PreserveNewest" />
     <EmbeddedResource Include="FxsRuleCases.txt" LogicalName="FxsRuleCases.txt" />
+    <EmbeddedResource Include="FxsSideRuleCases.txt" LogicalName="FxsSideRuleCases.txt" />
   </ItemGroup>
 </Project>
