@@ -48,6 +48,8 @@ public static class SyncRequest
     public const string AccountId = "ACCTID";
     /// <summary><c>SVRNAME</c>: The broker server's name. Value: text.</summary>
     public const string ServerName = "SVRNAME";
+    /// <summary><c>ACCTMODE</c>: The terminal's own account trade mode. Value: a name (text): DEMO, CONTEST or REAL.</summary>
+    public const string AccountMode = "ACCTMODE";
     /// <summary><c>ACCTNAME</c>: The account holder's name as the broker reports it. Value: text.</summary>
     public const string AccountName = "ACCTNAME";
     /// <summary><c>SVROFFSEC</c>: Broker server time minus UTC, in seconds. Value: a number.</summary>
@@ -148,7 +150,7 @@ public static class SyncRequest
     /// <summary>Every name in this group, in order, for drift checks.</summary>
     public static readonly IReadOnlyList<string> All = Array.AsReadOnly(new[]
     {
-        AccountId, ServerName, AccountName, ServerOffsetSeconds, MaxDelaySeconds, SyncSeconds, PingMs, Meta, Balance,
+        AccountId, ServerName, AccountMode, AccountName, ServerOffsetSeconds, MaxDelaySeconds, SyncSeconds, PingMs, Meta, Balance,
         Equity, DayHalt, DayStartEquity, Margin, FreeMargin, MarginLevel, Leverage, MarginCall, StopOut, StopOutMode,
         TerminalName, TerminalId, TerminalStart, CanTrade, BrokerName, ChartSymbol, Max, SettingsSync, AccountSettings,
         SymbolSettings, EnabledSymbols, AvailableSymbols, AllSymbols, SymbolSelectErrors, AccountHash, MarketOrders,

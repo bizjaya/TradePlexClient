@@ -10,3 +10,4 @@ export type { TradePlexDto, TradePlexSchemas, FinResponseData } from "./types.js
 export type { components, operations, paths } from "./generated/schema.js";
 
 export { AMode, TMode, TRDSRC, FxsStatus, FxsCloseReason, TradingEnumValues } from "./trading-enums.js";
+export * as FxsWire from "./fxs-wire.js";

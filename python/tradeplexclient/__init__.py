@@ -1,6 +1,7 @@
 """TradePlexClient: the TradePlex API client."""
 from __future__ import annotations
 
+from . import fxs_wire
 from ._errors import (
     ApiConnectionError,
     ApiResponseError,
@@ -21,6 +22,7 @@ from .copy import FinWebhook, StreamEvent, verify_signature
 from .trading_enums import TRDSRC, AMode, FxsCloseReason, FxsStatus, TMode
 
 __all__ = [
+    "fxs_wire",
     "AMode",
     "TMode",
     "TRDSRC",
