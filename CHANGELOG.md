@@ -20,6 +20,7 @@
     holds (`SlField`: a hard SL and a hard TS both use it, with break-even's level where it is tighter; `Tighter`). A hard TP
     is the order's TP field.
   - Their .NET tests replay 11,231 results of the server code they were cut from (`FxsSideRuleCases.txt`).
+- The spec is now the full offline public OpenAPI document, refreshed from the merged FINC contract. Alongside the five FXS rules, it carries the latest fields and descriptions for CmdFadvAskMake, DtoEASymStg, DtoFadvAskPreview, DtoFadvStg, DtoFxsFadvAsk, DtoFxsStgSymRng, DtoFxsStgSymStg, FxsFadvChange and FxsFadvSettings.
 - CmdFtrdAutoSettings is refreshed from TradePlex's public OpenAPI export (FINC TP670 partial save): TradingHours,
   MaximumHoldHours and the daily loss and drawdown lines (DayFirmPct, DayClosePct, DdFirmPct, DdClosePct) are nullable, so a
   save may leave them out; the descriptions of CurrencyNetTrades, DayTargetPct, MaxOpenPairs and DAYSL say that 0 turns a

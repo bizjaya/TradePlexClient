@@ -150,6 +150,12 @@ class CmdFadvAskMake(TypedDict, total=False):
     without one it is
     priced now. Returns at once with the ask (QUEUED); the runner answers it.
     """
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     NewBot: bool
     """Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols."""
     AutoAccept: bool
@@ -834,6 +840,8 @@ class DtoEASymStg(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     BWAITTURN: Optional[bool]
@@ -887,6 +895,12 @@ class DtoFadvAskPreview(TypedDict, total=False):
     may see it. Send with its PreviewId within 15 minutes; the charge Send takes is this preview's,
     never more.
     """
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     Payload: Optional[List["DtoFadvPairPayload"]]
     EstInTok: int
     """Estimated input token count (characters / 4); not a provider tokenizer count."""
@@ -1120,6 +1134,8 @@ class DtoFadvStg(TypedDict, total=False):
     times are never
     taken from it.
     """
+    RsBelow: Optional[float]
+    RsAbove: Optional[float]
     UnreadDeepExpiries: int
     DeepPausedAt: Optional[str]
     Enabled: bool
@@ -1811,6 +1827,12 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     Note: Optional[str]
     TriggerSym: Optional[str]
     TargetRssLevel: Optional[float]
+    RsLo: Optional[float]
+    RsHi: Optional[float]
+    BALLOWED: Optional[List["AMode"]]
+    SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     RssLevelBefore: Optional[float]
     """The member's own RS level before this plan was first accepted; null if it did not move the dial."""
     RssAppliedAt: Optional[str]
@@ -2697,6 +2719,8 @@ class DtoFxsStgSymRng(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     REBAL: Optional[bool]
@@ -2753,6 +2777,8 @@ class DtoFxsStgSymStg(TypedDict, total=False):
     STRAIL: Optional[bool]
     BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
+    SFADVALLOWED: Optional[List["AMode"]]
     BPENDING: "AMode"
     SPENDING: "AMode"
     BWAITTURN: Optional[bool]
@@ -3475,6 +3501,9 @@ class FxsFadvChange(TypedDict, total=False):
     """
     Old: Optional[str]
     New: Optional[str]
+    Lo: Optional[str]
+    """Values written by the window endpoints, as invariant text."""
+    Hi: Optional[str]
     Direction: Optional[str]
     """SHARPEN or LOOSEN."""
     Why: Optional[str]
@@ -3519,6 +3548,9 @@ class FxsFadvSettings(TypedDict, total=False):
     """
     Enabled: bool
     """Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice."""
+    RsBelow: Optional[float]
+    """Window distances below and above RS n; null means 0.5."""
+    RsAbove: Optional[float]
     AdviceTime: Optional[str]
     """Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it."""
     AdviceMode: Optional[str]

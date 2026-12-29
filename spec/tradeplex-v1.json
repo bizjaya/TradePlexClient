@@ -11,12 +11,471 @@
     }
   ],
   "paths": {
+    "/v1/fxs/accounts/{acno}/settings": {
+      "get": {
+        "tags": [
+          "Account settings"
+        ],
+        "summary": "Account settings",
+        "description": "The account's trading record: its trading settings (ACCSTG), its symbol template (SYMSTG: the settings each new\n            symbol starts with, each with its BUY and SELL side), its mode and its money. It exists from the moment the account is\n            added; until the account's first sync, its live data is empty.",
+        "operationId": "AccountFxs",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAcctResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      },
+      "patch": {
+        "tags": [
+          "Account settings"
+        ],
+        "summary": "Update account settings",
+        "description": "Change the account's settings as the member's screens do, its three signal sets included; every change is\n            written to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or\n            SigHot) or Values gives its Trading PIN in TrPin, as the member's PlexTrader settings do; an API key does not.",
+        "operationId": "AccountSettings",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAcctResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
+      }
+    },
+    "/v1/fxs/accounts/{acno}/symbols": {
+      "get": {
+        "tags": [
+          "Account settings"
+        ],
+        "summary": "Account symbols",
+        "description": "The broker's symbols for this account and which are enabled.",
+        "operationId": "AccountSymbols",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsSymbolCatalogResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      },
+      "put": {
+        "tags": [
+          "Account settings"
+        ],
+        "summary": "Update account symbols",
+        "description": "Add and/or remove symbols from the account's enabled list (at most 64, using broker names). The server\n            applies the changes to its current list, so a stale picker cannot replace a concurrent change. Needs Trade permission.",
+        "operationId": "AccountSymbolsEdit",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAccountStateResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
+      }
+    },
     "/v1/fxs/accounts": {
       "get": {
         "tags": [
           "Accounts"
         ],
-        "summary": "Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail.",
+        "summary": "Account list",
+        "description": "Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail.",
         "operationId": "AccountList",
         "parameters": [
           {
@@ -200,13 +659,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "post": {
         "tags": [
           "Accounts"
         ],
-        "summary": "Add a hosted account for the key's owner. It waits for approval and a hosted instance, as on the member screens.\n            Send an Idempotency-Key: a retry with the same key returns the account the first call made or reconnected. ExternalRef is your own id\n            for the account. Needs the Trade permission.",
+        "summary": "Add hosted account",
+        "description": "Add a hosted account for the key's owner. It waits for approval and a hosted instance, as on the member screens.\n            Send an Idempotency-Key: a retry with the same key returns the account the first call made or reconnected. ExternalRef is your own id\n            for the account. Needs the Trade permission.",
         "operationId": "AccountMake",
         "parameters": [
           {
@@ -312,7 +779,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/identities": {
@@ -320,7 +794,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Accessible account identities for pickers and scope counts, without trading state or catalogues.",
+        "summary": "Account identities",
+        "description": "Accessible account identities for pickers and scope counts, without trading state or catalogues.",
         "operationId": "AccountIdentityList",
         "responses": {
           "400": {
@@ -393,7 +868,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/overview": {
@@ -401,7 +883,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Overview account summaries and the ten newest projected orders in the selected environment.",
+        "summary": "Account overview",
+        "description": "Overview account summaries and the ten newest projected orders in the selected environment.",
         "operationId": "AccountOverview",
         "parameters": [
           {
@@ -483,7 +966,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/demo": {
@@ -491,8 +981,20 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Start your one free demo: a quick test of the API on one broker account, on any server. On a server that is\n            not a known demo server, send RiskAccepted true (use a demo account: on a real account the risk is yours). The demo ends\n            five minutes after its first trade opened through the API, or at its time limit; any trade still open stays at the broker.\n            One demo per member, ever.",
+        "summary": "Start free demo",
+        "description": "Start your one free demo: a quick test of the API on one broker account, on any server. On a server that is\n            not a known demo server, send RiskAccepted true (use a demo account: on a real account the risk is yours). The demo ends\n            five minutes after its first trade opened through the API, or at its time limit; any trade still open stays at the broker.\n            One demo per member, ever.",
         "operationId": "DemoMake",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json-patch+json": {
@@ -588,7 +1090,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/demo-availability": {
@@ -596,7 +1105,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Places available for a demo terminal on the selected platform.",
+        "summary": "Demo availability",
+        "description": "Places available for a demo terminal on the selected platform.",
         "operationId": "DemoAvailability",
         "parameters": [
           {
@@ -678,7 +1188,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}": {
@@ -686,7 +1203,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "One account: terminal status, balance, equity, margin, open trades, pending orders and recent orders.",
+        "summary": "Account detail",
+        "description": "One account: terminal status, balance, equity, margin, open trades, pending orders and recent orders.",
         "operationId": "AccountView",
         "parameters": [
           {
@@ -769,13 +1287,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "delete": {
         "tags": [
           "Accounts"
         ],
-        "summary": "Remove this account: stop and delete its terminal, forget its broker password and free its seat.\n            If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.\n            If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.\n            Sharing ends in both cases. An account waiting for approval can be removed too.\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\n            required; a retry with the same key returns the same operation id. Needs\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
+        "summary": "Remove hosted account",
+        "description": "Remove this account: stop and delete its terminal, forget its broker password and free its seat.\n            If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.\n            If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.\n            Sharing ends in both cases. An account waiting for approval can be removed too.\n            Open orders stay at the broker; virtual TP, SL and TS stop working while no terminal runs. The Idempotency-Key header is\n            required; a retry with the same key returns the same operation id. Needs\n            the Trade permission. A signed-in member session also needs its trading PIN when the account requires one.",
         "operationId": "AccountRemove",
         "parameters": [
           {
@@ -889,7 +1415,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/external-ref": {
@@ -897,7 +1430,8 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Set your own id for the account (for example your portfolio number); an empty value clears it. Works before the\n            account is added. It comes back on the account and on every change-feed row. Needs the Trade permission.",
+        "summary": "Account reference",
+        "description": "Set your own id for the account (for example your portfolio number); an empty value clears it. Works before the\n            account is added. It comes back on the account and on every change-feed row. Needs the Trade permission.",
         "operationId": "AccountExternalRef",
         "parameters": [
           {
@@ -906,6 +1440,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -1004,7 +1547,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/waitlist/join": {
@@ -1012,8 +1562,20 @@
         "tags": [
           "Accounts"
         ],
-        "summary": "Join the caller's account waitlist. A caller can have one active place per waitlist kind.",
+        "summary": "Join account waitlist",
+        "description": "Join the caller's account waitlist. A caller can have one active place per waitlist kind.",
         "operationId": "WaitlistJoin",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json-patch+json": {
@@ -1109,15 +1671,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/brokers": {
       "get": {
         "tags": [
-          "Accounts"
+          "Brokers"
         ],
-        "summary": "Searches broker servers available when adding a hosted account.",
+        "summary": "Broker search",
+        "description": "Searches broker servers available when adding a hosted account.",
         "operationId": "Brokers",
         "parameters": [
           {
@@ -1214,15 +1784,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/changes": {
       "get": {
         "tags": [
-          "Following changes"
+          "Changes"
         ],
-        "summary": "What changed on the key owner's accounts, oldest first: Account (each sync and each settings change),\n            Terminal, Pair, Order (queued, picked up, filled, refused, a HYBRID proposal and its answer) and History (settled, and\n            close details arriving later). Each row names the record and its ids; re-read it when you need all of it. Start without\n            a cursor: that returns no rows and a cursor at \"now\", so read the accounts once, then follow the feed. Keep the\n            returned cursor and call again while `More` is true. The feed runs about ten seconds behind TradePlex's writes, so a\n            write still finishing is read on a later call. `take` is 1 to 1000 (default 500).",
+        "summary": "Change feed",
+        "description": "What changed on the key owner's accounts, oldest first: Account (each sync and each settings change),\n            Terminal, Pair, Order (queued, picked up, filled, refused, a HYBRID proposal and its answer) and History (settled, and\n            close details arriving later). Each row names the record and its ids; re-read it when you need all of it. Start without\n            a cursor: that returns no rows and a cursor at \"now\", so read the accounts once, then follow the feed. Keep the\n            returned cursor and call again while `More` is true. The feed runs about ten seconds behind TradePlex's writes, so a\n            write still finishing is read on a later call. `take` is 1 to 1000 (default 500).",
         "operationId": "Changes",
         "parameters": [
           {
@@ -1313,418 +1891,23 @@
               }
             }
           }
-        }
-      }
-    },
-    "/v1/webhook": {
-      "get": {
-        "tags": [
-          "Following changes"
-        ],
-        "summary": "This key's webhook, if one is set (the secret is never shown again). API key only: a webhook belongs to a key,\n            so a member session cannot call it.",
-        "operationId": "WebhookView",
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoApiWebhookResPonse"
-                }
-              }
-            }
-          }
         },
         "security": [
           {
             "ApiKey": [ ]
           }
-        ]
-      },
-      "put": {
-        "tags": [
-          "Following changes"
         ],
-        "summary": "Set this key's webhook: an HTTPS address on port 443 that resolves to public addresses only. TradePlex then POSTs\n            the change feed to it (event \"changes\": Changes, Cursor, More), at least once and oldest first, retrying with back-off\n            and stopping after 20 failures in a row; a retry may repeat rows, and each row is safe to apply twice. Each POST carries X-FinCopy-Timestamp (Unix seconds) and X-FinCopy-Signature:\n            \"sha256=\" + lowercase hex of HMAC-SHA256(secret, timestamp + \".\" + raw body). The secret is in this reply only. Setting\n            the webhook again makes a new secret and restarts it from now. API key only, with the Trade permission.",
-        "operationId": "WebhookSet",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable key for one write. Retrying the same request returns its original result.",
-            "required": true,
-            "schema": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiWebhookSet"
-              }
-            },
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiWebhookSet"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiWebhookSet"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiWebhookSet"
-              }
-            }
-          }
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoApiWebhookResPonse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [ ]
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Following changes"
-        ],
-        "summary": "Remove this key's webhook. API key only, with the Trade permission.",
-        "operationId": "WebhookVoid",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable key for one write. Retrying the same request returns its original result.",
-            "required": true,
-            "schema": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BooleanResPonse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [ ]
-          }
-        ]
-      }
-    },
-    "/v1/webhook/ping": {
-      "post": {
-        "tags": [
-          "Following changes"
-        ],
-        "summary": "Send a signed test POST (event \"ping\") to this key's webhook. API key only, with the Trade permission.",
-        "operationId": "WebhookPing",
-        "parameters": [
-          {
-            "name": "Idempotency-Key",
-            "in": "header",
-            "description": "Stable key for one write. Retrying the same request returns its original result.",
-            "required": true,
-            "schema": {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoApiWebhookPingResPonse"
-                }
-              }
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": [ ]
-          }
-        ]
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/stream": {
       "get": {
         "tags": [
-          "Following changes"
+          "Changes"
         ],
-        "summary": "A server-sent event stream of changes on the caller's accounts. Each caller holds up to eight streams; a ninth\n            closes the oldest.",
+        "summary": "Account event stream",
+        "description": "A server-sent event stream of changes on the caller's accounts. Each caller holds up to eight streams; a ninth\n            closes the oldest.",
         "operationId": "Stream",
         "responses": {
           "400": {
@@ -1820,15 +2003,130 @@
           "200": {
             "description": "OK"
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      }
+    },
+    "/v1/fxs/accounts/{acno}/quotes/{symbol}": {
+      "get": {
+        "tags": [
+          "Market data"
+        ],
+        "summary": "Symbol quote",
+        "description": "One symbol's specification and latest quote.",
+        "operationId": "AccountQuote",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsSymbolSpecResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/history": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "Settled orders (closed, cancelled, expired, refused), newest first.",
+        "summary": "Account order history",
+        "description": "Settled orders (closed, cancelled, expired, refused), newest first.",
         "operationId": "AccountOrderHistory",
         "parameters": [
           {
@@ -1992,15 +2290,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/history/{oid}": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "One settled order.",
+        "summary": "Settled order detail",
+        "description": "One settled order.",
         "operationId": "AccountOrderHistoryView",
         "parameters": [
           {
@@ -2092,15 +2398,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/orders": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "Live orders: queued, sent to the terminal, open trades and pending orders.",
+        "summary": "Account open orders",
+        "description": "Live orders: queued, sent to the terminal, open trades and pending orders.",
         "operationId": "AccountOrders",
         "parameters": [
           {
@@ -2264,15 +2578,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/orders/{oid}": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "One order: the live order, or, once it has settled, its history row (a DtoFxsOrdh).",
+        "summary": "Open order detail",
+        "description": "One order: the live order, or, once it has settled, its history row (a DtoFxsOrdh).",
         "operationId": "AccountOrder",
         "parameters": [
           {
@@ -2364,15 +2686,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/orders": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "Lists open orders across the caller's accounts.",
+        "summary": "All open orders",
+        "description": "Lists open orders across the caller's accounts.",
         "operationId": "Orders",
         "parameters": [
           {
@@ -2558,15 +2888,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/history": {
       "get": {
         "tags": [
-          "Orders and history"
+          "Orders"
         ],
-        "summary": "Lists settled orders across the caller's accounts.",
+        "summary": "All settled orders",
+        "description": "Lists settled orders across the caller's accounts.",
         "operationId": "History",
         "parameters": [
           {
@@ -2752,7 +3090,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/pairs": {
@@ -2760,7 +3105,8 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
+        "summary": "Account pairs",
+        "description": "The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "AccountPairs",
         "parameters": [
           {
@@ -2924,7 +3270,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/pairs/{prno}": {
@@ -2932,7 +3285,8 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "One symbol (pair) of the account.",
+        "summary": "Pair detail",
+        "description": "One symbol (pair) of the account.",
         "operationId": "AccountPair",
         "parameters": [
           {
@@ -3024,13 +3378,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "patch": {
         "tags": [
           "Pairs"
         ],
-        "summary": "Change one symbol's settings as the member's screens do: SymbolSettings (the symbol's settings, SYMSTG, each\n            with its BUY and SELL side), the DCA gates and ExternalRef. Needs the Trade permission.",
+        "summary": "Pair settings",
+        "description": "Change one symbol's settings as the member's screens do: SymbolSettings (the symbol's settings, SYMSTG, each\n            with its BUY and SELL side), the DCA gates and ExternalRef. Needs the Trade permission.",
         "operationId": "AccountPairSettings",
         "parameters": [
           {
@@ -3048,6 +3410,15 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -3146,7 +3517,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/pairs/instrument-suggestions/{symbol}": {
@@ -3154,6 +3532,8 @@
         "tags": [
           "Pairs"
         ],
+        "summary": "Pair instrument suggestions",
+        "description": "Find instrument matches for a symbol on the selected account.",
         "operationId": "PairInstrumentSuggestions",
         "parameters": [
           {
@@ -3244,7 +3624,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/pairs/instrument-confirm": {
@@ -3252,6 +3639,8 @@
         "tags": [
           "Pairs"
         ],
+        "summary": "Confirm pair instrument",
+        "description": "Confirm the instrument linked to a symbol on the selected account. Needs the Trade permission.",
         "operationId": "PairInstrumentConfirm",
         "parameters": [
           {
@@ -3260,6 +3649,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -3358,7 +3756,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/pairs": {
@@ -3366,7 +3771,8 @@
         "tags": [
           "Pairs"
         ],
-        "summary": "Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
+        "summary": "All account pairs",
+        "description": "Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.",
         "operationId": "Pairs",
         "parameters": [
           {
@@ -3544,7 +3950,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/readings/view": {
@@ -3631,6 +4044,8 @@
             "ApiKey": [ ]
           }
         ],
+        "x-trade-permission": false,
+        "x-idempotent": false,
         "x-partner-only": true
       }
     },
@@ -3709,6 +4124,8 @@
             "ApiKey": [ ]
           }
         ],
+        "x-trade-permission": false,
+        "x-idempotent": false,
         "x-partner-only": true
       },
       "put": {
@@ -3822,15 +4239,18 @@
             "ApiKey": [ ]
           }
         ],
+        "x-trade-permission": false,
+        "x-idempotent": true,
         "x-partner-only": true
       }
     },
     "/v1/fxs/accounts/{acno}/performance": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "The account's performance by day between two dates (UTC).",
+        "summary": "Account daily performance",
+        "description": "The account's performance by day between two dates (UTC).",
         "operationId": "AccountPerformance",
         "parameters": [
           {
@@ -3929,15 +4349,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/performance/window": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "The selected account's recent performance window.",
+        "summary": "Account performance window",
+        "description": "The selected account's recent performance window.",
         "operationId": "AccountPerformanceWindow",
         "parameters": [
           {
@@ -4020,15 +4448,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/performance/bars": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "The selected account's performance bars.",
+        "summary": "Account performance bars",
+        "description": "The selected account's performance bars.",
         "operationId": "AccountPerformanceBars",
         "parameters": [
           {
@@ -4127,15 +4563,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/activity": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "The account's latest activity as the member screens show it (fills, closes, refusals, terminal events).",
+        "summary": "Account activity",
+        "description": "The account's latest activity as the member screens show it (fills, closes, refusals, terminal events).",
         "operationId": "AccountActivity",
         "parameters": [
           {
@@ -4299,15 +4743,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/activity": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "Lists activity across the caller's accounts, newest first.",
+        "summary": "All account activity",
+        "description": "Lists activity across the caller's accounts, newest first.",
         "operationId": "Activity",
         "parameters": [
           {
@@ -4471,15 +4923,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/performance/window": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "The last 30 days by currency book (real and demo apart) across the caller's accounts: equity, today's\n            change, realised profit, 7- and 30-day growth, and each account's share. `acno` narrows it to one account;\n            `demo` to demo (true) or real (false) accounts.",
+        "summary": "Performance window",
+        "description": "The last 30 days by currency book (real and demo apart) across the caller's accounts: equity, today's\n            change, realised profit, 7- and 30-day growth, and each account's share. `acno` narrows it to one account;\n            `demo` to demo (true) or real (false) accounts.",
         "operationId": "PerformanceWindow",
         "parameters": [
           {
@@ -4569,15 +5029,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/performance/bars": {
       "get": {
         "tags": [
-          "Performance and activity"
+          "Performance"
         ],
-        "summary": "Daily performance bars across the caller's accounts, per account and per currency book, between two\n            dates (UTC). `acno` narrows it to one account; `demo` to demo (true) or real (false) accounts.",
+        "summary": "Performance bars",
+        "description": "Daily performance bars across the caller's accounts, per account and per currency book, between two\n            dates (UTC). `acno` narrows it to one account; `demo` to demo (true) or real (false) accounts.",
         "operationId": "PerformanceBars",
         "parameters": [
           {
@@ -4683,7 +5151,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/fadv/preview": {
@@ -4691,7 +5166,8 @@
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "PlexAdvisor's Review step for this account: what the next ask would send (its sections, their sizes and the\n            exact text) and what it would cost. Kind is ON_DEMAND (Ask now, also when empty) or PLAN (Let AI choose); Syms are the\n            pairs to send (empty: the scheduled selection). Nothing is sent or charged; TradePlex pays for the preview's market\n            research. The preview expires in fifteen minutes. On every paid plan. Depth is STANDARD or DEEP (Max and Ultra plans\n            only); empty: the account's default.",
+        "summary": "Preview advisor ask",
+        "description": "PlexAdvisor's Review step for this account: what the next ask would send (its sections, their sizes and the\n            exact text) and what it would cost. Kind is ON_DEMAND (Ask now, also when empty) or PLAN (Let AI choose); Syms are the\n            pairs to send (empty: the scheduled selection). Nothing is sent or charged; TradePlex pays for the preview's market\n            research. The preview expires in fifteen minutes. On every paid plan. Depth is STANDARD or DEEP (Max and Ultra plans\n            only); empty: the account's default.",
         "operationId": "FadvAskSrch",
         "parameters": [
           {
@@ -4804,7 +5280,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/fadv/asks": {
@@ -4812,7 +5290,8 @@
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask\n            QUEUED; read it again (or follow the change feed) for its answer, usually in two to six minutes. The day's first ask is\n            included; an extra ask is priced by its size and never charged more than its preview showed; a failed or cancelled ask\n            is refunded. ACNO must match the route. Trade key and Idempotency-Key required.",
+        "summary": "Send advisor ask",
+        "description": "Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask\n            QUEUED; read it again (or follow the change feed) for its answer, usually in two to six minutes. The day's first ask is\n            included; an extra ask is priced by its size and never charged more than its preview showed; a failed or cancelled ask\n            is refunded. ACNO must match the route. Trade key and Idempotency-Key required.",
         "operationId": "FadvAskMake",
         "parameters": [
           {
@@ -4935,13 +5414,16 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       },
       "get": {
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "The account's PlexAdvisor asks, newest first, with their answers, decisions and charges (without the text\n            sent).",
+        "summary": "Advisor ask history",
+        "description": "The account's PlexAdvisor asks, newest first, with their answers, decisions and charges (without the text\n            sent).",
         "operationId": "FadvAskList",
         "parameters": [
           {
@@ -5103,7 +5585,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/fadv/asks/{id}": {
@@ -5111,7 +5595,8 @@
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "One PlexAdvisor ask. With sent=true it also returns the exact text it sent and that text's readable context. An\n            id from any other account is not found.",
+        "summary": "Advisor ask detail",
+        "description": "One PlexAdvisor ask. With sent=true it also returns the exact text it sent and that text's readable context. An\n            id from any other account is not found.",
         "operationId": "FadvAskView",
         "parameters": [
           {
@@ -5214,13 +5699,16 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "patch": {
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses\n            the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the\n            route. Trade key and Idempotency-Key required.",
+        "summary": "Decide advisor changes",
+        "description": "Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses\n            the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the\n            route. Trade key and Idempotency-Key required.",
         "operationId": "FadvAskPtch",
         "parameters": [
           {
@@ -5351,7 +5839,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/fadv/undo": {
@@ -5359,7 +5849,8 @@
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "Undo the last applied PlexAdvisor answer: what it changed goes back. ACNO must match the route. Trade key and\n            Idempotency-Key required.",
+        "summary": "Undo advisor changes",
+        "description": "Undo the last applied PlexAdvisor answer: what it changed goes back. ACNO must match the route. Trade key and\n            Idempotency-Key required.",
         "operationId": "FadvAskRset",
         "parameters": [
           {
@@ -5482,7 +5973,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/fadv/settings": {
@@ -5490,7 +5983,8 @@
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "The account's PlexAdvisor state: its settings, what its plan allows, the credits and today's asks, the pairs an\n            ask can send, the running ask and the newest answer.",
+        "summary": "Advisor settings",
+        "description": "The account's PlexAdvisor state: its settings, what its plan allows, the credits and today's asks, the pairs an\n            ask can send, the running ask and the newest answer.",
         "operationId": "FadvStgView",
         "parameters": [
           {
@@ -5578,13 +6072,16 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "put": {
         "tags": [
           "PlexAdvisor"
         ],
-        "summary": "Save the account's PlexAdvisor settings: on or off, the advice time (UTC), the advice mode (REVIEW: advice waits\n            for your Accept; AUTOPROTECT: protective actions apply by themselves), the review depth, the pairs left out of scheduled\n            asks, the every-4-hours and paid re-asks, and the email and TradePlex bot notices. ACNO must match the route. Trade key and\n            Idempotency-Key required; only the account owner's key may save.",
+        "summary": "Update advisor settings",
+        "description": "Save the account's PlexAdvisor settings: on or off, the advice time (UTC), the advice mode (REVIEW: advice waits\n            for your Accept; AUTOPROTECT: protective actions apply by themselves), the review depth, the pairs left out of scheduled\n            asks, the every-4-hours and paid re-asks, and the email and TradePlex bot notices. ACNO must match the route. Trade key and\n            Idempotency-Key required; only the account owner's key may save.",
         "operationId": "FadvStgEdit",
         "parameters": [
           {
@@ -5707,7 +6204,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd": {
@@ -5715,7 +6214,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Read the account's PlexTrader and PlexAdvisor settings and state: the advice time, the advice mode, the paid\n            switches, today's asks, the included review, the PlexAdvisor balance, the latest advice, the posture and the hourly records.\n            The balance and every PlexAdvisor charge belong to TradePlex; no second wallet or advisor is used.",
+        "summary": "PlexTrader overview",
+        "description": "Read the account's PlexTrader and PlexAdvisor settings and state: the advice time, the advice mode, the paid\n            switches, today's asks, the included review, the PlexAdvisor balance, the latest advice, the posture and the hourly records.\n            The balance and every PlexAdvisor charge belong to TradePlex; no second wallet or advisor is used.",
         "operationId": "FtrdView",
         "parameters": [
           {
@@ -5803,7 +6303,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/state": {
@@ -5811,7 +6313,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Switch PlexTrader on the account: OFF, WATCH (it records what it would do and sends nothing) or ON. Watch and On\n            need PlexTrader's trade modes granted to the account, an account PlexTrader may run on, and its breaker not tripped; On also\n            needs a plan that includes PlexTrader. The switch moves each PlexTrader pair's DCA mode with it: Off and Watch put back the mode\n            it had before, On sets the strategy's again. ACNO must match the route. Trade key and Idempotency-Key required.",
+        "summary": "PlexTrader state",
+        "description": "Switch PlexTrader on the account: OFF, WATCH (it records what it would do and sends nothing) or ON. Watch and On\n            need PlexTrader's trade modes granted to the account, an account PlexTrader may run on, and its breaker not tripped; On also\n            needs a plan that includes PlexTrader. The switch moves each PlexTrader pair's DCA mode with it: Off and Watch put back the mode\n            it had before, On sets the strategy's again. ACNO must match the route. Trade key and Idempotency-Key required.",
         "operationId": "FtrdState",
         "parameters": [
           {
@@ -5934,7 +6437,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/retune": {
@@ -5942,7 +6447,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Retune the account from its strategy, as the Retune button does: PlexTrader's values on the account and its\n            pairs go back to the strategy's. Refused when the account follows no strategy. ACNO must match the route. Trade key and\n            Idempotency-Key required.",
+        "summary": "Retune PlexTrader",
+        "description": "Retune the account from its strategy, as the Retune button does: PlexTrader's values on the account and its\n            pairs go back to the strategy's. Refused when the account follows no strategy. ACNO must match the route. Trade key and\n            Idempotency-Key required.",
         "operationId": "FtrdRetune",
         "parameters": [
           {
@@ -6065,7 +6571,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/settings": {
@@ -6073,7 +6581,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Save the account's PlexTrader settings, as the member's PlexTrader page does; each field is described on the\n            request. An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
+        "summary": "PlexTrader settings",
+        "description": "Save the account's PlexTrader settings, as the member's PlexTrader page does; each field is described on the\n            request. An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
         "operationId": "FtrdSettings",
         "parameters": [
           {
@@ -6196,7 +6705,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/pair-mode": {
@@ -6204,7 +6715,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Set one pair's PlexTrader mode: OFF, WATCH, EXITS (it manages the pair's exits only) or FULL (it also opens\n            trades). An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
+        "summary": "PlexTrader pair mode",
+        "description": "Set one pair's PlexTrader mode: OFF, WATCH, EXITS (it manages the pair's exits only) or FULL (it also opens\n            trades). An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
         "operationId": "FtrdPairMode",
         "parameters": [
           {
@@ -6327,7 +6839,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/pair-rules": {
@@ -6335,7 +6849,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "Save one pair's rules: its own settings for each side and its entry rules, checked as the pair's settings are.\n            An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
+        "summary": "PlexTrader pair rules",
+        "description": "Save one pair's rules: its own settings for each side and its entry rules, checked as the pair's settings are.\n            An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.",
         "operationId": "FtrdPairRules",
         "parameters": [
           {
@@ -6458,7 +6973,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/tickets": {
@@ -6466,7 +6983,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "The account's pairs with their PlexTrader mode, and its open tickets with who manages each one's exits.",
+        "summary": "PlexTrader tickets",
+        "description": "The account's pairs with their PlexTrader mode, and its open tickets with who manages each one's exits.",
         "operationId": "FtrdTickets",
         "parameters": [
           {
@@ -6554,7 +7072,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/advice": {
@@ -6562,7 +7082,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "The account's AI requests (asks) in PlexTrader's history, newest first, at most 200, each with its answer, outcome\n            and credits.",
+        "summary": "PlexTrader advice",
+        "description": "The account's AI requests (asks) in PlexTrader's history, newest first, at most 200, each with its answer, outcome\n            and credits.",
         "operationId": "FtrdAdvice",
         "parameters": [
           {
@@ -6650,7 +7171,9 @@
           {
             "ApiKey": [ ]
           }
-        ]
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/decisions": {
@@ -6658,7 +7181,8 @@
         "tags": [
           "PlexTrader"
         ],
-        "summary": "PlexTrader's latest decisions on the account, newest first, at most 300, each with the rule checks behind it. Only\n            an account granted PlexTrader has them.",
+        "summary": "PlexTrader decisions",
+        "description": "PlexTrader's latest decisions on the account, newest first, at most 300, each with the rule checks behind it. Only\n            an account granted PlexTrader has them.",
         "operationId": "FtrdDecisions",
         "parameters": [
           {
@@ -6746,522 +7270,18 @@
           {
             "ApiKey": [ ]
           }
-        ]
-      }
-    },
-    "/v1/fxs/accounts/{acno}/settings": {
-      "get": {
-        "tags": [
-          "Settings and symbols"
         ],
-        "summary": "The account's trading record: its trading settings (ACCSTG), its symbol template (SYMSTG: the settings each new\n            symbol starts with, each with its BUY and SELL side), its mode and its money. It exists from the moment the account is\n            added; until the account's first sync, its live data is empty.",
-        "operationId": "AccountFxs",
-        "parameters": [
-          {
-            "name": "acno",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoFxsAcctResPonse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Settings and symbols"
-        ],
-        "summary": "Change the account's settings as the member's screens do, its three signal sets included; every change is\n            written to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or\n            SigHot) or Values gives its Trading PIN in TrPin, as the member's PlexTrader settings do; an API key does not.",
-        "operationId": "AccountSettings",
-        "parameters": [
-          {
-            "name": "acno",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
-              }
-            },
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
-              }
-            }
-          }
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoFxsAcctResPonse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/fxs/accounts/{acno}/symbols": {
-      "get": {
-        "tags": [
-          "Settings and symbols"
-        ],
-        "summary": "The broker's symbols for this account and which are enabled.",
-        "operationId": "AccountSymbols",
-        "parameters": [
-          {
-            "name": "acno",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoFxsSymbolCatalogResPonse"
-                }
-              }
-            }
-          }
-        }
-      },
-      "put": {
-        "tags": [
-          "Settings and symbols"
-        ],
-        "summary": "Add and/or remove symbols from the account's enabled list (at most 64, using broker names). The server\n            applies the changes to its current list, so a stale picker cannot replace a concurrent change. Needs Trade permission.",
-        "operationId": "AccountSymbolsEdit",
-        "parameters": [
-          {
-            "name": "acno",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json-patch+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
-              }
-            },
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
-              }
-            },
-            "text/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
-              }
-            },
-            "application/*+json": {
-              "schema": {
-                "$ref": "#/components/schemas/CmdFxsSymbolsEdit"
-              }
-            }
-          }
-        },
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoFxsAccountStateResPonse"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/fxs/accounts/{acno}/quotes/{symbol}": {
-      "get": {
-        "tags": [
-          "Settings and symbols"
-        ],
-        "summary": "One symbol's specification and latest quote.",
-        "operationId": "AccountQuote",
-        "parameters": [
-          {
-            "name": "acno",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "integer"
-            }
-          },
-          {
-            "name": "symbol",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthorized",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Forbidden",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "Not Found",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Conflict",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Too Many Requests",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
-                }
-              }
-            }
-          },
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/DtoFxsSymbolSpecResPonse"
-                }
-              }
-            }
-          }
-        }
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/signals": {
       "get": {
         "tags": [
-          "Signals and alerts"
+          "Signals"
         ],
-        "summary": "Reads the signals shown for the enabled symbols across the caller's accounts.",
+        "summary": "Account signals",
+        "description": "Reads the signals shown for the enabled symbols across the caller's accounts.",
         "operationId": "Signals",
         "responses": {
           "400": {
@@ -7334,15 +7354,23 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/alerts": {
       "get": {
         "tags": [
-          "Signals and alerts"
+          "Signals"
         ],
-        "summary": "Lists warning and error activity across the caller's accounts.",
+        "summary": "Account alerts",
+        "description": "Lists warning and error activity across the caller's accounts.",
         "operationId": "Alerts",
         "parameters": [
           {
@@ -7491,7 +7519,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/strategy/preview": {
@@ -7499,7 +7534,8 @@
         "tags": [
           "Strategies"
         ],
-        "summary": "What applying a strategy to this account would change, per symbol, without changing anything. The strategy is\n            one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's\n            PlexTrader settings never travel through this API. Needs the Trade permission on the account.",
+        "summary": "Preview account strategy",
+        "description": "What applying a strategy to this account would change, per symbol, without changing anything. The strategy is\n            one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's\n            PlexTrader settings never travel through this API. Needs the Trade permission on the account.",
         "operationId": "AccountStrategyPreview",
         "parameters": [
           {
@@ -7508,6 +7544,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7606,7 +7651,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/strategy/apply": {
@@ -7614,7 +7666,8 @@
         "tags": [
           "Strategies"
         ],
-        "summary": "Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the\n            strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was\n            held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the\n            account's PlexTrader routes. Needs the Trade permission on the account.",
+        "summary": "Apply account strategy",
+        "description": "Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the\n            strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was\n            held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the\n            account's PlexTrader routes. Needs the Trade permission on the account.",
         "operationId": "AccountStrategyApply",
         "parameters": [
           {
@@ -7623,6 +7676,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -7721,7 +7783,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/strategies": {
@@ -7729,7 +7798,8 @@
         "tags": [
           "Strategies"
         ],
-        "summary": "Lists the strategies the caller can apply: its own and TradePlex's presets.",
+        "summary": "Strategy list",
+        "description": "Lists the strategies the caller can apply: its own and TradePlex's presets.",
         "operationId": "Strategies",
         "responses": {
           "400": {
@@ -7802,14 +7872,33 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "post": {
         "tags": [
           "Strategies"
         ],
-        "summary": "Creates one of the caller's own strategies. Needs the Trade permission.",
+        "summary": "Create strategy",
+        "description": "Creates one of the caller's own strategies. Needs the Trade permission.",
         "operationId": "StrategyMake",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json-patch+json": {
@@ -7905,7 +7994,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/strategies/{isno}": {
@@ -7913,7 +8009,8 @@
         "tags": [
           "Strategies"
         ],
-        "summary": "Reads one strategy by its strategy number.",
+        "summary": "Strategy detail",
+        "description": "Reads one strategy by its strategy number.",
         "operationId": "Strategy",
         "parameters": [
           {
@@ -7997,13 +8094,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       },
       "patch": {
         "tags": [
           "Strategies"
         ],
-        "summary": "Changes one of the caller's own strategies; omitted fields keep their values. TradePlex's presets cannot be\n            changed. Needs the Trade permission.",
+        "summary": "Update strategy",
+        "description": "Changes one of the caller's own strategies; omitted fields keep their values. TradePlex's presets cannot be\n            changed. Needs the Trade permission.",
         "operationId": "StrategyPatch",
         "parameters": [
           {
@@ -8013,6 +8118,15 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8111,13 +8225,21 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       },
       "delete": {
         "tags": [
           "Strategies"
         ],
-        "summary": "Deletes one of the caller's own strategies. TradePlex's presets cannot be deleted. Needs the Trade permission.",
+        "summary": "Delete strategy",
+        "description": "Deletes one of the caller's own strategies. TradePlex's presets cannot be deleted. Needs the Trade permission.",
         "operationId": "StrategyVoid",
         "parameters": [
           {
@@ -8127,6 +8249,15 @@
             "schema": {
               "type": "integer",
               "format": "int32"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8201,7 +8332,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/password": {
@@ -8209,7 +8347,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "Save the broker password you changed at the broker.",
+        "summary": "Update broker password",
+        "description": "Save the broker password you changed at the broker.",
         "operationId": "AccountPassword",
         "parameters": [
           {
@@ -8218,6 +8357,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -8316,7 +8464,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/operations": {
@@ -8324,7 +8479,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "Recent terminal operations for this account.",
+        "summary": "Account terminal operations",
+        "description": "Recent terminal operations for this account.",
         "operationId": "AccountOperations",
         "parameters": [
           {
@@ -8481,7 +8637,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/start": {
@@ -8489,7 +8652,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "Start the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.\n            Returns the operation id.",
+        "summary": "Start account terminal",
+        "description": "Start the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.\n            Returns the operation id.",
         "operationId": "AccountStart",
         "parameters": [
           {
@@ -8579,7 +8743,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/stop": {
@@ -8587,7 +8758,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "Stop the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.\n            Returns the operation id.",
+        "summary": "Stop account terminal",
+        "description": "Stop the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.\n            Returns the operation id.",
         "operationId": "AccountStop",
         "parameters": [
           {
@@ -8677,7 +8849,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/restart": {
@@ -8685,7 +8864,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "Restart the account's hosted terminal (a terminal never set up is started). The Idempotency-Key header is\n            required. Needs the Trade permission. Returns the operation id.",
+        "summary": "Restart account terminal",
+        "description": "Restart the account's hosted terminal (a terminal never set up is started). The Idempotency-Key header is\n            required. Needs the Trade permission. Returns the operation id.",
         "operationId": "AccountRestart",
         "parameters": [
           {
@@ -8775,7 +8955,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/operations": {
@@ -8783,7 +8970,8 @@
         "tags": [
           "Terminal"
         ],
-        "summary": "The newest terminal operations (start, stop, restart, set-up, removal) across the caller's accounts, newest\n            first.",
+        "summary": "All terminal operations",
+        "description": "The newest terminal operations (start, stop, restart, set-up, removal) across the caller's accounts, newest\n            first.",
         "operationId": "Operations",
         "parameters": [
           {
@@ -8940,7 +9128,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/trade/adopt": {
@@ -8948,7 +9143,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Adopt open trades: every open market trade on the account that was opened outside TradePlex becomes TradePlex's own, keeping\n            its ticket, lot, price and open time. TradePlex enables each trade's pair within the plan's pair limit (oldest trade first); a pair\n            that does not fit is refused whole and listed with its tickets. The broker TP and SL a trade holds are kept until its side gets\n            a DCA order or the symbol's TP or SL settings change. Send Preview true to see what would happen without writing anything. Send an\n            Idempotency-Key: a retry returns the first answer. Needs the Trade permission and an EA of 2.38 or later.",
+        "summary": "Adopt open trades",
+        "description": "Adopt open trades: every open market trade on the account that was opened outside TradePlex becomes TradePlex's own, keeping\n            its ticket, lot, price and open time. TradePlex enables each trade's pair within the plan's pair limit (oldest trade first); a pair\n            that does not fit is refused whole and listed with its tickets. The broker TP and SL a trade holds are kept until its side gets\n            a DCA order or the symbol's TP or SL settings change. Send Preview true to see what would happen without writing anything. Send an\n            Idempotency-Key: a retry returns the first answer. Needs the Trade permission and an EA of 2.38 or later.",
         "operationId": "AdoptOpenTrades",
         "parameters": [
           {
@@ -8957,6 +9153,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9055,7 +9260,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/dca": {
@@ -9063,7 +9275,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Ask-First DCA proposals waiting for an answer.",
+        "summary": "Account DCA proposals",
+        "description": "Ask-First DCA proposals waiting for an answer.",
         "operationId": "AccountDcaQueue",
         "parameters": [
           {
@@ -9146,7 +9359,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/dca/{oid}": {
@@ -9154,7 +9374,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Accept or reject an Ask-First DCA proposal. Needs the Trade permission.",
+        "summary": "Answer DCA proposal",
+        "description": "Accept or reject an Ask-First DCA proposal. Needs the Trade permission.",
         "operationId": "AccountDcaAnswer",
         "parameters": [
           {
@@ -9172,6 +9393,15 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9270,7 +9500,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/trade/preinfo": {
@@ -9278,7 +9515,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "The facts a trade ticket needs for one symbol: price, lot limits, the side's books and settings. For a signed-in\n            member session it also says whether the member's trading PIN must be entered (a key never needs one).",
+        "summary": "Trade preview",
+        "description": "The facts a trade ticket needs for one symbol: price, lot limits, the side's books and settings. For a signed-in\n            member session it also says whether the member's trading PIN must be entered (a key never needs one).",
         "operationId": "AccountTradePreInfo",
         "parameters": [
           {
@@ -9385,7 +9623,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/trade": {
@@ -9393,7 +9638,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Make one FXS action (NEW, AVL, AVG, CLO, CLA, CLG, STP, CSL) on one side. The Idempotency-Key header is\n            required. Needs the Trade permission. A trade an API key opens (NEW, AVL, AVG) costs one API credit, charged as it is\n            queued and returned if the terminal never takes it; with too few API credits it is refused and nothing is sent. Closes,\n            TP / SL edits and settings are free. A signed-in member's own trades are free, at most a set number a minute and a day\n            per account.",
+        "summary": "Place trade instruction",
+        "description": "Make one FXS action (NEW, AVL, AVG, CLO, CLA, CLG, STP, CSL) on one side. The Idempotency-Key header is\n            required. Needs the Trade permission. A trade an API key opens (NEW, AVL, AVG) costs one API credit, charged as it is\n            queued and returned if the terminal never takes it; with too few API credits it is refused and nothing is sent. Closes,\n            TP / SL edits and settings are free. A signed-in member's own trades are free, at most a set number a minute and a day\n            per account.",
         "operationId": "AccountTradeMake",
         "parameters": [
           {
@@ -9507,7 +9753,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/trade/hedge": {
@@ -9515,7 +9768,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Open a BUY and a SELL on one symbol together. The Idempotency-Key header is required. Needs the Trade permission.\n            Through an API key the two trades cost one API credit each, both paid before either is sent.",
+        "summary": "Open hedge orders",
+        "description": "Open a BUY and a SELL on one symbol together. The Idempotency-Key header is required. Needs the Trade permission.\n            Through an API key the two trades cost one API credit each, both paid before either is sent.",
         "operationId": "AccountTradeHedgeMake",
         "parameters": [
           {
@@ -9629,7 +9883,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/trade/modify": {
@@ -9637,7 +9898,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Change an order's TP field, SL field, expiry, or a pending order's price. Needs the Trade permission.",
+        "summary": "Modify order exits",
+        "description": "Change an order's TP field, SL field, expiry, or a pending order's price. Needs the Trade permission.",
         "operationId": "AccountTradeModify",
         "parameters": [
           {
@@ -9751,7 +10013,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/accounts/{acno}/trade/cancel": {
@@ -9759,7 +10028,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Cancel an order that has not yet been delivered to the terminal. Needs the Trade permission.",
+        "summary": "Cancel waiting order",
+        "description": "Cancel an order that has not yet been delivered to the terminal. Needs the Trade permission.",
         "operationId": "AccountTradeCancelWaiting",
         "parameters": [
           {
@@ -9768,6 +10038,15 @@
             "required": true,
             "schema": {
               "type": "integer"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -9866,7 +10145,14 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     },
     "/v1/fxs/dca": {
@@ -9874,7 +10160,8 @@
         "tags": [
           "Trading"
         ],
-        "summary": "Ask-First DCA proposals waiting for an answer, across the caller's accounts, newest first. For a signed-in member\n            session each row says whether the member's trading PIN must be entered to answer it.",
+        "summary": "All DCA proposals",
+        "description": "Ask-First DCA proposals waiting for an answer, across the caller's accounts, newest first. For a signed-in member\n            session each row says whether the member's trading PIN must be entered to answer it.",
         "operationId": "Dca",
         "parameters": [
           {
@@ -9957,7 +10244,429 @@
               }
             }
           }
-        }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      }
+    },
+    "/v1/webhook": {
+      "get": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Webhook settings",
+        "description": "This key's webhook, if one is set (the secret is never shown again). API key only: a webhook belongs to a key,\n            so a member session cannot call it.",
+        "operationId": "WebhookView",
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoApiWebhookResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      },
+      "put": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Update webhook",
+        "description": "Set this key's webhook: an HTTPS address on port 443 that resolves to public addresses only. TradePlex then POSTs\n            the change feed to it (event \"changes\": Changes, Cursor, More), at least once and oldest first, retrying with back-off\n            and stopping after 20 failures in a row; a retry may repeat rows, and each row is safe to apply twice. Each POST carries X-FinCopy-Timestamp (Unix seconds) and X-FinCopy-Signature:\n            \"sha256=\" + lowercase hex of HMAC-SHA256(secret, timestamp + \".\" + raw body). The secret is in this reply only. Setting\n            the webhook again makes a new secret and restarts it from now. API key only, with the Trade permission.",
+        "operationId": "WebhookSet",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiWebhookSet"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiWebhookSet"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiWebhookSet"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiWebhookSet"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoApiWebhookResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
+      },
+      "delete": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Remove webhook",
+        "description": "Remove this key's webhook. API key only, with the Trade permission.",
+        "operationId": "WebhookVoid",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BooleanResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
+      }
+    },
+    "/v1/webhook/ping": {
+      "post": {
+        "tags": [
+          "Webhooks"
+        ],
+        "summary": "Test webhook",
+        "description": "Send a signed test POST (event \"ping\") to this key's webhook. API key only, with the Trade permission.",
+        "operationId": "WebhookPing",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Stable key for one write. Retrying the same request returns its original result.",
+            "required": true,
+            "schema": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoApiWebhookPingResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": true
       }
     }
   },
@@ -10456,6 +11165,44 @@
       "CmdFadvAskMake": {
         "type": "object",
         "properties": {
+          "RsLo": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "RsHi": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "BALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
           "NewBot": {
             "type": "boolean",
             "description": "Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols."
@@ -12579,6 +13326,20 @@
             },
             "nullable": true
           },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
           "BPENDING": {
             "$ref": "#/components/schemas/AMode"
           },
@@ -12808,6 +13569,44 @@
       "DtoFadvAskPreview": {
         "type": "object",
         "properties": {
+          "RsLo": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "RsHi": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "BALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
           "Payload": {
             "type": "array",
             "items": {
@@ -13449,6 +14248,16 @@
       "DtoFadvStg": {
         "type": "object",
         "properties": {
+          "RsBelow": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "RsAbove": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
           "UnreadDeepExpiries": {
             "type": "integer",
             "format": "int32"
@@ -15745,6 +16554,44 @@
           "TargetRssLevel": {
             "type": "number",
             "format": "double",
+            "nullable": true
+          },
+          "RsLo": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "RsHi": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "BALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
             "nullable": true
           },
           "RssLevelBefore": {
@@ -19225,6 +20072,20 @@
             },
             "nullable": true
           },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
           "BPENDING": {
             "$ref": "#/components/schemas/AMode"
           },
@@ -19418,6 +20279,20 @@
             "nullable": true
           },
           "SALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "BFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "SFADVALLOWED": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AMode"
@@ -21902,6 +22777,15 @@
             "type": "string",
             "nullable": true
           },
+          "Lo": {
+            "type": "string",
+            "description": "Values written by the window endpoints, as invariant text.",
+            "nullable": true
+          },
+          "Hi": {
+            "type": "string",
+            "nullable": true
+          },
           "Direction": {
             "type": "string",
             "description": "SHARPEN or LOOSEN.",
@@ -21983,6 +22867,17 @@
           "Enabled": {
             "type": "boolean",
             "description": "Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice."
+          },
+          "RsBelow": {
+            "type": "number",
+            "description": "Window distances below and above RS n; null means 0.5.",
+            "format": "double",
+            "nullable": true
+          },
+          "RsAbove": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "AdviceTime": {
             "type": "string",
@@ -23810,11 +24705,19 @@
       "description": "List, add, view and remove your hosted MT4 and MT5 accounts, start a free demo, join the waitlist for an account, and search broker servers."
     },
     {
+      "name": "Brokers",
+      "description": "Search broker servers for a hosted account."
+    },
+    {
+      "name": "Market data",
+      "description": "Symbol quotes and instrument matches for your accounts."
+    },
+    {
       "name": "Terminal",
       "description": "Start, stop and restart an account's hosted terminal, save the broker password you changed at the broker, and read its operations."
     },
     {
-      "name": "Settings and symbols",
+      "name": "Account settings",
       "description": "An account's trading settings, the symbols enabled on it, and a symbol's specification and quote."
     },
     {
@@ -23826,11 +24729,11 @@
       "description": "Open orders, place DCA orders and close orders, hedge, change an order's exits, cancel, and answer Ask-First DCA proposals."
     },
     {
-      "name": "Orders and history",
+      "name": "Orders",
       "description": "Live orders and settled history, on one account or across all of them."
     },
     {
-      "name": "Performance and activity",
+      "name": "Performance",
       "description": "Performance by day, the recent window and daily bars, and the activity feed."
     },
     {
@@ -23846,12 +24749,16 @@
       "description": "PlexAdvisor reviews an account and proposes changes to PlexTrader's settings: preview and send an ask, read its answer, accept or decline individual changes, undo what was applied, and its settings."
     },
     {
-      "name": "Signals and alerts",
+      "name": "Signals",
       "description": "The signals shown for your enabled symbols, and warnings and errors on your accounts."
     },
     {
-      "name": "Following changes",
+      "name": "Changes",
       "description": "Follow what changes: the change feed, the event stream, and webhooks."
+    },
+    {
+      "name": "Webhooks",
+      "description": "Read, configure, test and remove your webhook."
     },
     {
       "name": "Partner pool",
