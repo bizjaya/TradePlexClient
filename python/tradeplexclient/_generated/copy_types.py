@@ -259,13 +259,17 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     DCACooloffMins: Optional[int]
     """Minutes between two DCA orders on one side, DCA requests included; null leaves it."""
     BFADVALLOWED: Optional[List["AMode"]]
+    """The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL),
+    within the side's allowed
+    methods (BALLOWED / SALLOWED); null leaves them.
+    """
+    SFADVALLOWED: Optional[List["AMode"]]
+    BALLOWED: Optional[List["AMode"]]
     """The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY):
     set on the account's
     symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol
     settings). Null leaves them.
     """
-    SFADVALLOWED: Optional[List["AMode"]]
-    BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
     BAMODE: "AMode"
     SAMODE: "AMode"

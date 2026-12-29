@@ -10724,7 +10724,7 @@
             "items": {
               "$ref": "#/components/schemas/AMode"
             },
-            "description": "The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's\n            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.",
+            "description": "The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL), within the side's allowed\n            methods (BALLOWED / SALLOWED); null leaves them.",
             "nullable": true
           },
           "SFADVALLOWED": {
@@ -10739,6 +10739,7 @@
             "items": {
               "$ref": "#/components/schemas/AMode"
             },
+            "description": "The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's\n            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.",
             "nullable": true
           },
           "SALLOWED": {

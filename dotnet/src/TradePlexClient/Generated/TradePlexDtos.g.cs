@@ -722,8 +722,8 @@ namespace TradePlex
         public int? DCACooloffMins { get; set; } = default!;
 
         /// <summary>
-        /// The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
-        /// <br/>            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
+        /// The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL), within the side's allowed
+        /// <br/>            methods (BALLOWED / SALLOWED); null leaves them.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
@@ -733,6 +733,10 @@ namespace TradePlex
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
 
+        /// <summary>
+        /// The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
+        /// <br/>            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? BALLOWED { get; set; } = default!;
