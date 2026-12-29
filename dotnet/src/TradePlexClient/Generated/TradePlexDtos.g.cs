@@ -464,6 +464,28 @@ namespace TradePlex
     public partial class CmdFadvAskMake
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("RsLo")]
+        public double? RsLo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsHi")]
+        public double? RsHi { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
+
         /// <summary>
         /// Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols.
         /// </summary>
@@ -621,12 +643,23 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
 
+        /// <summary>
+        /// The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below keeps the account's
+        /// <br/>            value when a save leaves it out (null), so a save may send only what it changes.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TradingHours")]
         public string? TradingHours { get; set; } = default!;
 
+        /// <summary>
+        /// The longest a trade may stay open, in hours; 0 is off, null leaves it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaximumHoldHours")]
         public double? MaximumHoldHours { get; set; } = default!;
 
+        /// <summary>
+        /// The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the drawdown lines (DdFirmPct,
+        /// <br/>            DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayFirmPct")]
         public double? DayFirmPct { get; set; } = default!;
 
@@ -642,13 +675,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("DdMeasure")]
         public string? DdMeasure { get; set; } = default!;
 
+        /// <summary>
+        /// The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
         public int? CurrencyNetTrades { get; set; } = default!;
 
         /// <summary>
         /// The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
-        /// <br/>            broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
-        /// <br/>            leaves one empty turns it off.
+        /// <br/>            broker's day (week); 0 turns one off, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
         public double? DayTargetPct { get; set; } = default!;
@@ -657,7 +692,7 @@ namespace TradePlex
         public double? WeekTargetPct { get; set; } = default!;
 
         /// <summary>
-        /// The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
+        /// The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
         public int? MaxOpenPairs { get; set; } = default!;
@@ -670,7 +705,7 @@ namespace TradePlex
         public bool? DcaOff { get; set; } = default!;
 
         /// <summary>
-        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
+        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it off, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DAYSL")]
         public double? DAYSL { get; set; } = default!;
@@ -707,6 +742,18 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DCACooloffMins")]
         public int? DCACooloffMins { get; set; } = default!;
+
+        /// <summary>
+        /// The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL), within the side's allowed
+        /// <br/>            methods (BALLOWED / SALLOWED); null leaves them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
 
         /// <summary>
         /// The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
@@ -2271,6 +2318,14 @@ namespace TradePlex
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BPENDING")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
         public AMode? BPENDING { get; set; } = default!;
@@ -2429,6 +2484,28 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvAskPreview
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsLo")]
+        public double? RsLo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsHi")]
+        public double? RsHi { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Payload")]
         public System.Collections.Generic.ICollection<DtoFadvPairPayload>? Payload { get; set; } = default!;
@@ -3035,6 +3112,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFadvStg
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsBelow")]
+        public double? RsBelow { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsAbove")]
+        public double? RsAbove { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("UnreadDeepExpiries")]
         public int? UnreadDeepExpiries { get; set; } = default!;
@@ -4871,6 +4954,28 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("TargetRssLevel")]
         public double? TargetRssLevel { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsLo")]
+        public double? RsLo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsHi")]
+        public double? RsHi { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
 
         /// <summary>
         /// The member's own RS level before this plan was first accepted; null if it did not move the dial.
@@ -7456,6 +7561,14 @@ namespace TradePlex
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BPENDING")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
         public AMode? BPENDING { get; set; } = default!;
@@ -7629,6 +7742,14 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("SALLOWED")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? SALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BPENDING")]
         [System.Text.Json.Serialization.JsonConverter(typeof(global::TradePlex.FinTolerantEnumConverter<AMode>))]
@@ -9682,6 +9803,15 @@ namespace TradePlex
         public string? New { get; set; } = default!;
 
         /// <summary>
+        /// Values written by the window endpoints, as invariant text.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Lo")]
+        public string? Lo { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Hi")]
+        public string? Hi { get; set; } = default!;
+
+        /// <summary>
         /// SHARPEN or LOOSEN.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Direction")]
@@ -9776,6 +9906,15 @@ namespace TradePlex
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("Enabled")]
         public bool? Enabled { get; set; } = default!;
+
+        /// <summary>
+        /// Window distances below and above RS n; null means 0.5.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("RsBelow")]
+        public double? RsBelow { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("RsAbove")]
+        public double? RsAbove { get; set; } = default!;
 
         /// <summary>
         /// Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it.

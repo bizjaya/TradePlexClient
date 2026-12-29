@@ -44,6 +44,14 @@ public static class FxsBreakEvenMath
     /// <summary>Switched on with a start above 0 that is at or past the TP.</summary>
     public static bool PastTp(bool? on, decimal? start, decimal? tpPct) => on == true && start is > 0m && tpPct is > 0m && start >= tpPct;
 
+    /// <summary>What is wrong with a side's break-even start, checked before a save: <see cref="FxsBreakEvenFault.StartOutOfRange"/>
+    /// when it is below 0 or at or above 100 % of price (an unset start fits), else <see cref="FxsBreakEvenFault.StartPastTp"/> when
+    /// it is at or past the TP (<see cref="PastTp"/>: switched on, a start above 0 and a TP), else
+    /// <see cref="FxsBreakEvenFault.None"/>. A switch that is off, or a start of 0, is never past the TP.</summary>
+    public static FxsBreakEvenFault StartFault(bool? on, decimal? start, decimal? tpPct) =>
+        start is < 0m or >= 100m ? FxsBreakEvenFault.StartOutOfRange
+            : PastTp(on, start, tpPct) ? FxsBreakEvenFault.StartPastTp : FxsBreakEvenFault.None;
+
     /// <summary>The price at which break-even arms for a set, or 0 when it cannot: <paramref name="startPct"/> % of price beyond the
     /// average, or with a start of 0 one SL distance beyond it (<paramref name="slPrice"/>, the trade's own SL; 0 = none).</summary>
     public static decimal Trigger(bool buy, decimal average, decimal startPct, decimal slPrice = 0m)
@@ -79,4 +87,15 @@ public static class FxsBreakEvenMath
     }
 
     private static decimal Positive(decimal? value) => value is > 0m ? value.Value : 0m;
+}
+
+/// <summary>What is wrong with a side's break-even start (<see cref="FxsBreakEvenMath.StartFault"/>).</summary>
+public enum FxsBreakEvenFault
+{
+    /// <summary>The start fits.</summary>
+    None,
+    /// <summary>The start is below 0 or at or above 100 % of price.</summary>
+    StartOutOfRange,
+    /// <summary>Switched on, the start is at or past the TP.</summary>
+    StartPastTp
 }

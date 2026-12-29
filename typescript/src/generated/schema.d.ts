@@ -6,6 +6,59 @@ import type { AMode, TMode, TRDSRC, FxsStatus, FxsCloseReason } from "../trading
  */
 
 export interface paths {
+    "/v1/fxs/accounts/{acno}/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account settings
+         * @description The account's trading record: its trading settings (ACCSTG), its symbol template (SYMSTG: the settings each new
+         *                 symbol starts with, each with its BUY and SELL side), its mode and its money. It exists from the moment the account is
+         *                 added; until the account's first sync, its live data is empty.
+         */
+        get: operations["AccountFxs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update account settings
+         * @description Change the account's settings as the member's screens do, its three signal sets included; every change is
+         *                 written to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or
+         *                 SigHot) or Values gives its Trading PIN in TrPin, as the member's PlexTrader settings do; an API key does not.
+         */
+        patch: operations["AccountSettings"];
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/symbols": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Account symbols
+         * @description The broker's symbols for this account and which are enabled.
+         */
+        get: operations["AccountSymbols"];
+        /**
+         * Update account symbols
+         * @description Add and/or remove symbols from the account's enabled list (at most 64, using broker names). The server
+         *                 applies the changes to its current list, so a stale picker cannot replace a concurrent change. Needs Trade permission.
+         */
+        put: operations["AccountSymbolsEdit"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fxs/accounts": {
         parameters: {
             query?: never;
@@ -13,11 +66,15 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail. */
+        /**
+         * Account list
+         * @description Lean account rows: balances, state, counts, modes and sharing. Read one account for runtime detail.
+         */
         get: operations["AccountList"];
         put?: never;
         /**
-         * Add a hosted account for the key's owner. It waits for approval and a hosted instance, as on the member screens.
+         * Add hosted account
+         * @description Add a hosted account for the key's owner. It waits for approval and a hosted instance, as on the member screens.
          *                 Send an Idempotency-Key: a retry with the same key returns the account the first call made or reconnected. ExternalRef is your own id
          *                 for the account. Needs the Trade permission.
          */
@@ -35,7 +92,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Accessible account identities for pickers and scope counts, without trading state or catalogues. */
+        /**
+         * Account identities
+         * @description Accessible account identities for pickers and scope counts, without trading state or catalogues.
+         */
         get: operations["AccountIdentityList"];
         put?: never;
         post?: never;
@@ -52,7 +112,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Overview account summaries and the ten newest projected orders in the selected environment. */
+        /**
+         * Account overview
+         * @description Overview account summaries and the ten newest projected orders in the selected environment.
+         */
         get: operations["AccountOverview"];
         put?: never;
         post?: never;
@@ -72,7 +135,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start your one free demo: a quick test of the API on one broker account, on any server. On a server that is
+         * Start free demo
+         * @description Start your one free demo: a quick test of the API on one broker account, on any server. On a server that is
          *                 not a known demo server, send RiskAccepted true (use a demo account: on a real account the risk is yours). The demo ends
          *                 five minutes after its first trade opened through the API, or at its time limit; any trade still open stays at the broker.
          *                 One demo per member, ever.
@@ -91,7 +155,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Places available for a demo terminal on the selected platform. */
+        /**
+         * Demo availability
+         * @description Places available for a demo terminal on the selected platform.
+         */
         get: operations["DemoAvailability"];
         put?: never;
         post?: never;
@@ -108,12 +175,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One account: terminal status, balance, equity, margin, open trades, pending orders and recent orders. */
+        /**
+         * Account detail
+         * @description One account: terminal status, balance, equity, margin, open trades, pending orders and recent orders.
+         */
         get: operations["AccountView"];
         put?: never;
         post?: never;
         /**
-         * Remove this account: stop and delete its terminal, forget its broker password and free its seat.
+         * Remove hosted account
+         * @description Remove this account: stop and delete its terminal, forget its broker password and free its seat.
          *                 If it never had an order or trade history, its account, pairs and settings are erased; adding the login later starts fresh.
          *                 If it traded, it is hidden from member lists and its settings and history are kept; adding the same login at the same broker restores it.
          *                 Sharing ends in both cases. An account waiting for approval can be removed too.
@@ -136,7 +207,8 @@ export interface paths {
         };
         get?: never;
         /**
-         * Set your own id for the account (for example your portfolio number); an empty value clears it. Works before the
+         * Account reference
+         * @description Set your own id for the account (for example your portfolio number); an empty value clears it. Works before the
          *                 account is added. It comes back on the account and on every change-feed row. Needs the Trade permission.
          */
         put: operations["AccountExternalRef"];
@@ -156,7 +228,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Join the caller's account waitlist. A caller can have one active place per waitlist kind. */
+        /**
+         * Join account waitlist
+         * @description Join the caller's account waitlist. A caller can have one active place per waitlist kind.
+         */
         post: operations["WaitlistJoin"];
         delete?: never;
         options?: never;
@@ -171,7 +246,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Searches broker servers available when adding a hosted account. */
+        /**
+         * Broker search
+         * @description Searches broker servers available when adding a hosted account.
+         */
         get: operations["Brokers"];
         put?: never;
         post?: never;
@@ -189,7 +267,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * What changed on the key owner's accounts, oldest first: Account (each sync and each settings change),
+         * Change feed
+         * @description What changed on the key owner's accounts, oldest first: Account (each sync and each settings change),
          *                 Terminal, Pair, Order (queued, picked up, filled, refused, a HYBRID proposal and its answer) and History (settled, and
          *                 close details arriving later). Each row names the record and its ids; re-read it when you need all of it. Start without
          *                 a cursor: that returns no rows and a cursor at "now", so read the accounts once, then follow the feed. Keep the
@@ -205,51 +284,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/v1/webhook": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * This key's webhook, if one is set (the secret is never shown again). API key only: a webhook belongs to a key,
-         *                 so a member session cannot call it.
-         */
-        get: operations["WebhookView"];
-        /**
-         * Set this key's webhook: an HTTPS address on port 443 that resolves to public addresses only. TradePlex then POSTs
-         *                 the change feed to it (event "changes": Changes, Cursor, More), at least once and oldest first, retrying with back-off
-         *                 and stopping after 20 failures in a row; a retry may repeat rows, and each row is safe to apply twice. Each POST carries X-FinCopy-Timestamp (Unix seconds) and X-FinCopy-Signature:
-         *                 "sha256=" + lowercase hex of HMAC-SHA256(secret, timestamp + "." + raw body). The secret is in this reply only. Setting
-         *                 the webhook again makes a new secret and restarts it from now. API key only, with the Trade permission.
-         */
-        put: operations["WebhookSet"];
-        post?: never;
-        /** Remove this key's webhook. API key only, with the Trade permission. */
-        delete: operations["WebhookVoid"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/webhook/ping": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Send a signed test POST (event "ping") to this key's webhook. API key only, with the Trade permission. */
-        post: operations["WebhookPing"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/fxs/stream": {
         parameters: {
             query?: never;
@@ -258,10 +292,31 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * A server-sent event stream of changes on the caller's accounts. Each caller holds up to eight streams; a ninth
+         * Account event stream
+         * @description A server-sent event stream of changes on the caller's accounts. Each caller holds up to eight streams; a ninth
          *                 closes the oldest.
          */
         get: operations["Stream"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/quotes/{symbol}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Symbol quote
+         * @description One symbol's specification and latest quote.
+         */
+        get: operations["AccountQuote"];
         put?: never;
         post?: never;
         delete?: never;
@@ -277,7 +332,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Settled orders (closed, cancelled, expired, refused), newest first. */
+        /**
+         * Account order history
+         * @description Settled orders (closed, cancelled, expired, refused), newest first.
+         */
         get: operations["AccountOrderHistory"];
         put?: never;
         post?: never;
@@ -294,7 +352,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One settled order. */
+        /**
+         * Settled order detail
+         * @description One settled order.
+         */
         get: operations["AccountOrderHistoryView"];
         put?: never;
         post?: never;
@@ -311,7 +372,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Live orders: queued, sent to the terminal, open trades and pending orders. */
+        /**
+         * Account open orders
+         * @description Live orders: queued, sent to the terminal, open trades and pending orders.
+         */
         get: operations["AccountOrders"];
         put?: never;
         post?: never;
@@ -328,7 +392,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One order: the live order, or, once it has settled, its history row (a DtoFxsOrdh). */
+        /**
+         * Open order detail
+         * @description One order: the live order, or, once it has settled, its history row (a DtoFxsOrdh).
+         */
         get: operations["AccountOrder"];
         put?: never;
         post?: never;
@@ -345,7 +412,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists open orders across the caller's accounts. */
+        /**
+         * All open orders
+         * @description Lists open orders across the caller's accounts.
+         */
         get: operations["Orders"];
         put?: never;
         post?: never;
@@ -362,7 +432,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists settled orders across the caller's accounts. */
+        /**
+         * All settled orders
+         * @description Lists settled orders across the caller's accounts.
+         */
         get: operations["History"];
         put?: never;
         post?: never;
@@ -379,7 +452,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them. */
+        /**
+         * Account pairs
+         * @description The account's full pairs, including BUY and SELL books, settings, values, behaviour and list facts. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.
+         */
         get: operations["AccountPairs"];
         put?: never;
         post?: never;
@@ -396,7 +472,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** One symbol (pair) of the account. */
+        /**
+         * Pair detail
+         * @description One symbol (pair) of the account.
+         */
         get: operations["AccountPair"];
         put?: never;
         post?: never;
@@ -404,7 +483,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Change one symbol's settings as the member's screens do: SymbolSettings (the symbol's settings, SYMSTG, each
+         * Pair settings
+         * @description Change one symbol's settings as the member's screens do: SymbolSettings (the symbol's settings, SYMSTG, each
          *                 with its BUY and SELL side), the DCA gates and ExternalRef. Needs the Trade permission.
          */
         patch: operations["AccountPairSettings"];
@@ -417,6 +497,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * Pair instrument suggestions
+         * @description Find instrument matches for a symbol on the selected account.
+         */
         get: operations["PairInstrumentSuggestions"];
         put?: never;
         post?: never;
@@ -434,6 +518,10 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
+        /**
+         * Confirm pair instrument
+         * @description Confirm the instrument linked to a symbol on the selected account. Needs the Trade permission.
+         */
         put: operations["PairInstrumentConfirm"];
         post?: never;
         delete?: never;
@@ -449,7 +537,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them. */
+        /**
+         * All account pairs
+         * @description Lists the full pairs across the caller's accounts, including settings, values and behaviour. Only PairLog, AIMisc and AIMeta arrays are omitted; pair detail retains them.
+         */
         get: operations["Pairs"];
         put?: never;
         post?: never;
@@ -515,7 +606,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The account's performance by day between two dates (UTC). */
+        /**
+         * Account daily performance
+         * @description The account's performance by day between two dates (UTC).
+         */
         get: operations["AccountPerformance"];
         put?: never;
         post?: never;
@@ -532,7 +626,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The selected account's recent performance window. */
+        /**
+         * Account performance window
+         * @description The selected account's recent performance window.
+         */
         get: operations["AccountPerformanceWindow"];
         put?: never;
         post?: never;
@@ -549,7 +646,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The selected account's performance bars. */
+        /**
+         * Account performance bars
+         * @description The selected account's performance bars.
+         */
         get: operations["AccountPerformanceBars"];
         put?: never;
         post?: never;
@@ -566,7 +666,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The account's latest activity as the member screens show it (fills, closes, refusals, terminal events). */
+        /**
+         * Account activity
+         * @description The account's latest activity as the member screens show it (fills, closes, refusals, terminal events).
+         */
         get: operations["AccountActivity"];
         put?: never;
         post?: never;
@@ -583,7 +686,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists activity across the caller's accounts, newest first. */
+        /**
+         * All account activity
+         * @description Lists activity across the caller's accounts, newest first.
+         */
         get: operations["Activity"];
         put?: never;
         post?: never;
@@ -601,7 +707,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The last 30 days by currency book (real and demo apart) across the caller's accounts: equity, today's
+         * Performance window
+         * @description The last 30 days by currency book (real and demo apart) across the caller's accounts: equity, today's
          *                 change, realised profit, 7- and 30-day growth, and each account's share. `acno` narrows it to one account;
          *                 `demo` to demo (true) or real (false) accounts.
          */
@@ -622,7 +729,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Daily performance bars across the caller's accounts, per account and per currency book, between two
+         * Performance bars
+         * @description Daily performance bars across the caller's accounts, per account and per currency book, between two
          *                 dates (UTC). `acno` narrows it to one account; `demo` to demo (true) or real (false) accounts.
          */
         get: operations["PerformanceBars"];
@@ -642,7 +750,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * PlexAdvisor's Review step for this account: what the next ask would send (its sections, their sizes and the
+         * Preview advisor ask
+         * @description PlexAdvisor's Review step for this account: what the next ask would send (its sections, their sizes and the
          *                 exact text) and what it would cost. Kind is ON_DEMAND (Ask now, also when empty) or PLAN (Let AI choose); Syms are the
          *                 pairs to send (empty: the scheduled selection). Nothing is sent or charged; TradePlex pays for the preview's market
          *                 research. The preview expires in fifteen minutes. On every paid plan. Depth is STANDARD or DEEP (Max and Ultra plans
@@ -665,13 +774,15 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The account's PlexAdvisor asks, newest first, with their answers, decisions and charges (without the text
+         * Advisor ask history
+         * @description The account's PlexAdvisor asks, newest first, with their answers, decisions and charges (without the text
          *                 sent).
          */
         get: operations["FadvAskList"];
         put?: never;
         /**
-         * Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask
+         * Send advisor ask
+         * @description Send an ask, with a PreviewId from the preview or without one (priced now). It returns at once with the ask
          *                 QUEUED; read it again (or follow the change feed) for its answer, usually in two to six minutes. The day's first ask is
          *                 included; an extra ask is priced by its size and never charged more than its preview showed; a failed or cancelled ask
          *                 is refunded. ACNO must match the route. Trade key and Idempotency-Key required.
@@ -691,7 +802,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * One PlexAdvisor ask. With sent=true it also returns the exact text it sent and that text's readable context. An
+         * Advisor ask detail
+         * @description One PlexAdvisor ask. With sent=true it also returns the exact text it sent and that text's readable context. An
          *                 id from any other account is not found.
          */
         get: operations["FadvAskView"];
@@ -701,7 +813,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses
+         * Decide advisor changes
+         * @description Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses
          *                 the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the
          *                 route. Trade key and Idempotency-Key required.
          */
@@ -718,7 +831,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Undo the last applied PlexAdvisor answer: what it changed goes back. ACNO must match the route. Trade key and
+         * Undo advisor changes
+         * @description Undo the last applied PlexAdvisor answer: what it changed goes back. ACNO must match the route. Trade key and
          *                 Idempotency-Key required.
          */
         post: operations["FadvAskRset"];
@@ -736,12 +850,14 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The account's PlexAdvisor state: its settings, what its plan allows, the credits and today's asks, the pairs an
+         * Advisor settings
+         * @description The account's PlexAdvisor state: its settings, what its plan allows, the credits and today's asks, the pairs an
          *                 ask can send, the running ask and the newest answer.
          */
         get: operations["FadvStgView"];
         /**
-         * Save the account's PlexAdvisor settings: on or off, the advice time (UTC), the advice mode (REVIEW: advice waits
+         * Update advisor settings
+         * @description Save the account's PlexAdvisor settings: on or off, the advice time (UTC), the advice mode (REVIEW: advice waits
          *                 for your Accept; AUTOPROTECT: protective actions apply by themselves), the review depth, the pairs left out of scheduled
          *                 asks, the every-4-hours and paid re-asks, and the email and TradePlex bot notices. ACNO must match the route. Trade key and
          *                 Idempotency-Key required; only the account owner's key may save.
@@ -762,7 +878,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Read the account's PlexTrader and PlexAdvisor settings and state: the advice time, the advice mode, the paid
+         * PlexTrader overview
+         * @description Read the account's PlexTrader and PlexAdvisor settings and state: the advice time, the advice mode, the paid
          *                 switches, today's asks, the included review, the PlexAdvisor balance, the latest advice, the posture and the hourly records.
          *                 The balance and every PlexAdvisor charge belong to TradePlex; no second wallet or advisor is used.
          */
@@ -785,7 +902,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Switch PlexTrader on the account: OFF, WATCH (it records what it would do and sends nothing) or ON. Watch and On
+         * PlexTrader state
+         * @description Switch PlexTrader on the account: OFF, WATCH (it records what it would do and sends nothing) or ON. Watch and On
          *                 need PlexTrader's trade modes granted to the account, an account PlexTrader may run on, and its breaker not tripped; On also
          *                 needs a plan that includes PlexTrader. The switch moves each PlexTrader pair's DCA mode with it: Off and Watch put back the mode
          *                 it had before, On sets the strategy's again. ACNO must match the route. Trade key and Idempotency-Key required.
@@ -807,7 +925,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Retune the account from its strategy, as the Retune button does: PlexTrader's values on the account and its
+         * Retune PlexTrader
+         * @description Retune the account from its strategy, as the Retune button does: PlexTrader's values on the account and its
          *                 pairs go back to the strategy's. Refused when the account follows no strategy. ACNO must match the route. Trade key and
          *                 Idempotency-Key required.
          */
@@ -828,7 +947,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Save the account's PlexTrader settings, as the member's PlexTrader page does; each field is described on the
+         * PlexTrader settings
+         * @description Save the account's PlexTrader settings, as the member's PlexTrader page does; each field is described on the
          *                 request. An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
          */
         post: operations["FtrdSettings"];
@@ -848,7 +968,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Set one pair's PlexTrader mode: OFF, WATCH, EXITS (it manages the pair's exits only) or FULL (it also opens
+         * PlexTrader pair mode
+         * @description Set one pair's PlexTrader mode: OFF, WATCH, EXITS (it manages the pair's exits only) or FULL (it also opens
          *                 trades). An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
          */
         post: operations["FtrdPairMode"];
@@ -868,7 +989,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Save one pair's rules: its own settings for each side and its entry rules, checked as the pair's settings are.
+         * PlexTrader pair rules
+         * @description Save one pair's rules: its own settings for each side and its entry rules, checked as the pair's settings are.
          *                 An API key needs no Trading PIN. ACNO must match the route. Trade key and Idempotency-Key required.
          */
         post: operations["FtrdPairRules"];
@@ -885,7 +1007,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** The account's pairs with their PlexTrader mode, and its open tickets with who manages each one's exits. */
+        /**
+         * PlexTrader tickets
+         * @description The account's pairs with their PlexTrader mode, and its open tickets with who manages each one's exits.
+         */
         get: operations["FtrdTickets"];
         put?: never;
         post?: never;
@@ -903,7 +1028,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The account's AI requests (asks) in PlexTrader's history, newest first, at most 200, each with its answer, outcome
+         * PlexTrader advice
+         * @description The account's AI requests (asks) in PlexTrader's history, newest first, at most 200, each with its answer, outcome
          *                 and credits.
          */
         get: operations["FtrdAdvice"];
@@ -923,74 +1049,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * PlexTrader's latest decisions on the account, newest first, at most 300, each with the rule checks behind it. Only
+         * PlexTrader decisions
+         * @description PlexTrader's latest decisions on the account, newest first, at most 300, each with the rule checks behind it. Only
          *                 an account granted PlexTrader has them.
          */
         get: operations["FtrdDecisions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/settings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * The account's trading record: its trading settings (ACCSTG), its symbol template (SYMSTG: the settings each new
-         *                 symbol starts with, each with its BUY and SELL side), its mode and its money. It exists from the moment the account is
-         *                 added; until the account's first sync, its live data is empty.
-         */
-        get: operations["AccountFxs"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /**
-         * Change the account's settings as the member's screens do, its three signal sets included; every change is
-         *                 written to the account log. Needs the Trade permission. A member session that sends a signal set (SigCold, SigWarm or
-         *                 SigHot) or Values gives its Trading PIN in TrPin, as the member's PlexTrader settings do; an API key does not.
-         */
-        patch: operations["AccountSettings"];
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/symbols": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** The broker's symbols for this account and which are enabled. */
-        get: operations["AccountSymbols"];
-        /**
-         * Add and/or remove symbols from the account's enabled list (at most 64, using broker names). The server
-         *                 applies the changes to its current list, so a stale picker cannot replace a concurrent change. Needs Trade permission.
-         */
-        put: operations["AccountSymbolsEdit"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/fxs/accounts/{acno}/quotes/{symbol}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** One symbol's specification and latest quote. */
-        get: operations["AccountQuote"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1006,7 +1069,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Reads the signals shown for the enabled symbols across the caller's accounts. */
+        /**
+         * Account signals
+         * @description Reads the signals shown for the enabled symbols across the caller's accounts.
+         */
         get: operations["Signals"];
         put?: never;
         post?: never;
@@ -1023,7 +1089,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists warning and error activity across the caller's accounts. */
+        /**
+         * Account alerts
+         * @description Lists warning and error activity across the caller's accounts.
+         */
         get: operations["Alerts"];
         put?: never;
         post?: never;
@@ -1043,7 +1112,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * What applying a strategy to this account would change, per symbol, without changing anything. The strategy is
+         * Preview account strategy
+         * @description What applying a strategy to this account would change, per symbol, without changing anything. The strategy is
          *                 one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's
          *                 PlexTrader settings never travel through this API. Needs the Trade permission on the account.
          */
@@ -1064,7 +1134,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the
+         * Apply account strategy
+         * @description Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the
          *                 strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was
          *                 held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the
          *                 account's PlexTrader routes. Needs the Trade permission on the account.
@@ -1083,10 +1154,16 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Lists the strategies the caller can apply: its own and TradePlex's presets. */
+        /**
+         * Strategy list
+         * @description Lists the strategies the caller can apply: its own and TradePlex's presets.
+         */
         get: operations["Strategies"];
         put?: never;
-        /** Creates one of the caller's own strategies. Needs the Trade permission. */
+        /**
+         * Create strategy
+         * @description Creates one of the caller's own strategies. Needs the Trade permission.
+         */
         post: operations["StrategyMake"];
         delete?: never;
         options?: never;
@@ -1101,16 +1178,23 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Reads one strategy by its strategy number. */
+        /**
+         * Strategy detail
+         * @description Reads one strategy by its strategy number.
+         */
         get: operations["Strategy"];
         put?: never;
         post?: never;
-        /** Deletes one of the caller's own strategies. TradePlex's presets cannot be deleted. Needs the Trade permission. */
+        /**
+         * Delete strategy
+         * @description Deletes one of the caller's own strategies. TradePlex's presets cannot be deleted. Needs the Trade permission.
+         */
         delete: operations["StrategyVoid"];
         options?: never;
         head?: never;
         /**
-         * Changes one of the caller's own strategies; omitted fields keep their values. TradePlex's presets cannot be
+         * Update strategy
+         * @description Changes one of the caller's own strategies; omitted fields keep their values. TradePlex's presets cannot be
          *                 changed. Needs the Trade permission.
          */
         patch: operations["StrategyPatch"];
@@ -1125,7 +1209,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Save the broker password you changed at the broker. */
+        /**
+         * Update broker password
+         * @description Save the broker password you changed at the broker.
+         */
         post: operations["AccountPassword"];
         delete?: never;
         options?: never;
@@ -1140,7 +1227,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Recent terminal operations for this account. */
+        /**
+         * Account terminal operations
+         * @description Recent terminal operations for this account.
+         */
         get: operations["AccountOperations"];
         put?: never;
         post?: never;
@@ -1160,7 +1250,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Start the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.
+         * Start account terminal
+         * @description Start the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.
          *                 Returns the operation id.
          */
         post: operations["AccountStart"];
@@ -1180,7 +1271,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Stop the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.
+         * Stop account terminal
+         * @description Stop the account's hosted terminal. The Idempotency-Key header is required. Needs the Trade permission.
          *                 Returns the operation id.
          */
         post: operations["AccountStop"];
@@ -1200,7 +1292,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Restart the account's hosted terminal (a terminal never set up is started). The Idempotency-Key header is
+         * Restart account terminal
+         * @description Restart the account's hosted terminal (a terminal never set up is started). The Idempotency-Key header is
          *                 required. Needs the Trade permission. Returns the operation id.
          */
         post: operations["AccountRestart"];
@@ -1218,7 +1311,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * The newest terminal operations (start, stop, restart, set-up, removal) across the caller's accounts, newest
+         * All terminal operations
+         * @description The newest terminal operations (start, stop, restart, set-up, removal) across the caller's accounts, newest
          *                 first.
          */
         get: operations["Operations"];
@@ -1240,7 +1334,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Adopt open trades: every open market trade on the account that was opened outside TradePlex becomes TradePlex's own, keeping
+         * Adopt open trades
+         * @description Adopt open trades: every open market trade on the account that was opened outside TradePlex becomes TradePlex's own, keeping
          *                 its ticket, lot, price and open time. TradePlex enables each trade's pair within the plan's pair limit (oldest trade first); a pair
          *                 that does not fit is refused whole and listed with its tickets. The broker TP and SL a trade holds are kept until its side gets
          *                 a DCA order or the symbol's TP or SL settings change. Send Preview true to see what would happen without writing anything. Send an
@@ -1260,7 +1355,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Ask-First DCA proposals waiting for an answer. */
+        /**
+         * Account DCA proposals
+         * @description Ask-First DCA proposals waiting for an answer.
+         */
         get: operations["AccountDcaQueue"];
         put?: never;
         post?: never;
@@ -1279,7 +1377,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Accept or reject an Ask-First DCA proposal. Needs the Trade permission. */
+        /**
+         * Answer DCA proposal
+         * @description Accept or reject an Ask-First DCA proposal. Needs the Trade permission.
+         */
         post: operations["AccountDcaAnswer"];
         delete?: never;
         options?: never;
@@ -1297,7 +1398,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * The facts a trade ticket needs for one symbol: price, lot limits, the side's books and settings. For a signed-in
+         * Trade preview
+         * @description The facts a trade ticket needs for one symbol: price, lot limits, the side's books and settings. For a signed-in
          *                 member session it also says whether the member's trading PIN must be entered (a key never needs one).
          */
         post: operations["AccountTradePreInfo"];
@@ -1317,7 +1419,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Make one FXS action (NEW, AVL, AVG, CLO, CLA, CLG, STP, CSL) on one side. The Idempotency-Key header is
+         * Place trade instruction
+         * @description Make one FXS action (NEW, AVL, AVG, CLO, CLA, CLG, STP, CSL) on one side. The Idempotency-Key header is
          *                 required. Needs the Trade permission. A trade an API key opens (NEW, AVL, AVG) costs one API credit, charged as it is
          *                 queued and returned if the terminal never takes it; with too few API credits it is refused and nothing is sent. Closes,
          *                 TP / SL edits and settings are free. A signed-in member's own trades are free, at most a set number a minute and a day
@@ -1340,7 +1443,8 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Open a BUY and a SELL on one symbol together. The Idempotency-Key header is required. Needs the Trade permission.
+         * Open hedge orders
+         * @description Open a BUY and a SELL on one symbol together. The Idempotency-Key header is required. Needs the Trade permission.
          *                 Through an API key the two trades cost one API credit each, both paid before either is sent.
          */
         post: operations["AccountTradeHedgeMake"];
@@ -1359,7 +1463,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Change an order's TP field, SL field, expiry, or a pending order's price. Needs the Trade permission. */
+        /**
+         * Modify order exits
+         * @description Change an order's TP field, SL field, expiry, or a pending order's price. Needs the Trade permission.
+         */
         post: operations["AccountTradeModify"];
         delete?: never;
         options?: never;
@@ -1376,7 +1483,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Cancel an order that has not yet been delivered to the terminal. Needs the Trade permission. */
+        /**
+         * Cancel waiting order
+         * @description Cancel an order that has not yet been delivered to the terminal. Needs the Trade permission.
+         */
         post: operations["AccountTradeCancelWaiting"];
         delete?: never;
         options?: never;
@@ -1392,12 +1502,66 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Ask-First DCA proposals waiting for an answer, across the caller's accounts, newest first. For a signed-in member
+         * All DCA proposals
+         * @description Ask-First DCA proposals waiting for an answer, across the caller's accounts, newest first. For a signed-in member
          *                 session each row says whether the member's trading PIN must be entered to answer it.
          */
         get: operations["Dca"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Webhook settings
+         * @description This key's webhook, if one is set (the secret is never shown again). API key only: a webhook belongs to a key,
+         *                 so a member session cannot call it.
+         */
+        get: operations["WebhookView"];
+        /**
+         * Update webhook
+         * @description Set this key's webhook: an HTTPS address on port 443 that resolves to public addresses only. TradePlex then POSTs
+         *                 the change feed to it (event "changes": Changes, Cursor, More), at least once and oldest first, retrying with back-off
+         *                 and stopping after 20 failures in a row; a retry may repeat rows, and each row is safe to apply twice. Each POST carries X-FinCopy-Timestamp (Unix seconds) and X-FinCopy-Signature:
+         *                 "sha256=" + lowercase hex of HMAC-SHA256(secret, timestamp + "." + raw body). The secret is in this reply only. Setting
+         *                 the webhook again makes a new secret and restarts it from now. API key only, with the Trade permission.
+         */
+        put: operations["WebhookSet"];
+        post?: never;
+        /**
+         * Remove webhook
+         * @description Remove this key's webhook. API key only, with the Trade permission.
+         */
+        delete: operations["WebhookVoid"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/webhook/ping": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test webhook
+         * @description Send a signed test POST (event "ping") to this key's webhook. API key only, with the Trade permission.
+         */
+        post: operations["WebhookPing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1573,6 +1737,14 @@ export interface components {
          *                 priced now. Returns at once with the ask (QUEUED); the runner answers it.
          */
         CmdFadvAskMake: {
+            /** Format: double */
+            RsLo?: number | null;
+            /** Format: double */
+            RsHi?: number | null;
+            BALLOWED?: components["schemas"]["AMode"][] | null;
+            SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             /** @description Sent from New bot's Let AI choose; PLAN only, at a chosen RS level on account or broker symbols. */
             NewBot?: boolean;
             /** @description Apply the answer automatically after all accept checks pass. */
@@ -1640,32 +1812,45 @@ export interface components {
             ResetDrawdown?: boolean;
             /** Format: int64 */
             ACNO?: number;
+            /**
+             * @description The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below keeps the account's
+             *                 value when a save leaves it out (null), so a save may send only what it changes.
+             */
             TradingHours?: string | null;
+            /**
+             * Format: double
+             * @description The longest a trade may stay open, in hours; 0 is off, null leaves it.
+             */
+            MaximumHoldHours?: number | null;
+            /**
+             * Format: double
+             * @description The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the drawdown lines (DdFirmPct,
+             *                 DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+             */
+            DayFirmPct?: number | null;
             /** Format: double */
-            MaximumHoldHours?: number;
+            DayClosePct?: number | null;
             /** Format: double */
-            DayFirmPct?: number;
+            DdFirmPct?: number | null;
             /** Format: double */
-            DayClosePct?: number;
-            /** Format: double */
-            DdFirmPct?: number;
-            /** Format: double */
-            DdClosePct?: number;
+            DdClosePct?: number | null;
             DdMeasure?: string | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it.
+             */
             CurrencyNetTrades?: number | null;
             /**
              * Format: double
              * @description The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
-             *                 broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
-             *                 leaves one empty turns it off.
+             *                 broker's day (week); 0 turns one off, null leaves it.
              */
             DayTargetPct?: number | null;
             /** Format: double */
             WeekTargetPct?: number | null;
             /**
              * Format: int32
-             * @description The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
+             * @description The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it.
              */
             MaxOpenPairs?: number | null;
             /**
@@ -1675,7 +1860,7 @@ export interface components {
             DcaOff?: boolean | null;
             /**
              * Format: double
-             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
+             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it off, null leaves it.
              */
             DAYSL?: number | null;
             /** Format: double */
@@ -1697,6 +1882,12 @@ export interface components {
              * @description Minutes between two DCA orders on one side, DCA requests included; null leaves it.
              */
             DCACooloffMins?: number | null;
+            /**
+             * @description The methods PlexAdvisor may choose per side (BFADVALLOWED for BUY, SFADVALLOWED for SELL), within the side's allowed
+             *                 methods (BALLOWED / SALLOWED); null leaves them.
+             */
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             /**
              * @description The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
              *                 symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
@@ -2367,6 +2558,8 @@ export interface components {
             STRAIL?: boolean | null;
             BALLOWED?: components["schemas"]["AMode"][] | null;
             SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             BPENDING?: components["schemas"]["AMode"];
             SPENDING?: components["schemas"]["AMode"];
             BWAITTURN?: boolean | null;
@@ -2456,6 +2649,14 @@ export interface components {
          *                 may see it. Send with its PreviewId within 15 minutes; the charge Send takes is this preview's, never more.
          */
         DtoFadvAskPreview: {
+            /** Format: double */
+            RsLo?: number | null;
+            /** Format: double */
+            RsHi?: number | null;
+            BALLOWED?: components["schemas"]["AMode"][] | null;
+            SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             Payload?: components["schemas"]["DtoFadvPairPayload"][] | null;
             /**
              * Format: int32
@@ -2760,6 +2961,10 @@ export interface components {
          *                 taken from it.
          */
         DtoFadvStg: {
+            /** Format: double */
+            RsBelow?: number | null;
+            /** Format: double */
+            RsAbove?: number | null;
             /** Format: int32 */
             UnreadDeepExpiries?: number;
             /** Format: date-time */
@@ -3630,6 +3835,14 @@ export interface components {
             TriggerSym?: string | null;
             /** Format: double */
             TargetRssLevel?: number | null;
+            /** Format: double */
+            RsLo?: number | null;
+            /** Format: double */
+            RsHi?: number | null;
+            BALLOWED?: components["schemas"]["AMode"][] | null;
+            SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             /**
              * Format: double
              * @description The member's own RS level before this plan was first accepted; null if it did not move the dial.
@@ -4883,6 +5096,8 @@ export interface components {
             STRAIL?: boolean | null;
             BALLOWED?: components["schemas"]["AMode"][] | null;
             SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             BPENDING?: components["schemas"]["AMode"];
             SPENDING?: components["schemas"]["AMode"];
             REBAL?: boolean | null;
@@ -4945,6 +5160,8 @@ export interface components {
             STRAIL?: boolean | null;
             BALLOWED?: components["schemas"]["AMode"][] | null;
             SALLOWED?: components["schemas"]["AMode"][] | null;
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             BPENDING?: components["schemas"]["AMode"];
             SPENDING?: components["schemas"]["AMode"];
             BWAITTURN?: boolean | null;
@@ -5827,6 +6044,9 @@ export interface components {
             Field?: string | null;
             Old?: string | null;
             New?: string | null;
+            /** @description Values written by the window endpoints, as invariant text. */
+            Lo?: string | null;
+            Hi?: string | null;
             /** @description SHARPEN or LOOSEN. */
             Direction?: string | null;
             Why?: string | null;
@@ -5871,6 +6091,13 @@ export interface components {
         FxsFadvSettings: {
             /** @description Member/staff switch enabling PlexAdvisor; the Fadv service reads it before creating advice. */
             Enabled?: boolean;
+            /**
+             * Format: double
+             * @description Window distances below and above RS n; null means 0.5.
+             */
+            RsBelow?: number | null;
+            /** Format: double */
+            RsAbove?: number | null;
             /** @description Member/staff-selected daily advice time in broker-local HH:mm; the scheduler reads it. */
             AdviceTime?: string | null;
             /**
@@ -6693,6 +6920,330 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    AccountFxs: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAcctResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountSettings: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "application/json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "text/json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "application/*+json": components["schemas"]["CmdApiFxsAcctPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAcctResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountSymbols: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsSymbolCatalogResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountSymbolsEdit: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFxsSymbolsEdit"];
+                "application/json": components["schemas"]["CmdFxsSymbolsEdit"];
+                "text/json": components["schemas"]["CmdFxsSymbolsEdit"];
+                "application/*+json": components["schemas"]["CmdFxsSymbolsEdit"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAccountStateResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
     AccountList: {
         parameters: {
             query?: {
@@ -7017,7 +7568,10 @@ export interface operations {
     DemoMake: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7335,7 +7889,10 @@ export interface operations {
     AccountExternalRef: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -7418,7 +7975,10 @@ export interface operations {
     WaitlistJoin: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -7651,318 +8211,6 @@ export interface operations {
             };
         };
     };
-    WebhookView: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoApiWebhookResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    WebhookSet: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdApiWebhookSet"];
-                "application/json": components["schemas"]["CmdApiWebhookSet"];
-                "text/json": components["schemas"]["CmdApiWebhookSet"];
-                "application/*+json": components["schemas"]["CmdApiWebhookSet"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoApiWebhookResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    WebhookVoid: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["BooleanResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    WebhookPing: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description Stable key for one write. Retrying the same request returns its original result. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoApiWebhookPingResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
     Stream: {
         parameters: {
             query?: never;
@@ -8036,6 +8284,83 @@ export interface operations {
                 };
                 content: {
                     "text/event-stream": components["schemas"]["ObjectResPonse"];
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    AccountQuote: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+                symbol: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsSymbolSpecResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
                     "application/json": components["schemas"]["ObjectResPonse"];
                 };
             };
@@ -8709,7 +9034,10 @@ export interface operations {
     AccountPairSettings: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
                 prno: number;
@@ -8870,7 +9198,10 @@ export interface operations {
     PairInstrumentConfirm: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -11208,401 +11539,6 @@ export interface operations {
             };
         };
     };
-    AccountFxs: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsAcctResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    AccountSettings: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdApiFxsAcctPatch"];
-                "application/json": components["schemas"]["CmdApiFxsAcctPatch"];
-                "text/json": components["schemas"]["CmdApiFxsAcctPatch"];
-                "application/*+json": components["schemas"]["CmdApiFxsAcctPatch"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsAcctResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    AccountSymbols: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsSymbolCatalogResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    AccountSymbolsEdit: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json-patch+json": components["schemas"]["CmdFxsSymbolsEdit"];
-                "application/json": components["schemas"]["CmdFxsSymbolsEdit"];
-                "text/json": components["schemas"]["CmdFxsSymbolsEdit"];
-                "application/*+json": components["schemas"]["CmdFxsSymbolsEdit"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsAccountStateResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
-    AccountQuote: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                acno: number;
-                symbol: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["DtoFxsSymbolSpecResPonse"];
-                };
-            };
-            /** @description Bad Request */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Unauthorized */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-            /** @description Too Many Requests */
-            429: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ObjectResPonse"];
-                };
-            };
-        };
-    };
     Signals: {
         parameters: {
             query?: never;
@@ -11763,7 +11699,10 @@ export interface operations {
     AccountStrategyPreview: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -11846,7 +11785,10 @@ export interface operations {
     AccountStrategyApply: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -12003,7 +11945,10 @@ export interface operations {
     StrategyMake: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -12160,7 +12105,10 @@ export interface operations {
     StrategyVoid: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 isno: number;
             };
@@ -12236,7 +12184,10 @@ export interface operations {
     StrategyPatch: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 isno: number;
             };
@@ -12319,7 +12270,10 @@ export interface operations {
     AccountPassword: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -12805,7 +12759,10 @@ export interface operations {
     AdoptOpenTrades: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -12964,7 +12921,10 @@ export interface operations {
     AccountDcaAnswer: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
                 oid: number;
@@ -13386,7 +13346,10 @@ export interface operations {
     AccountTradeCancelWaiting: {
         parameters: {
             query?: never;
-            header?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
             path: {
                 acno: number;
             };
@@ -13484,6 +13447,318 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFxsOrdrIReadOnlyListResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    WebhookView: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoApiWebhookResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    WebhookSet: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdApiWebhookSet"];
+                "application/json": components["schemas"]["CmdApiWebhookSet"];
+                "text/json": components["schemas"]["CmdApiWebhookSet"];
+                "application/*+json": components["schemas"]["CmdApiWebhookSet"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoApiWebhookResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    WebhookVoid: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BooleanResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    WebhookPing: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Stable key for one write. Retrying the same request returns its original result. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoApiWebhookPingResPonse"];
                 };
             };
             /** @description Bad Request */
