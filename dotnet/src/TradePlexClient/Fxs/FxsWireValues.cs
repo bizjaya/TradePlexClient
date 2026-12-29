@@ -1,6 +1,20 @@
 // The string values the sync carries. Names only: every const is the exact key or value on the wire.
 namespace TradePlex.Fxs.Wire;
 
+/// <summary>The terminal's account trade mode, as ACCTMODE. A contest account counts as demo.</summary>
+public static class AccountMode
+{
+    /// <summary><c>DEMO</c>: A demo account.</summary>
+    public const string Demo = "DEMO";
+    /// <summary><c>CONTEST</c>: A contest account (demo).</summary>
+    public const string Contest = "CONTEST";
+    /// <summary><c>REAL</c>: A real account.</summary>
+    public const string Real = "REAL";
+
+    /// <summary>Every value in this group, in order, for drift checks.</summary>
+    public static readonly IReadOnlyList<string> All = Array.AsReadOnly(new[] { Demo, Contest, Real });
+}
+
 /// <summary>The order verbs (FXACT), as the ACT value. Every verb names a side through OTY and DIR.</summary>
 public static class Verb
 {

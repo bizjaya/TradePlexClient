@@ -25,7 +25,7 @@ public sealed class FxsWireTests
         {
             "Route", "Header", "SyncRequest", "SyncReply", "Order", "Position", "Pair", "Quote", "AccountSettings", "SymbolSettings",
             "FinSide", "FinSettings", "NewsPlan", "NewsEvent", "Calendar", "CalendarEvent", "TickChunk", "Tick", "Verb", "OrderStatus",
-            "SignalState", "OrderType", "Direction", "OrderKind", "CloseReason", "CloseSource"
+            "SignalState", "OrderType", "Direction", "OrderKind", "CloseReason", "CloseSource", "AccountMode"
         };
         Assert.Equal(expected.OrderBy(x => x), Groups.Select(x => x.Name).OrderBy(x => x));
     }
