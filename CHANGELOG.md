@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.30.0 (2026-12-29)
+
+- .NET: five more FXS rules move into `TradePlex.Fxs` from TradePlex's server (TradePlex TP670 Q192), so TradePlex and
+  FinQuest read one copy. Facts and predicates only: where the server words a refusal, the package returns a bool or an
+  enum and the server keeps its sentence.
+  - `FxsSideChecks`, a side's settings checks in the server's order: `MissingTpOrTs` (STRA, and DYNM except at version 2,
+    need a TP and a TS above 0; `NeedsTpAndTs`), `TsWithoutTp` (a TS needs a TP; `HasTp`: FIXD's TP is its SL % times the
+    ratio) and `FixdIncomplete` (FIXD needs an SL above 0, a ratio above 0 and a risk above 0 and at most 100 %). The TS
+    limit between them stays `FxsExitUnitMath.Limit`.
+  - `FxsBreakEvenMath.StartFault` and the new `FxsBreakEvenFault` (None, StartOutOfRange, StartPastTp): break-even starts
+    from 0 to under 100 % of price, and before the TP when it is on (`PastTp`).
+  - `FxsAccountCurrency`: the cent currency `Cent` (`USC`) and `IsCent`.
+  - `FxsExitSets.KindOf` and the new `FxsSetKind` (Whole, Group, Trade): the set a method's exits measure, for every AMode
+    (WDCA, DYNM and BNDD the whole side, GDCA each group, every other method each trade, CONT included).
+  - `FxsExitPlacement` with the new `FxsExit` (TP, SL, TS), `FxsNotch` (Off, Virtual, Hard) and `FxsNotchConflict`: which
+    exit a settings key names (`ExitOf`), whether the SL, TP and TS sit at the broker (`HardSl`, `HardTp`, `HardTs`,
+    `StoredHard`, `Hard`), an exit's notch (`Notch`), why a notch cannot be chosen (`Conflict`), and what an order's SL field
+    holds (`SlField`: a hard SL and a hard TS both use it, with break-even's level where it is tighter; `Tighter`). A hard TP
+    is the order's TP field.
+  - Their .NET tests replay 11,231 results of the server code they were cut from (`FxsSideRuleCases.txt`).
+- CmdFtrdAutoSettings is refreshed from TradePlex's public OpenAPI export (FINC TP670 partial save): TradingHours,
+  MaximumHoldHours and the daily loss and drawdown lines (DayFirmPct, DayClosePct, DdFirmPct, DdClosePct) are nullable, so a
+  save may leave them out; the descriptions of CurrencyNetTrades, DayTargetPct, MaxOpenPairs and DAYSL say that 0 turns a
+  limit off and null leaves it; it adds BFADVALLOWED and SFADVALLOWED (the AModes PlexAdvisor may choose on each side). The
+  .NET, TypeScript and Python models are regenerated from it; the rest of the spec is unchanged.
+- Python: `__version__` (the User-Agent's version) is 0.30.0 again; it had stayed at 0.24.0 since that release.
+
 ## 0.29.0 (2026-12-29)
 
 - .NET: `TradePlex.Fxs` holds the FXS rule arithmetic, cut from TradePlex's server so it and FinQuest's share one copy:

@@ -1640,32 +1640,45 @@ export interface components {
             ResetDrawdown?: boolean;
             /** Format: int64 */
             ACNO?: number;
+            /**
+             * @description The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below keeps the account's
+             *                 value when a save leaves it out (null), so a save may send only what it changes.
+             */
             TradingHours?: string | null;
+            /**
+             * Format: double
+             * @description The longest a trade may stay open, in hours; 0 is off, null leaves it.
+             */
+            MaximumHoldHours?: number | null;
+            /**
+             * Format: double
+             * @description The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the drawdown lines (DdFirmPct,
+             *                 DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+             */
+            DayFirmPct?: number | null;
             /** Format: double */
-            MaximumHoldHours?: number;
+            DayClosePct?: number | null;
             /** Format: double */
-            DayFirmPct?: number;
+            DdFirmPct?: number | null;
             /** Format: double */
-            DayClosePct?: number;
-            /** Format: double */
-            DdFirmPct?: number;
-            /** Format: double */
-            DdClosePct?: number;
+            DdClosePct?: number | null;
             DdMeasure?: string | null;
-            /** Format: int32 */
+            /**
+             * Format: int32
+             * @description The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it.
+             */
             CurrencyNetTrades?: number | null;
             /**
              * Format: double
              * @description The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
-             *                 broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
-             *                 leaves one empty turns it off.
+             *                 broker's day (week); 0 turns one off, null leaves it.
              */
             DayTargetPct?: number | null;
             /** Format: double */
             WeekTargetPct?: number | null;
             /**
              * Format: int32
-             * @description The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
+             * @description The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it.
              */
             MaxOpenPairs?: number | null;
             /**
@@ -1675,7 +1688,7 @@ export interface components {
             DcaOff?: boolean | null;
             /**
              * Format: double
-             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
+             * @description The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it off, null leaves it.
              */
             DAYSL?: number | null;
             /** Format: double */
@@ -1701,6 +1714,8 @@ export interface components {
              * @description The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
              *                 symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
              */
+            BFADVALLOWED?: components["schemas"]["AMode"][] | null;
+            SFADVALLOWED?: components["schemas"]["AMode"][] | null;
             BALLOWED?: components["schemas"]["AMode"][] | null;
             SALLOWED?: components["schemas"]["AMode"][] | null;
             BAMODE?: components["schemas"]["AMode"];

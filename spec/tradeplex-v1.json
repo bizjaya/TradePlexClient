@@ -10617,27 +10617,35 @@
           },
           "TradingHours": {
             "type": "string",
+            "description": "The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below keeps the account's\n            value when a save leaves it out (null), so a save may send only what it changes.",
             "nullable": true
           },
           "MaximumHoldHours": {
             "type": "number",
-            "format": "double"
+            "description": "The longest a trade may stay open, in hours; 0 is off, null leaves it.",
+            "format": "double",
+            "nullable": true
           },
           "DayFirmPct": {
             "type": "number",
-            "format": "double"
+            "description": "The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the drawdown lines (DdFirmPct,\n            DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.",
+            "format": "double",
+            "nullable": true
           },
           "DayClosePct": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "nullable": true
           },
           "DdFirmPct": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "nullable": true
           },
           "DdClosePct": {
             "type": "number",
-            "format": "double"
+            "format": "double",
+            "nullable": true
           },
           "DdMeasure": {
             "type": "string",
@@ -10645,12 +10653,13 @@
           },
           "CurrencyNetTrades": {
             "type": "integer",
+            "description": "The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it.",
             "format": "int32",
             "nullable": true
           },
           "DayTargetPct": {
             "type": "number",
-            "description": "The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the\n            broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that\n            leaves one empty turns it off.",
+            "description": "The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the\n            broker's day (week); 0 turns one off, null leaves it.",
             "format": "double",
             "nullable": true
           },
@@ -10661,7 +10670,7 @@
           },
           "MaxOpenPairs": {
             "type": "integer",
-            "description": "The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.",
+            "description": "The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it.",
             "format": "int32",
             "nullable": true
           },
@@ -10672,7 +10681,7 @@
           },
           "DAYSL": {
             "type": "number",
-            "description": "The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.",
+            "description": "The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it off, null leaves it.",
             "format": "double",
             "nullable": true
           },
@@ -10710,12 +10719,26 @@
             "format": "int32",
             "nullable": true
           },
-          "BALLOWED": {
+          "BFADVALLOWED": {
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/AMode"
             },
             "description": "The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's\n            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.",
+            "nullable": true
+          },
+          "SFADVALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
+            "nullable": true
+          },
+          "BALLOWED": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AMode"
+            },
             "nullable": true
           },
           "SALLOWED": {

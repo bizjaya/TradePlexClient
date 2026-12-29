@@ -211,31 +211,39 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     ResetDrawdown: bool
     ACNO: int
     TradingHours: Optional[str]
-    MaximumHoldHours: float
-    DayFirmPct: float
-    DayClosePct: float
-    DdFirmPct: float
-    DdClosePct: float
+    """The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below
+    keeps the account's
+    value when a save leaves it out (null), so a save may send only what it changes.
+    """
+    MaximumHoldHours: Optional[float]
+    """The longest a trade may stay open, in hours; 0 is off, null leaves it."""
+    DayFirmPct: Optional[float]
+    """The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the
+    drawdown lines (DdFirmPct,
+    DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+    """
+    DayClosePct: Optional[float]
+    DdFirmPct: Optional[float]
+    DdClosePct: Optional[float]
     DdMeasure: Optional[str]
     CurrencyNetTrades: Optional[int]
+    """The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it."""
     DayTargetPct: Optional[float]
     """The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the
     start of the
-    broker's day (week); empty or 0 is off. They are account values, sent with every save as
-    CurrencyNetTrades is: a save that
-    leaves one empty turns it off.
+    broker's day (week); 0 turns one off, null leaves it.
     """
     WeekTargetPct: Optional[float]
     MaxOpenPairs: Optional[int]
-    """The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap."""
+    """The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it."""
     DcaOff: Optional[bool]
     """Admin only. Turn DCA off (true) or back on (false) on the account. When sent, it is saved alone
     (the rest of the
     command is not applied) and logged with who changed it. Null leaves it.
     """
     DAYSL: Optional[float]
-    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty
-    turns it off.
+    """The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it
+    off, null leaves it.
     """
     MAXDDFRC: Optional[float]
     SigWarm: "SigMins"
@@ -250,12 +258,14 @@ class CmdFtrdAutoSettings(TypedDict, total=False):
     SRISK: Optional[float]
     DCACooloffMins: Optional[int]
     """Minutes between two DCA orders on one side, DCA requests included; null leaves it."""
-    BALLOWED: Optional[List["AMode"]]
+    BFADVALLOWED: Optional[List["AMode"]]
     """The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY):
     set on the account's
     symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol
     settings). Null leaves them.
     """
+    SFADVALLOWED: Optional[List["AMode"]]
+    BALLOWED: Optional[List["AMode"]]
     SALLOWED: Optional[List["AMode"]]
     BAMODE: "AMode"
     SAMODE: "AMode"

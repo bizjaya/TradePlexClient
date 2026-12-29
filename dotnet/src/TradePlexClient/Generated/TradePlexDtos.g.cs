@@ -621,12 +621,23 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
         public long? ACNO { get; set; } = default!;
 
+        /// <summary>
+        /// The trading-hours window (ANY, ASIA, LONDON, NEW_YORK); null leaves it. Each account limit below keeps the account's
+        /// <br/>            value when a save leaves it out (null), so a save may send only what it changes.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("TradingHours")]
         public string? TradingHours { get; set; } = default!;
 
+        /// <summary>
+        /// The longest a trade may stay open, in hours; 0 is off, null leaves it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaximumHoldHours")]
         public double? MaximumHoldHours { get; set; } = default!;
 
+        /// <summary>
+        /// The daily loss lines (DayFirmPct, the firm's; DayClosePct, where everything closes) and the drawdown lines (DdFirmPct,
+        /// <br/>            DdClosePct) and how the drawdown is measured (DdMeasure, STATIC or TRAILING); null leaves each.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayFirmPct")]
         public double? DayFirmPct { get; set; } = default!;
 
@@ -642,13 +653,15 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("DdMeasure")]
         public string? DdMeasure { get; set; } = default!;
 
+        /// <summary>
+        /// The most net trades per currency (1 to 20); 0 turns the limit off, null leaves it.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("CurrencyNetTrades")]
         public int? CurrencyNetTrades { get; set; } = default!;
 
         /// <summary>
         /// The daily and weekly profit targets (DayTargetPct, WeekTargetPct), each a % of the equity at the start of the
-        /// <br/>            broker's day (week); empty or 0 is off. They are account values, sent with every save as CurrencyNetTrades is: a save that
-        /// <br/>            leaves one empty turns it off.
+        /// <br/>            broker's day (week); 0 turns one off, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DayTargetPct")]
         public double? DayTargetPct { get; set; } = default!;
@@ -657,7 +670,7 @@ namespace TradePlex
         public double? WeekTargetPct { get; set; } = default!;
 
         /// <summary>
-        /// The most pairs PlexTrader may hold trades on at once; empty or 0 is no cap.
+        /// The most pairs PlexTrader may hold trades on at once; 0 is no cap, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("MaxOpenPairs")]
         public int? MaxOpenPairs { get; set; } = default!;
@@ -670,7 +683,7 @@ namespace TradePlex
         public bool? DcaOff { get; set; } = default!;
 
         /// <summary>
-        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 or empty turns it off.
+        /// The account's daily loss, in % (DAYSL in the account's trading settings, ACCSTG); 0 turns it off, null leaves it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("DAYSL")]
         public double? DAYSL { get; set; } = default!;
@@ -712,6 +725,14 @@ namespace TradePlex
         /// The methods PlexTrader may choose per side (BALLOWED for BUY, SALLOWED for SELL; never COPY): set on the account's
         /// <br/>            symbol template and on every one of its pairs (SYMSTG.BALLOWED / SALLOWED in the symbol settings). Null leaves them.
         /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("BFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? BFADVALLOWED { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SFADVALLOWED")]
+        // TODO(system.text.json): Add ItemConverterType with enum converter when supported
+        public System.Collections.Generic.ICollection<AMode>? SFADVALLOWED { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("BALLOWED")]
         // TODO(system.text.json): Add ItemConverterType with enum converter when supported
         public System.Collections.Generic.ICollection<AMode>? BALLOWED { get; set; } = default!;
