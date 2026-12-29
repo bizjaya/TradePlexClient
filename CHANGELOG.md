@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.31.0 (2026-12-29)
+
+- TP624 Q239-A: the EA sync carries `ACCTMODE`, the terminal's own account trade mode (`DEMO`, `CONTEST` or `REAL`).
+  Contest counts as demo; the terminal's answer overrides server-based guesses.
+
 ## 0.30.0 (2026-12-29)
 
 - .NET: five more FXS rules move into `TradePlex.Fxs` from TradePlex's server (TradePlex TP670 Q192), so TradePlex and
