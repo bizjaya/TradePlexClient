@@ -117,6 +117,26 @@ def test_account_save_previews_send_pair_choices(make_client: MakeClient) -> Non
     assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
 
 
+def test_sl_confirmation_conflict_keeps_pairs_and_resends_the_same_command(make_client: MakeClient) -> None:
+    pairs = [{"PRNO": 7, "SYM": "EURUSD", "Sides": [{"Side": "BUY", "Trades": 2}]}]
+    fin, transport = make_client(
+        reply({"data": {"Pairs": pairs}, "code": 409, "isOk": False,
+               "message": "Confirm closing trades.", "errors": []}, status=409),
+        envelope({}),
+    )
+    command = {
+        "ConfirmClose": False,
+        "PairChoices": [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}],
+    }
+    with pytest.raises(FinApiError) as raised:
+        fin.copy.accounts.patch_settings(41, command)
+    assert raised.value.status_code == 409
+    assert raised.value.data == {"Pairs": pairs}
+    command.update({"ConfirmClose": True, "TrPin": "1234"})
+    fin.copy.accounts.patch_settings(41, command)
+    assert json.loads(transport.requests[1].body or b"") == command
+
+
 
 def test_a_write_is_retried_on_5xx_with_the_same_key(make_client: MakeClient) -> None:
     fin, transport = make_client(reply({"message": "x"}, status=503), envelope({"Queued": True}))

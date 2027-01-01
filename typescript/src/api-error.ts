@@ -6,6 +6,8 @@ export interface FinApiErrorDetails {
   errorCode?: FinErrorCode | null;
   retryAfterMs?: number | null;
   cause?: unknown;
+  /** The response envelope's data, including typed refusal details such as closing SL pairs. */
+  data?: unknown;
   /** The API's machine-readable error code, such as `insufficient_credits`. */
   error?: string | null;
   /** On limit refusals: the setting that governs the limit that was hit. */
@@ -26,6 +28,8 @@ export class FinApiError extends Error {
   readonly code: number | string | null;
   /** Validation and service errors returned by the API. */
   readonly errors: readonly string[];
+  /** The response envelope's data, when the API returned it with an error. */
+  readonly data: unknown;
   /** Set by the SDK for timeouts, network failures, rate limits and malformed responses; null for other API errors. */
   readonly errorCode: FinErrorCode | null;
   /** How long the API asked the caller to wait (the Retry-After header), in milliseconds, when it said. */
@@ -53,6 +57,7 @@ export class FinApiError extends Error {
     this.statusCode = statusCode;
     this.code = code;
     this.errors = errors;
+    this.data = details.data;
     this.errorCode = details.errorCode ?? null;
     this.retryAfterMs = details.retryAfterMs ?? null;
     this.error = details.error ?? null;

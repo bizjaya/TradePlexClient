@@ -23,6 +23,9 @@ public sealed class FinApiException : Exception
     /// <summary>Validation and service errors returned by the API.</summary>
     public IReadOnlyList<string> Errors { get; }
 
+    /// <summary>The response envelope's data, when the API returned it with an error.</summary>
+    public JsonElement? Data { get; }
+
     /// <summary>
     /// FinGraph, FinNews and FinSocial: the API's machine-readable error code, such as <c>invalid_api_key</c>,
     /// <c>insufficient_credits</c> or <c>package_not_allowed</c>.
@@ -44,12 +47,14 @@ public sealed class FinApiException : Exception
     /// <summary>Creates a typed API exception.</summary>
     public FinApiException(int statusCode, string message, int? code = null, IReadOnlyList<string>? errors = null,
         Exception? innerException = null, string? errorCode = null, TimeSpan? retryAfter = null,
-        string? error = null, string? lane = null, JsonElement? limit = null, string? catag = null, string? tier = null)
+        string? error = null, string? lane = null, JsonElement? limit = null, string? catag = null, string? tier = null,
+        JsonElement? data = null)
         : base(string.IsNullOrWhiteSpace(message) ? "The Fin API request failed." : message, innerException)
     {
         StatusCode = statusCode;
         Code = code;
         Errors = errors ?? Array.Empty<string>();
+        Data = data;
         ErrorCode = errorCode;
         RetryAfter = retryAfter;
         Error = error;

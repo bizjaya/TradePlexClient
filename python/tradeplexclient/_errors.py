@@ -49,6 +49,7 @@ class FinApiError(Exception):
         limit: Any = None,
         catag: Optional[str] = None,
         tier: Optional[str] = None,
+        data: Any = None,
     ) -> None:
         super().__init__(message or "The request failed.")
         self.message = message or "The request failed."
@@ -61,6 +62,7 @@ class FinApiError(Exception):
         self.limit = limit
         self.catag = catag
         self.tier = tier
+        self.data = data
 
     def __repr__(self) -> str:
         return f"{type(self).__name__}(status_code={self.status_code!r}, code={self.code!r}, message={self.message!r})"

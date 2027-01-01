@@ -125,7 +125,7 @@ export class FinHttpTransport {
       const message = typeof envelope?.message === "string" && envelope.message ? envelope.message : fallback;
       const errorCode = status === 429 ? "rate_limited" : reply.ok ? "invalid_response" : null;
       throw new FinApiError(status, message, envelope?.code ?? null, errorsOf(envelope?.errors),
-        { errorCode, retryAfterMs: serverWait });
+        { errorCode, retryAfterMs: serverWait, data: envelope?.data });
     }
     if (!Object.prototype.hasOwnProperty.call(envelope, "data") || envelope.data === null) {
       throw new FinApiError(status, `The ${label} API returned an empty response.`, envelope.code ?? null,
@@ -373,6 +373,7 @@ function refusal(label: string, status: number, body: Record<string, unknown> | 
   return new FinApiError(status, message, code, errorsOf(body?.errors), {
     errorCode: status === 429 ? "rate_limited" : null,
     retryAfterMs,
+    data: body?.data,
     error,
     lane: text(body?.lane),
     limit: body?.limit,

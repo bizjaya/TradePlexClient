@@ -88,6 +88,31 @@ public sealed class RoutesAndStreamTests
     }
 
     [Fact]
+    public async Task SlConfirmationConflictPreservesPairsAndAllowsTheSameCommandToBeConfirmed()
+    {
+        var calls = 0;
+        var handler = new Handler(_ => ++calls == 1
+            ? new HttpResponseMessage(HttpStatusCode.Conflict)
+            {
+                Content = new StringContent("{\"data\":{\"Pairs\":[{\"PRNO\":7,\"SYM\":\"EURUSD\"}]},\"code\":409,\"isOk\":false,\"message\":\"Confirm closing trades.\",\"errors\":[]}", Encoding.UTF8, "application/json")
+            }
+            : Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        var command = new CmdApiFxsAcctPatch { ConfirmClose = false,
+            PairChoices = [new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] }] };
+
+        var error = await Assert.ThrowsAsync<FinApiException>(() => fin.Copy.Accounts.PatchSettingsAsync(41, command));
+        Assert.Equal(7, error.Data!.Value.GetProperty("Pairs")[0].GetProperty("PRNO").GetInt64());
+        command.ConfirmClose = true;
+        command.TrPin = "1234";
+        await fin.Copy.Accounts.PatchSettingsAsync(41, command);
+
+        Assert.Contains("\"ConfirmClose\":true", handler.Bodies[1]);
+        Assert.Contains("\"TrPin\":\"1234\"", handler.Bodies[1]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
+    }
+
+    [Fact]
     public async Task StreamThatCannotOpenIsANetworkError()
     {
         var handler = new Handler(_ => throw new HttpRequestException("refused"));
