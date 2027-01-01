@@ -248,8 +248,11 @@ public sealed class RoutesAndStreamTests
         var handler = new Handler(request => Json(request.Method == HttpMethod.Get ? "{\"data\":[],\"code\":200,\"isOk\":true}" : Ok));
         using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
 
-        await fin.Copy.Accounts.PreviewStrategyAsync(1234567890, new CmdApiFxsStgApply { ISNO = 42 });
-        await fin.Copy.Accounts.ApplyStrategyAsync(1234567890, new CmdApiFxsStgApply { ISNO = 42 });
+        var choices = new[] { new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] } };
+        await fin.Copy.Accounts.PreviewStrategyAsync(1234567890,
+            new CmdApiFxsStgApply { ISNO = 42, PairChoices = choices });
+        await fin.Copy.Accounts.ApplyStrategyAsync(1234567890,
+            new CmdApiFxsStgApply { ISNO = 42, PairChoices = choices });
         await fin.Copy.Fx.MakeStrategyAsync(new CmdFxsStgMake { StratName = "Mine" });
         await fin.Copy.Fx.PatchStrategyAsync(42, new CmdFxsStgPatch { StratName = "Renamed" });
         await fin.Copy.Fx.StrategiesAsync();
@@ -264,6 +267,8 @@ public sealed class RoutesAndStreamTests
             "GET https://api.tradeplex.io/v1/fxs/strategies"
         }, uris);
         Assert.Contains("\"ISNO\":42", handler.Bodies[1]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[0]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
     }
 
     [Fact]

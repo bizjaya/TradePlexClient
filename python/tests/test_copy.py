@@ -117,6 +117,20 @@ def test_account_save_previews_send_pair_choices(make_client: MakeClient) -> Non
     assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
 
 
+def test_strategy_preview_and_apply_send_pair_choices(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}), envelope({}))
+    choices = [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}]
+    command = {"ISNO": 42, "PairChoices": choices}
+    fin.copy.accounts.preview_strategy(41, command)
+    fin.copy.accounts.apply_strategy(41, command)
+    assert [(request.method, path_of(request)) for request in transport.requests] == [
+        ("POST", "/v1/fxs/accounts/41/strategy/preview"),
+        ("POST", "/v1/fxs/accounts/41/strategy/apply"),
+    ]
+    assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
+    assert json.loads(transport.requests[1].body or b"")["PairChoices"] == choices
+
+
 def test_activity_counts_route_and_query(make_client: MakeClient) -> None:
     fin, transport = make_client(envelope({}))
     fin.copy.fx.activity_counts(acno=41, search="EUR", days=30)

@@ -161,8 +161,9 @@ describe("routes", () => {
 
   it("previews, applies and edits strategies", async () => {
     const { calls, client } = recorder((url, init) => json((init?.method ?? "GET") === "GET" ? [] : {}));
-    await client.copy.accounts.previewStrategy(1234567890, { ISNO: 42 });
-    await client.copy.accounts.applyStrategy(1234567890, { ISNO: 42 });
+    const pairChoices = [{ PRNO: 7, Side: "BUY", Unticked: ["TPP"], Ticked: ["SLP"] }];
+    await client.copy.accounts.previewStrategy(1234567890, { ISNO: 42, PairChoices: pairChoices });
+    await client.copy.accounts.applyStrategy(1234567890, { ISNO: 42, PairChoices: pairChoices });
     await client.copy.fx.makeStrategy({ StratName: "Mine" });
     await client.copy.fx.patchStrategy(42, { StratName: "Renamed" });
     await client.copy.fx.deleteStrategy(42);
@@ -175,6 +176,7 @@ describe("routes", () => {
       "DELETE /v1/fxs/strategies/42",
       "GET /v1/fxs/strategies",
     ]);
-    expect(calls[1]?.body).toEqual({ ISNO: 42 });
+    expect(calls[0]?.body).toEqual({ ISNO: 42, PairChoices: pairChoices });
+    expect(calls[1]?.body).toEqual({ ISNO: 42, PairChoices: pairChoices });
   });
 });
