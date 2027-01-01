@@ -53,8 +53,9 @@ public sealed class SpecConformanceTests
                 var data = envelope.GetProperty("properties").GetProperty("data");
                 var returned = method.ReturnType.GetGenericArguments()[0];
                 Assert.Equal(TypeName(data), TypeName(returned));
-                var payload = data.TryGetProperty("type", out var type) && type.GetString() == "array" ? "[]"
-                    : type.ValueKind == JsonValueKind.String && type.GetString() == "boolean" ? "true" : "{}";
+                var payload = data.TryGetProperty("type", out var type)
+                    ? type.GetString() == "array" ? "[]" : type.GetString() == "boolean" ? "true" : "{}"
+                    : "{}";
                 return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"isOk\":true,\"code\":200,\"data\":" + payload + "}", Encoding.UTF8, "application/json") };
             };
             var result = method.Invoke(group, args);
@@ -63,7 +64,7 @@ public sealed class SpecConformanceTests
             Assert.NotNull(handler.Seen);
         }
         Assert.Equal(ops.Select(o => o.Verb + " " + o.Path).OrderBy(s => s), covered.OrderBy(s => s));
-        Assert.Equal(85, covered.Count);
+        Assert.Equal(89, covered.Count);
     }
 
     static string? Ref(JsonElement schema) => schema.TryGetProperty("$ref", out var r) ? r.GetString()!.Split('/').Last()

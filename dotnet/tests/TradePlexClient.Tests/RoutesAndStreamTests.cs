@@ -80,11 +80,21 @@ public sealed class RoutesAndStreamTests
 
         Assert.Equal(new[] {
             "https://api.tradeplex.io/v1/fxs/accounts/41/settings/preview",
-            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd/settings/preview",
+            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd-auto/settings/preview",
             "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd/retune/preview",
         }, handler.Requests.Select(request => request.RequestUri!.AbsoluteUri));
         Assert.Contains("\"ConfirmClose\":true", handler.Bodies[0]);
         Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
+    }
+
+    [Fact]
+    public async Task ActivityCountsUsesTheContractRouteAndFilters()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        await fin.Copy.Fx.ActivityCountsAsync(41, "EUR", 30);
+        Assert.Equal("https://api.tradeplex.io/v1/fxs/activity/counts?acno=41&search=EUR&days=30",
+            handler.Requests.Single().RequestUri!.AbsoluteUri);
     }
 
     [Fact]

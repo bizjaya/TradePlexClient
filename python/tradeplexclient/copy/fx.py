@@ -142,6 +142,12 @@ class FxResource(Group):
         """List activity across reachable accounts."""
         return self._list("v1/fxs/activity", page, acno, prno, demo, platform, search, external_ref)
 
+    def activity_counts(
+        self, *, acno: Optional[int] = None, search: Optional[str] = None, days: Optional[int] = None
+    ) -> t.DtoMemberActivityCounts:
+        """Count activity across reachable accounts in an optional date range and search."""
+        return self._service.data("GET", "v1/fxs/activity/counts", query=[("acno", acno), ("search", search), ("days", days)])
+
     def dca(self, acno: Optional[int] = None) -> List[t.DtoFxsOrdr]:
         """HYBRID DCA proposals waiting for an answer across reachable accounts, newest first."""
         return self._service.data("GET", "v1/fxs/dca", query=[("acno", acno)])

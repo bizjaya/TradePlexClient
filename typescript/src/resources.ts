@@ -173,7 +173,7 @@ export class AccountsResource {
   }
   /** Previews FinTrader settings and pair follow changes without saving them. */
   previewFtrdSettings(acno: number, command: CopyDto<"CmdFtrdAutoSettings">, options: FinRequestOptions = {}): Promise<D<"DtoFxsAccountSavePreviewResPonse">> {
-    return this.http.request("POST", `${accountPath(acno)}/ftrd/settings/preview`, command, options);
+    return this.http.request("POST", `${accountPath(acno)}/ftrd-auto/settings/preview`, command, options);
   }
   /** Sets one pair's FinTrader mode. Writes require options.idempotencyKey. */
   setFtrdPairMode(acno: number, command: CopyDto<"CmdFtrdPairMode">, options: FinRequestOptions = {}): Promise<D<"DtoFtrdAutoResPonse">> {
@@ -369,6 +369,10 @@ export class FxResource {
   /** Lists activity across reachable accounts. */
   activity(query: FinFxsListQuery = {}, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoMemberActivity">>> {
     return this.http.requestPage("GET", listPath("v1/fxs/activity", query), options);
+  }
+  /** Counts activity across reachable accounts in an optional date range and search. */
+  activityCounts(acno?: number, search?: string, days?: number, options: FinRequestOptions = {}): Promise<D<"DtoMemberActivityCountsResPonse">> {
+    return this.http.request("GET", queryPath("v1/fxs/activity/counts", undefined, { acno, search, days }), undefined, options);
   }
   /** HYBRID DCA proposals waiting for an answer across reachable accounts, newest first. */
   dca(acno?: number, options: FinRequestOptions = {}): Promise<D<"DtoFxsOrdrIReadOnlyListResPonse">> {

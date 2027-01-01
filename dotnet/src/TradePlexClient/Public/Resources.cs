@@ -193,7 +193,7 @@ public sealed class AccountsResource
     /// <summary>Previews FinTrader settings and pair follow changes without saving them.</summary>
     public Task<DtoFxsAccountSavePreview> PreviewFtrdSettingsAsync(long acno, CmdFtrdAutoSettings command,
         CancellationToken cancellationToken = default) =>
-        _http.SendAsync<DtoFxsAccountSavePreview>("POST", Account(acno) + "/ftrd/settings/preview", command,
+        _http.SendAsync<DtoFxsAccountSavePreview>("POST", Account(acno) + "/ftrd-auto/settings/preview", command,
             cancellationToken: cancellationToken);
 
     /// <summary>Sets one pair's FinTrader mode. Requires a stable Idempotency-Key.</summary>
@@ -423,6 +423,11 @@ public sealed class FxResource
     /// <summary>Lists activity across reachable accounts.</summary>
     public Task<FinPage<DtoMemberActivity>> ActivityAsync(FinFxsListQuery? query = null, CancellationToken cancellationToken = default) =>
         _http.SendPageAsync<DtoMemberActivity>("GET", ListQuery("v1/fxs/activity", query), cancellationToken: cancellationToken);
+    /// <summary>Counts activity across reachable accounts in an optional date range and search.</summary>
+    public Task<DtoMemberActivityCounts> ActivityCountsAsync(long? acno = null, string? search = null, int? days = null,
+        CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoMemberActivityCounts>("GET", Query("v1/fxs/activity/counts", null,
+            ("acno", acno), ("search", search), ("days", days)), cancellationToken: cancellationToken);
     /// <summary>HYBRID DCA proposals waiting for an answer across reachable accounts, newest first.</summary>
     public Task<IReadOnlyList<DtoFxsOrdr>> DcaAsync(long? acno = null, CancellationToken cancellationToken = default) =>
         _http.SendAsync<IReadOnlyList<DtoFxsOrdr>>("GET", Query("v1/fxs/dca", null, ("acno", acno)), cancellationToken: cancellationToken);

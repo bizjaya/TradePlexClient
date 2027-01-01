@@ -111,10 +111,17 @@ def test_account_save_previews_send_pair_choices(make_client: MakeClient) -> Non
     fin.copy.accounts.preview_ftrd_retune(41, {"ACNO": 41, "PairChoices": choices})
     assert [(request.method, path_of(request)) for request in transport.requests] == [
         ("POST", "/v1/fxs/accounts/41/settings/preview"),
-        ("POST", "/v1/fxs/accounts/41/ftrd/settings/preview"),
+        ("POST", "/v1/fxs/accounts/41/ftrd-auto/settings/preview"),
         ("POST", "/v1/fxs/accounts/41/ftrd/retune/preview"),
     ]
     assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
+
+
+def test_activity_counts_route_and_query(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}))
+    fin.copy.fx.activity_counts(acno=41, search="EUR", days=30)
+    assert path_of(transport.last) == "/v1/fxs/activity/counts"
+    assert query_of(transport.last) == {"acno": ["41"], "search": ["EUR"], "days": ["30"]}
 
 
 def test_sl_confirmation_conflict_keeps_pairs_and_resends_the_same_command(make_client: MakeClient) -> None:

@@ -82,7 +82,7 @@ describe("account save previews", () => {
     await client.copy.accounts.previewFtrdRetune(41, { PairChoices: choices });
     expect(calls.map((call) => [call.method, call.url.pathname])).toEqual([
       ["POST", "/v1/fxs/accounts/41/settings/preview"],
-      ["POST", "/v1/fxs/accounts/41/ftrd/settings/preview"],
+      ["POST", "/v1/fxs/accounts/41/ftrd-auto/settings/preview"],
       ["POST", "/v1/fxs/accounts/41/ftrd/retune/preview"],
     ]);
     expect(calls[0]?.body).toMatchObject({ ConfirmClose: true, PairChoices: choices });
@@ -90,6 +90,13 @@ describe("account save previews", () => {
 });
 
 describe("routes", () => {
+  it("counts activity with account, search and day filters", async () => {
+    const { calls, client } = recorder();
+    await client.copy.fx.activityCounts(41, "EUR", 30);
+    expect(calls[0]?.url.pathname).toBe("/v1/fxs/activity/counts");
+    expect(calls[0]?.url.search).toBe("?acno=41&search=EUR&days=30");
+  });
+
   it("carries the filters of cross-account lists", async () => {
     const { calls, client } = recorder(() => json([]));
     await client.copy.fx.pairs({ acno: 1234567890, demo: true, externalRef: "portfolio-7", page: { PageNo: 2 } });

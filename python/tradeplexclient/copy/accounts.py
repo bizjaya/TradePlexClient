@@ -374,7 +374,7 @@ class AccountsResource(Group):
 
     def preview_ftrd_settings(self, acno: int, command: t.CmdFtrdAutoSettings) -> t.DtoFxsAccountSavePreview:
         """Preview FinTrader settings and pair follow changes without saving them."""
-        return self._service.data("POST", f"{account_path(acno)}/ftrd/settings/preview", body=command)
+        return self._service.data("POST", f"{account_path(acno)}/ftrd-auto/settings/preview", body=command)
 
     def set_ftrd_pair_mode(
         self, acno: int, command: t.CmdFtrdPairMode, *, idempotency_key: Optional[str] = None
