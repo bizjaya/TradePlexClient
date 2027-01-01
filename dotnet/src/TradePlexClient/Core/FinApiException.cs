@@ -24,7 +24,7 @@ public sealed class FinApiException : Exception
     public IReadOnlyList<string> Errors { get; }
 
     /// <summary>The response envelope's data, when the API returned it with an error.</summary>
-    public JsonElement? Data { get; }
+    public new JsonElement? Data { get; }
 
     /// <summary>
     /// FinGraph, FinNews and FinSocial: the API's machine-readable error code, such as <c>invalid_api_key</c>,

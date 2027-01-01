@@ -44,7 +44,7 @@ using (var client = new TradePlexClient(new TradePlexClientOptions("offline") { 
         await Consume(method.Invoke(group.Value, values));
     }
 }
-if (inventory.Count != 85) throw new Exception("Native inventory must cover all 85 operations");
+if (inventory.Count != 89) throw new Exception("Native inventory must cover all 89 operations");
 string? line;
 while ((line = Console.ReadLine()) != null)
 {

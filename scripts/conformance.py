@@ -140,11 +140,11 @@ def group_of(case):
 
 
 def check_inventory():
-    assert len(CASES) == len(OPS) == 85
+    assert len(CASES) == len(OPS) == 89
     assert {c["id"] for c in CASES} == set(OPS) == set(python_inventory())
     for c in CASES:
         assert c["group"] == group_of(c)
-    print("PASS inventory: 85 public operations")
+    print("PASS inventory: 89 public operations")
 
 
 class PythonAdapter:
