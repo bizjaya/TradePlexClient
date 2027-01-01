@@ -34,6 +34,26 @@ export interface paths {
         patch: operations["AccountSettings"];
         trace?: never;
     };
+    "/v1/fxs/accounts/{acno}/settings/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview account settings
+         * @description Read each pair and side this settings save would change, with value ticks and timing. Nothing is written; the save owner, Trade permission and session PIN rules apply.
+         */
+        post: operations["SettingsPreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fxs/accounts/{acno}/symbols": {
         parameters: {
             query?: never;
@@ -588,8 +608,9 @@ export interface paths {
         get: operations["ReadingWatchList"];
         /**
          * Partner watch edit
-         * @description Partner keys only. Replace this key's watch list. Each symbol is upper-cased and duplicates are dropped; an
-         *                 unknown market, or more symbols than the key's Cap, is refused and nothing is saved.
+         * @description Partner keys only. Replace this key's watch list. Each symbol is upper-cased, duplicates are dropped and
+         *                 markets the pool cannot price are dropped; the reply lists the symbols saved. More symbols than the key's Cap is
+         *                 refused and nothing is saved.
          */
         put: operations["ReadingWatchEdit"];
         post?: never;
@@ -691,6 +712,27 @@ export interface paths {
          * @description Lists activity across the caller's accounts, newest first.
          */
         get: operations["Activity"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/activity/counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Activity counts
+         * @description How many activity rows the caller's accounts hold in the range (1 to 90 days, default 90): all, alerts, trades
+         *                 and terminal events, for one account or all, and an optional search.
+         */
+        get: operations["ActivityCounts"];
         put?: never;
         post?: never;
         delete?: never;
@@ -815,7 +857,7 @@ export interface paths {
         /**
          * Decide advisor changes
          * @description Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses
-         *                 the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the
+         *                 the account; omitted changes stay undecided. An API key needs no Trading PIN. Cancel refunds a queued ask. ACNO must match the
          *                 route. Trade key and Idempotency-Key required.
          */
         patch: operations["FadvAskPtch"];
@@ -915,6 +957,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/fxs/accounts/{acno}/ftrd/retune/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview PlexTrader Retune
+         * @description Read the same account and pair changes as Retune without writing. PairChoices carries per-side value ticks. ACNO must match the route; a Trade key and the account trade gate are required.
+         */
+        post: operations["FtrdRetunePreview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/fxs/accounts/{acno}/ftrd/retune": {
         parameters: {
             query?: never;
@@ -931,6 +993,26 @@ export interface paths {
          *                 Idempotency-Key required.
          */
         post: operations["FtrdRetune"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/fxs/accounts/{acno}/ftrd-auto/settings/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Preview trader settings
+         * @description Read each pair and side this trader settings save would change, with value ticks and timing. Nothing is written; the same Trade key and matching account are required.
+         */
+        post: operations["FtrdSettingsPreview"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1114,7 +1196,7 @@ export interface paths {
         /**
          * Preview account strategy
          * @description What applying a strategy to this account would change, per symbol, without changing anything. The strategy is
-         *                 one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's
+         *                 one of your own or a TradePlex preset (list them with the strategies route). PairChoices carries the per-side value ticks. Only the EA settings travel: a strategy's
          *                 PlexTrader settings never travel through this API. Needs the Trade permission on the account.
          */
         post: operations["AccountStrategyPreview"];
@@ -1136,7 +1218,7 @@ export interface paths {
         /**
          * Apply account strategy
          * @description Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the
-         *                 strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was
+         *                 strategy's settings, including held sides; a method change waits until flat. PairChoices carries the same ticks as the preview. The reply counts what changed and what was
          *                 held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the
          *                 account's PlexTrader routes. Needs the Trade permission on the account.
          */
@@ -1652,6 +1734,8 @@ export interface components {
             SigHot?: components["schemas"]["SigMins"];
             TrPin?: string | null;
             Values?: components["schemas"]["DtoFtrdValues"];
+            PairChoices?: components["schemas"]["FxsAccountSaveChoice"][] | null;
+            ConfirmClose?: boolean;
         };
         /**
          * @description Press "Adopt open trades" for the account in the route. With Preview true, the reply shows what would happen and
@@ -1727,6 +1811,7 @@ export interface components {
         CmdApiFxsStgApply: {
             /** Format: int32 */
             ISNO?: number;
+            PairChoices?: components["schemas"]["FxsAccountSaveChoice"][] | null;
         };
         /** @description The key's webhook: the HTTPS address (port 443 only) TradePlex POSTs to when the key's accounts change. */
         CmdApiWebhookSet: {
@@ -1772,7 +1857,7 @@ export interface components {
          *                 PIN (on the member routes); a change left out of Changes stays undecided.
          */
         CmdFadvAskPtch: {
-            /** @description Accept every undecided change of the answer; requires the Trading PIN. */
+            /** @description Accept every undecided change of the answer; a member ACCEPT requires the Trading PIN. */
             AcceptAll?: boolean;
             /** Format: int64 */
             ACNO?: number;
@@ -1796,6 +1881,8 @@ export interface components {
             Settings?: components["schemas"]["DtoFadvStg"];
         };
         CmdFtrdAutoSettings: {
+            PairChoices?: components["schemas"]["FxsAccountSaveChoice"][] | null;
+            ConfirmClose?: boolean;
             /** Format: int32 */
             BDYNMV?: number | null;
             /** Format: int32 */
@@ -2036,6 +2123,7 @@ export interface components {
             /** Format: int64 */
             ACNO?: number;
             TrPin?: string | null;
+            PairChoices?: components["schemas"]["FxsAccountSaveChoice"][] | null;
         };
         CmdFxsCancelWaiting: {
             /** Format: int64 */
@@ -2176,8 +2264,8 @@ export interface components {
             RiskAccepted?: boolean;
         };
         /**
-         * @description Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the
-         *                 key's cap, is refused and nothing is saved.
+         * @description Replace a partner key's watch list. Names are upper-cased and de-duplicated, and markets the pool cannot price
+         *                 are dropped; the reply lists the symbols saved. More than the key's cap is refused and nothing is saved.
          */
         CmdPoolWatchEdit: {
             Symbols?: string[] | null;
@@ -3072,6 +3160,8 @@ export interface components {
             chksum?: string | null;
         };
         DtoFtrdAuto: {
+            Reach?: components["schemas"]["DtoFxsValueReach"][] | null;
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
             CeilingsProfile?: boolean;
             EntriesPaused?: boolean;
             NewExitsDemoOnly?: boolean;
@@ -3250,6 +3340,11 @@ export interface components {
             Role?: string | null;
         };
         DtoFtrdAutoPair: {
+            /**
+             * Format: int64
+             * @description The pair number for pair-follow preview and reset on this account.
+             */
+            PRNO?: number;
             LimitDcaHold?: string | null;
             BuyBehaviour?: components["schemas"]["FxsFtrdSideState"];
             BuyBadge?: components["schemas"]["DtoFtrdSideBehaviour"];
@@ -3262,7 +3357,6 @@ export interface components {
             StanceSource?: string | null;
             BuyCanUndoTune?: boolean;
             SellCanUndoTune?: boolean;
-            DeferredAccountValueKeys?: string[] | null;
             Values?: components["schemas"]["DtoFtrdValues"];
             BuyEntryWait?: string | null;
             SellEntryWait?: string | null;
@@ -3333,6 +3427,11 @@ export interface components {
             BuySlOff?: number;
             /** Format: int32 */
             SellSlOff?: number;
+            FollowLine?: string | null;
+            /** Format: int32 */
+            FixedValueCount?: number;
+            FixedValues?: components["schemas"]["DtoFxsFixedValue"][] | null;
+            StoppedSideLines?: string[] | null;
         };
         DtoFtrdAutoPlaybook: {
             Id?: string | null;
@@ -3487,6 +3586,63 @@ export interface components {
                 [key: string]: components["schemas"]["BooleanBotPick"];
             } | null;
         };
+        DtoFxsAccountSaveCounts: {
+            /** Format: int32 */
+            Pairs?: number;
+            /** Format: int32 */
+            SidesTakingNow?: number;
+            /** Format: int32 */
+            ValuesKeptFixedHere?: number;
+            /** Format: int32 */
+            SidesHoldingOrders?: number;
+            /** Format: int32 */
+            MethodsWaitingUntilFlat?: number;
+            /** Format: int32 */
+            SlsWaitingForPin?: number;
+        };
+        DtoFxsAccountSavePair: {
+            SYM?: string | null;
+            /** Format: int64 */
+            PRNO?: number;
+            Sides?: components["schemas"]["DtoFxsAccountSaveSide"][] | null;
+            readonly FollowLine?: string | null;
+        };
+        DtoFxsAccountSavePreview: {
+            Pairs?: components["schemas"]["DtoFxsAccountSavePair"][] | null;
+            Counts?: components["schemas"]["DtoFxsAccountSaveCounts"];
+            readonly Summary?: string | null;
+        };
+        DtoFxsAccountSavePreviewResPonse: {
+            data?: components["schemas"]["DtoFxsAccountSavePreview"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        DtoFxsAccountSaveSide: {
+            Side?: string | null;
+            HoldsOrders?: boolean;
+            FollowLine?: string | null;
+            Values?: components["schemas"]["DtoFxsAccountSaveValue"][] | null;
+            Lines?: string[] | null;
+            SlWaitingForPin?: boolean;
+            /** Format: int32 */
+            OrderCount?: number;
+            Stopped?: boolean;
+            readonly Heading?: string | null;
+        };
+        DtoFxsAccountSaveValue: {
+            Key?: string | null;
+            Before?: string | null;
+            After?: string | null;
+            FixedHere?: boolean;
+            Ticked?: boolean;
+            Reason?: string | null;
+            When?: string | null;
+            AccountValue?: string | null;
+        };
         DtoFxsAccountState: {
             TerminalId?: string | null;
             TERMID?: string | null;
@@ -3546,11 +3702,14 @@ export interface components {
             chksum?: string | null;
         };
         DtoFxsAccountType: {
+            AccountMode?: string | null;
             MarginMode?: string | null;
             HedgeAllowed?: boolean;
             FifoClose?: boolean;
         };
         DtoFxsAcct: {
+            Reach?: components["schemas"]["DtoFxsValueReach"][] | null;
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
             /** Format: double */
             RssLevel?: number | null;
             /** Format: int32 */
@@ -3617,6 +3776,7 @@ export interface components {
             IDLETERMSEEN?: string | null;
             BRKRNAME?: string | null;
             MARGIN_CCY?: string | null;
+            ACCTMODE?: string | null;
             MARGMODE?: string | null;
             ACCTHEDGE?: boolean;
             ACCTFIFO?: boolean;
@@ -3775,6 +3935,7 @@ export interface components {
          *                 the wire.
          */
         DtoFxsFadvAsk: {
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
             /** @description Sent from New bot's express Let AI choose plan. */
             NewBot?: boolean;
             /** @description Pairs this express ask added with PlexTrader off. */
@@ -3934,6 +4095,11 @@ export interface components {
             message?: string | null;
             errors?: string[] | null;
             chksum?: string | null;
+        };
+        DtoFxsFixedValue: {
+            Key?: string | null;
+            Value?: string | null;
+            AccountValue?: string | null;
         };
         DtoFxsOrdh: {
             Id?: string | null;
@@ -4234,6 +4400,7 @@ export interface components {
          *                 PairLog, AIMisc and AIMeta arrays in MongoDB; detail reads retain them. No BSON attributes or extra-elements bag.
          */
         DtoFxsPair: {
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
             Removing?: boolean;
             RemovalBlocker?: string | null;
             AccountModes?: components["schemas"]["DtoPairAccountModes"];
@@ -4458,6 +4625,11 @@ export interface components {
             SyncDt?: string | null;
             /** Format: date-time */
             SyncMkAt?: string | null;
+            FollowLine?: string | null;
+            /** Format: int32 */
+            FixedValueCount?: number;
+            FixedValues?: components["schemas"]["DtoFxsFixedValue"][] | null;
+            StoppedSideLines?: string[] | null;
         };
         DtoFxsPairRemoval: {
             Symbol?: string | null;
@@ -4702,6 +4874,11 @@ export interface components {
             PinSkipped?: boolean;
             HasTrPin?: boolean;
             MARGIN_CCY?: string | null;
+            FollowLine?: string | null;
+            /** Format: int32 */
+            FixedValueCount?: number;
+            FixedValues?: components["schemas"]["DtoFxsFixedValue"][] | null;
+            StoppedSideLines?: string[] | null;
         };
         DtoFxsPreInfoLeg: {
             SYM?: string | null;
@@ -4755,6 +4932,36 @@ export interface components {
         };
         DtoFxsPreInfoResPonse: {
             data?: components["schemas"]["DtoFxsPreInfo"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
+        };
+        DtoFxsReachPair: {
+            /** Format: int64 */
+            PRNO?: number;
+            SYM?: string | null;
+            Sides?: string[] | null;
+        };
+        /**
+         * @description T709 incident (Q459-A): the answer to a save whose SL would close open trades at once and that the member has not
+         *                 confirmed (HTTP 409, in the reply's data): each side it would close trades on, with the trades and their P/L now. The member
+         *                 confirms by sending the same save again with ConfirmClose (and the Trading PIN, as every settings save).
+         */
+        DtoFxsSlCheck: {
+            Pairs?: components["schemas"]["DtoFxsSlCheck"][] | null;
+            /** Format: int64 */
+            ACNO?: number;
+            SYM?: string | null;
+            /** @description "BUY SL 0.5% (hard, DCA Whole Side) would close 3 trades now, P/L -$1,234.56". */
+            Message?: string | null;
+            /** @description One per side the change would close trades on: the new values, what the EA has (Sent*), the trades and P/L. */
+            Sides?: components["schemas"]["FxsSlHold"][] | null;
+        };
+        DtoFxsSlCheckResPonse: {
+            data?: components["schemas"]["DtoFxsSlCheck"];
             /** Format: int32 */
             code?: number;
             readonly isOk?: boolean;
@@ -4953,6 +5160,7 @@ export interface components {
             FtrdPairModesChanged?: number;
             /** Format: int32 */
             FtrdRefusals?: number;
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
         };
         DtoFxsStgCascadeApplyResultResPonse: {
             data?: components["schemas"]["DtoFxsStgCascadeApplyResult"];
@@ -4984,6 +5192,7 @@ export interface components {
             Ftrd?: components["schemas"]["DtoFxsStgCascadeChange"][] | null;
             FtrdRefused?: string | null;
             ToFtrdAuto?: boolean;
+            AccountSave?: components["schemas"]["DtoFxsAccountSaveSide"][] | null;
         };
         /**
          * @description What applying a strategy (a cascade) would change on one account. FtrdLimits lists the
@@ -5016,6 +5225,7 @@ export interface components {
             FtrdAutoPairs?: number;
             /** Format: int32 */
             FtrdRefusals?: number;
+            AccountSave?: components["schemas"]["DtoFxsAccountSavePreview"];
         };
         DtoFxsStgCascadePreviewResPonse: {
             data?: components["schemas"]["DtoFxsStgCascadePreview"];
@@ -5310,6 +5520,22 @@ export interface components {
             errors?: string[] | null;
             chksum?: string | null;
         };
+        DtoFxsValueReach: {
+            Key?: string | null;
+            /** Format: int32 */
+            TotalPairs?: number;
+            /** Format: int32 */
+            TotalSides?: number;
+            /** Format: int32 */
+            PairsFollowing?: number;
+            /** Format: int32 */
+            SidesFollowing?: number;
+            /** Format: int32 */
+            PairsFixedHere?: number;
+            /** Format: int32 */
+            SidesFixedHere?: number;
+            FixedPairs?: components["schemas"]["DtoFxsReachPair"][] | null;
+        };
         DtoMemberAccount: {
             Ftrd?: components["schemas"]["DtoMemberFtrdSummary"];
             ShareRole?: components["schemas"]["FxsShareRole"];
@@ -5471,6 +5697,26 @@ export interface components {
             Level?: string | null;
             /** Format: date-time */
             At?: string;
+        };
+        /** @description TP624 § 6.75: how many activity rows each Activity facet holds for the chosen account, range and search. */
+        DtoMemberActivityCounts: {
+            /** Format: int64 */
+            All?: number;
+            /** Format: int64 */
+            Alerts?: number;
+            /** Format: int64 */
+            Trades?: number;
+            /** Format: int64 */
+            Terminal?: number;
+        };
+        DtoMemberActivityCountsResPonse: {
+            data?: components["schemas"]["DtoMemberActivityCounts"];
+            /** Format: int32 */
+            code?: number;
+            readonly isOk?: boolean;
+            message?: string | null;
+            errors?: string[] | null;
+            chksum?: string | null;
         };
         DtoMemberActivityResPaged: {
             data?: components["schemas"]["DtoMemberActivity"][] | null;
@@ -5932,6 +6178,14 @@ export interface components {
          * @enum {string}
          */
         FtrdPosture: "FULL" | "EASED" | "DEFEND" | "HALT";
+        /** @description A whole-pair untick is expanded by the screen into Unticked keys; no row state is stored or sent. */
+        FxsAccountSaveChoice: {
+            /** Format: int64 */
+            PRNO?: number;
+            Side?: string | null;
+            Unticked?: string[] | null;
+            Ticked?: string[] | null;
+        };
         /**
          * @description TP624 Q811-A (EA 2.56): which break-even armed first for a trade (`ExitBEKind`). NONE: none has; SIDE: the side's own
          *                 (BBE / SBE at its start %); REVERSAL: the trader product's reversal request (the BBET / SBET ticket list, TP529); OWN: the trade's own SL
@@ -7024,6 +7278,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFxsAcctResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsSlCheckResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    SettingsPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "application/json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "text/json": components["schemas"]["CmdApiFxsAcctPatch"];
+                "application/*+json": components["schemas"]["CmdApiFxsAcctPatch"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAccountSavePreviewResPonse"];
                 };
             };
             /** @description Bad Request */
@@ -9908,6 +10245,9 @@ export interface operations {
                 Include?: string[];
                 acno?: number;
                 search?: string;
+                kind?: string;
+                status?: string;
+                days?: number;
             };
             header?: never;
             path?: never;
@@ -9922,6 +10262,84 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoMemberActivityResPaged"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    ActivityCounts: {
+        parameters: {
+            query?: {
+                acno?: number;
+                search?: string;
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoMemberActivityCountsResPonse"];
                 };
             };
             /** @description Bad Request */
@@ -10967,6 +11385,89 @@ export interface operations {
             };
         };
     };
+    FtrdRetunePreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdRetune"];
+                "application/json": components["schemas"]["CmdFtrdRetune"];
+                "text/json": components["schemas"]["CmdFtrdRetune"];
+                "application/*+json": components["schemas"]["CmdFtrdRetune"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAccountSavePreviewResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
     FtrdRetune: {
         parameters: {
             query?: never;
@@ -10995,6 +11496,89 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DtoFtrdAutoResPonse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+            /** @description Too Many Requests */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ObjectResPonse"];
+                };
+            };
+        };
+    };
+    FtrdSettingsPreview: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                acno: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json-patch+json": components["schemas"]["CmdFtrdAutoSettings"];
+                "application/json": components["schemas"]["CmdFtrdAutoSettings"];
+                "text/json": components["schemas"]["CmdFtrdAutoSettings"];
+                "application/*+json": components["schemas"]["CmdFtrdAutoSettings"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DtoFxsAccountSavePreviewResPonse"];
                 };
             };
             /** @description Bad Request */

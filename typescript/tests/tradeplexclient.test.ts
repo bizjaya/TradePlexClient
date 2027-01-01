@@ -89,6 +89,29 @@ describe("TradePlexClient", () => {
     await expect(client.copy.accounts.list()).rejects.toBeInstanceOf(FinApiError);
   });
 
+  it("keeps DtoFxsSlCheck data from a 409 so the caller can confirm the same save", async () => {
+    const pairs = [{ PRNO: 7, SYM: "EURUSD", Sides: [{ Side: "BUY", Trades: 2 }] }];
+    const sent: unknown[] = [];
+    const fetch = vi.fn<typeof globalThis.fetch>(async (_input, init) => {
+      sent.push(init?.body ? JSON.parse(String(init.body)) : undefined);
+      if (sent.length > 1) return json({});
+      return new Response(JSON.stringify({ data: { Pairs: pairs }, code: 409, isOk: false,
+        message: "Confirm closing trades.", errors: [] }), { status: 409 });
+    });
+    const client = new TradePlexClient({ apiKey: "test", fetch });
+    const command: { ConfirmClose: boolean; TrPin?: string; PairChoices: { PRNO: number; Side: string; Unticked: string[]; Ticked: string[] }[] } = {
+      ConfirmClose: false, PairChoices: [{ PRNO: 7, Side: "BUY", Unticked: ["TPP"], Ticked: ["SLP"] }],
+    };
+
+    await expect(client.copy.accounts.patchSettings(41, command)).rejects.toMatchObject({
+      statusCode: 409, data: { Pairs: pairs },
+    });
+    command.ConfirmClose = true;
+    command.TrPin = "1234";
+    await client.copy.accounts.patchSettings(41, command);
+    expect(sent[1]).toMatchObject({ ConfirmClose: true, TrPin: "1234", PairChoices: command.PairChoices });
+  });
+
   it("retries 429 using Retry-After", async () => {
     let calls = 0;
     const delays: number[] = [];

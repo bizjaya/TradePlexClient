@@ -225,7 +225,7 @@ def _error_from(name: str, status: int, payload: Any, retry_after: Optional[floa
         if not message:
             message = payload.get("message")
         errors.extend(_error_text(e) for e in payload.get("errors") or ())
-        for key in ("lane", "limit", "catag", "tier"):
+        for key in ("lane", "limit", "catag", "tier", "data"):
             if key in payload:
                 extras[key] = payload[key]
     text = message if isinstance(message, str) and message else f"The {name} API request failed with HTTP {status}."

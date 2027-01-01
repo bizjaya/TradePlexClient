@@ -73,7 +73,30 @@ describe("server-sent events", () => {
   });
 });
 
+describe("account save previews", () => {
+  it("sends account, FinTrader settings and retune previews with the command fields", async () => {
+    const { calls, client } = recorder();
+    const choices = [{ PRNO: 7, Side: "BUY", Unticked: ["TPP"], Ticked: ["SLP"] }];
+    await client.copy.accounts.previewSettings(41, { ConfirmClose: true, PairChoices: choices });
+    await client.copy.accounts.previewFtrdSettings(41, { ConfirmClose: true, PairChoices: choices });
+    await client.copy.accounts.previewFtrdRetune(41, { PairChoices: choices });
+    expect(calls.map((call) => [call.method, call.url.pathname])).toEqual([
+      ["POST", "/v1/fxs/accounts/41/settings/preview"],
+      ["POST", "/v1/fxs/accounts/41/ftrd-auto/settings/preview"],
+      ["POST", "/v1/fxs/accounts/41/ftrd/retune/preview"],
+    ]);
+    expect(calls[0]?.body).toMatchObject({ ConfirmClose: true, PairChoices: choices });
+  });
+});
+
 describe("routes", () => {
+  it("counts activity with account, search and day filters", async () => {
+    const { calls, client } = recorder();
+    await client.copy.fx.activityCounts(41, "EUR", 30);
+    expect(calls[0]?.url.pathname).toBe("/v1/fxs/activity/counts");
+    expect(calls[0]?.url.search).toBe("?acno=41&search=EUR&days=30");
+  });
+
   it("carries the filters of cross-account lists", async () => {
     const { calls, client } = recorder(() => json([]));
     await client.copy.fx.pairs({ acno: 1234567890, demo: true, externalRef: "portfolio-7", page: { PageNo: 2 } });
@@ -138,8 +161,9 @@ describe("routes", () => {
 
   it("previews, applies and edits strategies", async () => {
     const { calls, client } = recorder((url, init) => json((init?.method ?? "GET") === "GET" ? [] : {}));
-    await client.copy.accounts.previewStrategy(1234567890, { ISNO: 42 });
-    await client.copy.accounts.applyStrategy(1234567890, { ISNO: 42 });
+    const pairChoices = [{ PRNO: 7, Side: "BUY", Unticked: ["TPP"], Ticked: ["SLP"] }];
+    await client.copy.accounts.previewStrategy(1234567890, { ISNO: 42, PairChoices: pairChoices });
+    await client.copy.accounts.applyStrategy(1234567890, { ISNO: 42, PairChoices: pairChoices });
     await client.copy.fx.makeStrategy({ StratName: "Mine" });
     await client.copy.fx.patchStrategy(42, { StratName: "Renamed" });
     await client.copy.fx.deleteStrategy(42);
@@ -152,6 +176,7 @@ describe("routes", () => {
       "DELETE /v1/fxs/strategies/42",
       "GET /v1/fxs/strategies",
     ]);
-    expect(calls[1]?.body).toEqual({ ISNO: 42 });
+    expect(calls[0]?.body).toEqual({ ISNO: 42, PairChoices: pairChoices });
+    expect(calls[1]?.body).toEqual({ ISNO: 42, PairChoices: pairChoices });
   });
 });

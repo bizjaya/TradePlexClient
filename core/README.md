@@ -13,7 +13,7 @@ TradePlexClient/tradeplexclient; FinCopy -> TradePlex; api.fincopy.io -> api.tra
 
 Additional documented port changes: options remove Graph/News/Social blocks and validate only TradePlex key/host;
 Python strict-envelope defaults true because only TradePlex remains; wording/line wrapping changes after brand renaming.
-Transport retry, error, timeout, cancellation, idempotency and paging algorithms are unchanged.
+The TradePlex port also preserves response-envelope data on API errors so callers can inspect typed refusal details. Transport retry, timeout, cancellation, idempotency and paging algorithms are unchanged.
 
 When fixing either client core, update both repositories. Advance this pin to the reviewed public FinClient commit,
 vendor its exact source, and revise only the reviewed port hunks. Review manifest changes as code. A pinned baseline

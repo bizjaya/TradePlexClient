@@ -205,7 +205,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ObjectResPonse"
+                  "$ref": "#/components/schemas/DtoFxsSlCheckResPonse"
                 }
               }
             }
@@ -238,6 +238,129 @@
         ],
         "x-trade-permission": true,
         "x-idempotent": true
+      }
+    },
+    "/v1/fxs/accounts/{acno}/settings/preview": {
+      "post": {
+        "tags": [
+          "Account settings"
+        ],
+        "summary": "Preview account settings",
+        "description": "Read each pair and side this settings save would change, with value ticks and timing. Nothing is written; the save owner, Trade permission and session PIN rules apply.",
+        "operationId": "SettingsPreview",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdApiFxsAcctPatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAccountSavePreviewResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/symbols": {
@@ -4133,7 +4256,7 @@
           "Partner pool"
         ],
         "summary": "Partner watch edit",
-        "description": "Partner keys only. Replace this key's watch list. Each symbol is upper-cased and duplicates are dropped; an\n            unknown market, or more symbols than the key's Cap, is refused and nothing is saved.",
+        "description": "Partner keys only. Replace this key's watch list. Each symbol is upper-cased, duplicates are dropped and\n            markets the pool cannot price are dropped; the reply lists the symbols saved. More symbols than the key's Cap is\n            refused and nothing is saved.",
         "operationId": "ReadingWatchEdit",
         "parameters": [
           {
@@ -4850,6 +4973,28 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
           }
         ],
         "responses": {
@@ -4919,6 +5064,120 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/DtoMemberActivityResPaged"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": false,
+        "x-idempotent": false
+      }
+    },
+    "/v1/fxs/activity/counts": {
+      "get": {
+        "tags": [
+          "Performance"
+        ],
+        "summary": "Activity counts",
+        "description": "How many activity rows the caller's accounts hold in the range (1 to 90 days, default 90): all, alerts, trades\n            and terminal events, for one account or all, and an optional search.",
+        "operationId": "ActivityCounts",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "days",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoMemberActivityCountsResPonse"
                 }
               }
             }
@@ -5708,7 +5967,7 @@
           "PlexAdvisor"
         ],
         "summary": "Decide advisor changes",
-        "description": "Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses\n            the account; omitted changes stay undecided. ACCEPT requires TrPin. Cancel refunds a queued ask. ACNO must match the\n            route. Trade key and Idempotency-Key required.",
+        "description": "Accept or decline individual Changes (SYM, Field, Decision) in the newest waiting answer. Empty SYM addresses\n            the account; omitted changes stay undecided. An API key needs no Trading PIN. Cancel refunds a queued ask. ACNO must match the\n            route. Trade key and Idempotency-Key required.",
         "operationId": "FadvAskPtch",
         "parameters": [
           {
@@ -6442,6 +6701,129 @@
         "x-idempotent": true
       }
     },
+    "/v1/fxs/accounts/{acno}/ftrd/retune/preview": {
+      "post": {
+        "tags": [
+          "PlexTrader"
+        ],
+        "summary": "Preview PlexTrader Retune",
+        "description": "Read the same account and pair changes as Retune without writing. PairChoices carries per-side value ticks. ACNO must match the route; a Trade key and the account trade gate are required.",
+        "operationId": "FtrdRetunePreview",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdRetune"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdRetune"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdRetune"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdRetune"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAccountSavePreviewResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": false
+      }
+    },
     "/v1/fxs/accounts/{acno}/ftrd/retune": {
       "post": {
         "tags": [
@@ -6574,6 +6956,129 @@
         ],
         "x-trade-permission": true,
         "x-idempotent": true
+      }
+    },
+    "/v1/fxs/accounts/{acno}/ftrd-auto/settings/preview": {
+      "post": {
+        "tags": [
+          "PlexTrader"
+        ],
+        "summary": "Preview trader settings",
+        "description": "Read each pair and side this trader settings save would change, with value ticks and timing. Nothing is written; the same Trade key and matching account are required.",
+        "operationId": "FtrdSettingsPreview",
+        "parameters": [
+          {
+            "name": "acno",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json-patch+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdAutoSettings"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdAutoSettings"
+              }
+            },
+            "text/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdAutoSettings"
+              }
+            },
+            "application/*+json": {
+              "schema": {
+                "$ref": "#/components/schemas/CmdFtrdAutoSettings"
+              }
+            }
+          }
+        },
+        "responses": {
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ObjectResPonse"
+                }
+              }
+            }
+          },
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DtoFxsAccountSavePreviewResPonse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "ApiKey": [ ]
+          }
+        ],
+        "x-trade-permission": true,
+        "x-idempotent": false
       }
     },
     "/v1/fxs/accounts/{acno}/ftrd/settings": {
@@ -7535,7 +8040,7 @@
           "Strategies"
         ],
         "summary": "Preview account strategy",
-        "description": "What applying a strategy to this account would change, per symbol, without changing anything. The strategy is\n            one of your own or a TradePlex preset (list them with the strategies route). Only the EA settings travel: a strategy's\n            PlexTrader settings never travel through this API. Needs the Trade permission on the account.",
+        "description": "What applying a strategy to this account would change, per symbol, without changing anything. The strategy is\n            one of your own or a TradePlex preset (list them with the strategies route). PairChoices carries the per-side value ticks. Only the EA settings travel: a strategy's\n            PlexTrader settings never travel through this API. Needs the Trade permission on the account.",
         "operationId": "AccountStrategyPreview",
         "parameters": [
           {
@@ -7667,7 +8172,7 @@
           "Strategies"
         ],
         "summary": "Apply account strategy",
-        "description": "Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the\n            strategy's settings, and a side that holds orders keeps what it must keep. The reply counts what changed and what was\n            held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the\n            account's PlexTrader routes. Needs the Trade permission on the account.",
+        "description": "Apply a strategy (one of your own or a TradePlex preset) to this account: the account and its symbols take the\n            strategy's settings, including held sides; a method change waits until flat. PairChoices carries the same ticks as the preview. The reply counts what changed and what was\n            held. A strategy's PlexTrader settings never travel this way: change PlexTrader's own settings in TradePlex or with the\n            account's PlexTrader routes. Needs the Trade permission on the account.",
         "operationId": "AccountStrategyApply",
         "parameters": [
           {
@@ -10928,6 +11433,16 @@
           },
           "Values": {
             "$ref": "#/components/schemas/DtoFtrdValues"
+          },
+          "PairChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsAccountSaveChoice"
+            },
+            "nullable": true
+          },
+          "ConfirmClose": {
+            "type": "boolean"
           }
         },
         "additionalProperties": false,
@@ -11146,6 +11661,13 @@
           "ISNO": {
             "type": "integer",
             "format": "int32"
+          },
+          "PairChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsAccountSaveChoice"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -11261,7 +11783,7 @@
         "properties": {
           "AcceptAll": {
             "type": "boolean",
-            "description": "Accept every undecided change of the answer; requires the Trading PIN."
+            "description": "Accept every undecided change of the answer; a member ACCEPT requires the Trading PIN."
           },
           "ACNO": {
             "type": "integer",
@@ -11325,6 +11847,16 @@
       "CmdFtrdAutoSettings": {
         "type": "object",
         "properties": {
+          "PairChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsAccountSaveChoice"
+            },
+            "nullable": true
+          },
+          "ConfirmClose": {
+            "type": "boolean"
+          },
           "BDYNMV": {
             "type": "integer",
             "format": "int32",
@@ -11786,6 +12318,13 @@
           "TrPin": {
             "type": "string",
             "nullable": true
+          },
+          "PairChoices": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsAccountSaveChoice"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -12168,7 +12707,7 @@
           }
         },
         "additionalProperties": false,
-        "description": "Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the\n            key's cap, is refused and nothing is saved."
+        "description": "Replace a partner key's watch list. Names are upper-cased and de-duplicated, and markets the pool cannot price\n            are dropped; the reply lists the symbols saved. More than the key's cap is refused and nothing is saved."
       },
       "CmdTermAccountExternalRef": {
         "type": "object",
@@ -14578,6 +15117,16 @@
       "DtoFtrdAuto": {
         "type": "object",
         "properties": {
+          "Reach": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsValueReach"
+            },
+            "nullable": true
+          },
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
+          },
           "CeilingsProfile": {
             "type": "boolean"
           },
@@ -15076,6 +15625,11 @@
       "DtoFtrdAutoPair": {
         "type": "object",
         "properties": {
+          "PRNO": {
+            "type": "integer",
+            "description": "The pair number for pair-follow preview and reset on this account.",
+            "format": "int64"
+          },
           "LimitDcaHold": {
             "type": "string",
             "nullable": true
@@ -15113,13 +15667,6 @@
           },
           "SellCanUndoTune": {
             "type": "boolean"
-          },
-          "DeferredAccountValueKeys": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "nullable": true
           },
           "Values": {
             "$ref": "#/components/schemas/DtoFtrdValues"
@@ -15240,6 +15787,28 @@
           "SellSlOff": {
             "type": "integer",
             "format": "int32"
+          },
+          "FollowLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "FixedValueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FixedValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsFixedValue"
+            },
+            "nullable": true
+          },
+          "StoppedSideLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -15617,6 +16186,197 @@
         "additionalProperties": false,
         "description": "Ordinary per-value edits. There is no account-wide stored switch."
       },
+      "DtoFxsAccountSaveCounts": {
+        "type": "object",
+        "properties": {
+          "Pairs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SidesTakingNow": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ValuesKeptFixedHere": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SidesHoldingOrders": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "MethodsWaitingUntilFlat": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SlsWaitingForPin": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsAccountSavePair": {
+        "type": "object",
+        "properties": {
+          "SYM": {
+            "type": "string",
+            "nullable": true
+          },
+          "PRNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Sides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsAccountSaveSide"
+            },
+            "nullable": true
+          },
+          "FollowLine": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsAccountSavePreview": {
+        "type": "object",
+        "properties": {
+          "Pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsAccountSavePair"
+            },
+            "nullable": true
+          },
+          "Counts": {
+            "$ref": "#/components/schemas/DtoFxsAccountSaveCounts"
+          },
+          "Summary": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsAccountSavePreviewResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsAccountSaveSide": {
+        "type": "object",
+        "properties": {
+          "Side": {
+            "type": "string",
+            "nullable": true
+          },
+          "HoldsOrders": {
+            "type": "boolean"
+          },
+          "FollowLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "Values": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsAccountSaveValue"
+            },
+            "nullable": true
+          },
+          "Lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "SlWaitingForPin": {
+            "type": "boolean"
+          },
+          "OrderCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "Stopped": {
+            "type": "boolean"
+          },
+          "Heading": {
+            "type": "string",
+            "nullable": true,
+            "readOnly": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsAccountSaveValue": {
+        "type": "object",
+        "properties": {
+          "Key": {
+            "type": "string",
+            "nullable": true
+          },
+          "Before": {
+            "type": "string",
+            "nullable": true
+          },
+          "After": {
+            "type": "string",
+            "nullable": true
+          },
+          "FixedHere": {
+            "type": "boolean"
+          },
+          "Ticked": {
+            "type": "boolean"
+          },
+          "Reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "When": {
+            "type": "string",
+            "nullable": true
+          },
+          "AccountValue": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoFxsAccountState": {
         "type": "object",
         "properties": {
@@ -15797,6 +16557,10 @@
       "DtoFxsAccountType": {
         "type": "object",
         "properties": {
+          "AccountMode": {
+            "type": "string",
+            "nullable": true
+          },
           "MarginMode": {
             "type": "string",
             "nullable": true
@@ -15813,6 +16577,16 @@
       "DtoFxsAcct": {
         "type": "object",
         "properties": {
+          "Reach": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsValueReach"
+            },
+            "nullable": true
+          },
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
+          },
           "RssLevel": {
             "type": "number",
             "format": "double",
@@ -15978,6 +16752,10 @@
             "nullable": true
           },
           "MARGIN_CCY": {
+            "type": "string",
+            "nullable": true
+          },
+          "ACCTMODE": {
             "type": "string",
             "nullable": true
           },
@@ -16403,6 +17181,9 @@
       "DtoFxsFadvAsk": {
         "type": "object",
         "properties": {
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
+          },
           "NewBot": {
             "type": "boolean",
             "description": "Sent from New bot's express Let AI choose plan."
@@ -16848,6 +17629,24 @@
             "nullable": true
           },
           "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsFixedValue": {
+        "type": "object",
+        "properties": {
+          "Key": {
+            "type": "string",
+            "nullable": true
+          },
+          "Value": {
+            "type": "string",
+            "nullable": true
+          },
+          "AccountValue": {
             "type": "string",
             "nullable": true
           }
@@ -17705,6 +18504,9 @@
       "DtoFxsPair": {
         "type": "object",
         "properties": {
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
+          },
           "Removing": {
             "type": "boolean"
           },
@@ -18289,6 +19091,28 @@
           "SyncMkAt": {
             "type": "string",
             "format": "date-time",
+            "nullable": true
+          },
+          "FollowLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "FixedValueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FixedValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsFixedValue"
+            },
+            "nullable": true
+          },
+          "StoppedSideLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "nullable": true
           }
         },
@@ -19023,6 +19847,28 @@
           "MARGIN_CCY": {
             "type": "string",
             "nullable": true
+          },
+          "FollowLine": {
+            "type": "string",
+            "nullable": true
+          },
+          "FixedValueCount": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FixedValues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsFixedValue"
+            },
+            "nullable": true
+          },
+          "StoppedSideLines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -19156,6 +20002,94 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/DtoFxsPreInfo"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsReachPair": {
+        "type": "object",
+        "properties": {
+          "PRNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "SYM": {
+            "type": "string",
+            "nullable": true
+          },
+          "Sides": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoFxsSlCheck": {
+        "type": "object",
+        "properties": {
+          "Pairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsSlCheck"
+            },
+            "nullable": true
+          },
+          "ACNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "SYM": {
+            "type": "string",
+            "nullable": true
+          },
+          "Message": {
+            "type": "string",
+            "description": "\"BUY SL 0.5% (hard, DCA Whole Side) would close 3 trades now, P/L -$1,234.56\".",
+            "nullable": true
+          },
+          "Sides": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FxsSlHold"
+            },
+            "description": "One per side the change would close trades on: the new values, what the EA has (Sent*), the trades and P/L.",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "T709 incident (Q459-A): the answer to a save whose SL would close open trades at once and that the member has not\n            confirmed (HTTP 409, in the reply's data): each side it would close trades on, with the trades and their P/L now. The member\n            confirms by sending the same save again with ConfirmClose (and the Trading PIN, as every settings save)."
+      },
+      "DtoFxsSlCheckResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoFxsSlCheck"
           },
           "code": {
             "type": "integer",
@@ -19668,6 +20602,9 @@
           "FtrdRefusals": {
             "type": "integer",
             "format": "int32"
+          },
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
           }
         },
         "additionalProperties": false
@@ -19763,6 +20700,13 @@
           },
           "ToFtrdAuto": {
             "type": "boolean"
+          },
+          "AccountSave": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsAccountSaveSide"
+            },
+            "nullable": true
           }
         },
         "additionalProperties": false,
@@ -19846,6 +20790,9 @@
           "FtrdRefusals": {
             "type": "integer",
             "format": "int32"
+          },
+          "AccountSave": {
+            "$ref": "#/components/schemas/DtoFxsAccountSavePreview"
           }
         },
         "additionalProperties": false,
@@ -20721,6 +21668,47 @@
         },
         "additionalProperties": false
       },
+      "DtoFxsValueReach": {
+        "type": "object",
+        "properties": {
+          "Key": {
+            "type": "string",
+            "nullable": true
+          },
+          "TotalPairs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "TotalSides": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PairsFollowing": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SidesFollowing": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "PairsFixedHere": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "SidesFixedHere": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "FixedPairs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DtoFxsReachPair"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
       "DtoMemberAccount": {
         "type": "object",
         "properties": {
@@ -21220,6 +22208,61 @@
           "At": {
             "type": "string",
             "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "DtoMemberActivityCounts": {
+        "type": "object",
+        "properties": {
+          "All": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Alerts": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Trades": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Terminal": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "additionalProperties": false,
+        "description": "TP624 § 6.75: how many activity rows each Activity facet holds for the chosen account, range and search."
+      },
+      "DtoMemberActivityCountsResPonse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/DtoMemberActivityCounts"
+          },
+          "code": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "isOk": {
+            "type": "boolean",
+            "readOnly": true
+          },
+          "message": {
+            "type": "string",
+            "nullable": true
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "chksum": {
+            "type": "string",
+            "nullable": true
           }
         },
         "additionalProperties": false
@@ -22556,6 +23599,35 @@
           2,
           3
         ]
+      },
+      "FxsAccountSaveChoice": {
+        "type": "object",
+        "properties": {
+          "PRNO": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "Side": {
+            "type": "string",
+            "nullable": true
+          },
+          "Unticked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          },
+          "Ticked": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "nullable": true
+          }
+        },
+        "additionalProperties": false,
+        "description": "A whole-pair untick is expanded by the screen into Unticked keys; no row state is stored or sent."
       },
       "FxsBeKind": {
         "enum": [

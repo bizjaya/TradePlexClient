@@ -395,6 +395,7 @@ internal sealed class FinHttpTransport
     {
         int? code = null;
         string? message = null;
+        JsonElement? data = null;
         IReadOnlyList<string>? errors = null;
         try
         {
@@ -407,11 +408,13 @@ internal sealed class FinHttpTransport
                 if (root.TryGetProperty("message", out var messageElement) && messageElement.ValueKind == JsonValueKind.String)
                     message = messageElement.GetString();
                 if (root.TryGetProperty("errors", out var errorsElement)) errors = ErrorStrings(errorsElement);
+                if (root.TryGetProperty("data", out var dataElement) && dataElement.ValueKind != JsonValueKind.Null)
+                    data = dataElement.Clone();
             }
         }
         catch (JsonException) { }
         return new FinApiException(statusCode, message ?? SafeFallbackMessage((HttpStatusCode)statusCode), code, errors,
-            errorCode: statusCode == 429 ? "rate_limited" : null, retryAfter: retryAfter);
+            errorCode: statusCode == 429 ? "rate_limited" : null, retryAfter: retryAfter, data: data);
     }
 
     private static IReadOnlyList<string> ErrorStrings(JsonElement errors) =>
@@ -430,7 +433,7 @@ internal sealed class FinHttpTransport
     {
         int? code = null;
         string? message = null, error = null, lane = null, catag = null, tier = null;
-        JsonElement? limit = null;
+        JsonElement? limit = null, data = null;
         IReadOnlyList<string>? errors = null;
         try
         {
@@ -456,12 +459,14 @@ internal sealed class FinHttpTransport
                 tier = Text(root, "tier");
                 if (root.TryGetProperty("limit", out var limitElement) && limitElement.ValueKind != JsonValueKind.Null)
                     limit = limitElement.Clone();
+                if (root.TryGetProperty("data", out var dataElement) && dataElement.ValueKind != JsonValueKind.Null)
+                    data = dataElement.Clone();
             }
         }
         catch (JsonException) { }
         return new FinApiException(statusCode, message ?? SafeFallbackMessage((HttpStatusCode)statusCode), code, errors,
             errorCode: statusCode == 429 ? "rate_limited" : null, retryAfter: retryAfter,
-            error: error, lane: lane, limit: limit, catag: catag, tier: tier);
+            error: error, lane: lane, limit: limit, catag: catag, tier: tier, data: data);
     }
 
     private static string? Text(JsonElement element, string name) =>

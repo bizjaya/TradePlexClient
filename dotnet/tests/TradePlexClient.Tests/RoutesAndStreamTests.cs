@@ -68,6 +68,61 @@ public sealed class RoutesAndStreamTests
     }
 
     [Fact]
+    public async Task AccountSavePreviewsSendPairChoicesOnTheThreePreviewRoutes()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        var choices = new[] { new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] } };
+
+        await fin.Copy.Accounts.PreviewSettingsAsync(41, new CmdApiFxsAcctPatch { ConfirmClose = true, PairChoices = choices });
+        await fin.Copy.Accounts.PreviewFtrdSettingsAsync(41, new CmdFtrdAutoSettings { ConfirmClose = true, PairChoices = choices });
+        await fin.Copy.Accounts.PreviewFtrdRetuneAsync(41, new CmdFtrdRetune { PairChoices = choices });
+
+        Assert.Equal(new[] {
+            "https://api.tradeplex.io/v1/fxs/accounts/41/settings/preview",
+            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd-auto/settings/preview",
+            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd/retune/preview",
+        }, handler.Requests.Select(request => request.RequestUri!.AbsoluteUri));
+        Assert.Contains("\"ConfirmClose\":true", handler.Bodies[0]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
+    }
+
+    [Fact]
+    public async Task ActivityCountsUsesTheContractRouteAndFilters()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        await fin.Copy.Fx.ActivityCountsAsync(41, "EUR", 30);
+        Assert.Equal("https://api.tradeplex.io/v1/fxs/activity/counts?acno=41&search=EUR&days=30",
+            handler.Requests.Single().RequestUri!.AbsoluteUri);
+    }
+
+    [Fact]
+    public async Task SlConfirmationConflictPreservesPairsAndAllowsTheSameCommandToBeConfirmed()
+    {
+        var calls = 0;
+        var handler = new Handler(_ => ++calls == 1
+            ? new HttpResponseMessage(HttpStatusCode.Conflict)
+            {
+                Content = new StringContent("{\"data\":{\"Pairs\":[{\"PRNO\":7,\"SYM\":\"EURUSD\"}]},\"code\":409,\"isOk\":false,\"message\":\"Confirm closing trades.\",\"errors\":[]}", Encoding.UTF8, "application/json")
+            }
+            : Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        var command = new CmdApiFxsAcctPatch { ConfirmClose = false,
+            PairChoices = [new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] }] };
+
+        var error = await Assert.ThrowsAsync<FinApiException>(() => fin.Copy.Accounts.PatchSettingsAsync(41, command));
+        Assert.Equal(7, error.Data!.Value.GetProperty("Pairs")[0].GetProperty("PRNO").GetInt64());
+        command.ConfirmClose = true;
+        command.TrPin = "1234";
+        await fin.Copy.Accounts.PatchSettingsAsync(41, command);
+
+        Assert.Contains("\"ConfirmClose\":true", handler.Bodies[1]);
+        Assert.Contains("\"TrPin\":\"1234\"", handler.Bodies[1]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
+    }
+
+    [Fact]
     public async Task StreamThatCannotOpenIsANetworkError()
     {
         var handler = new Handler(_ => throw new HttpRequestException("refused"));
@@ -193,8 +248,11 @@ public sealed class RoutesAndStreamTests
         var handler = new Handler(request => Json(request.Method == HttpMethod.Get ? "{\"data\":[],\"code\":200,\"isOk\":true}" : Ok));
         using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
 
-        await fin.Copy.Accounts.PreviewStrategyAsync(1234567890, new CmdApiFxsStgApply { ISNO = 42 });
-        await fin.Copy.Accounts.ApplyStrategyAsync(1234567890, new CmdApiFxsStgApply { ISNO = 42 });
+        var choices = new[] { new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] } };
+        await fin.Copy.Accounts.PreviewStrategyAsync(1234567890,
+            new CmdApiFxsStgApply { ISNO = 42, PairChoices = choices });
+        await fin.Copy.Accounts.ApplyStrategyAsync(1234567890,
+            new CmdApiFxsStgApply { ISNO = 42, PairChoices = choices });
         await fin.Copy.Fx.MakeStrategyAsync(new CmdFxsStgMake { StratName = "Mine" });
         await fin.Copy.Fx.PatchStrategyAsync(42, new CmdFxsStgPatch { StratName = "Renamed" });
         await fin.Copy.Fx.StrategiesAsync();
@@ -209,6 +267,8 @@ public sealed class RoutesAndStreamTests
             "GET https://api.tradeplex.io/v1/fxs/strategies"
         }, uris);
         Assert.Contains("\"ISNO\":42", handler.Bodies[1]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[0]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
     }
 
     [Fact]
