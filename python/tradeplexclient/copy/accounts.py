@@ -84,6 +84,10 @@ class AccountsResource(Group):
         return self._service.data(
             "PATCH", f"{account_path(acno)}/settings", body=command, idempotency_key=idempotency_key)
 
+    def preview_settings(self, acno: int, command: t.CmdApiFxsAcctPatch) -> t.DtoFxsAccountSavePreview:
+        """Preview account settings and pair follow changes without saving them."""
+        return self._service.data("POST", f"{account_path(acno)}/settings/preview", body=command)
+
     def pairs(
         self, acno: int, page: Optional[PageQuery] = None, search: Optional[str] = None
     ) -> Page[t.DtoFxsPair]:
@@ -357,12 +361,20 @@ class AccountsResource(Group):
         return self._service.data(
             "POST", f"{account_path(acno)}/ftrd/retune", body=command, idempotency_key=idempotency_key)
 
+    def preview_ftrd_retune(self, acno: int, command: t.CmdFtrdRetune) -> t.DtoFxsAccountSavePreview:
+        """Preview FinTrader retune changes without saving them."""
+        return self._service.data("POST", f"{account_path(acno)}/ftrd/retune/preview", body=command)
+
     def save_ftrd_settings(
         self, acno: int, command: t.CmdFtrdAutoSettings, *, idempotency_key: Optional[str] = None
     ) -> t.DtoFtrdAuto:
         """Write FinTrader settings; use a stable idempotency key for retries."""
         return self._service.data(
             "POST", f"{account_path(acno)}/ftrd/settings", body=command, idempotency_key=idempotency_key)
+
+    def preview_ftrd_settings(self, acno: int, command: t.CmdFtrdAutoSettings) -> t.DtoFxsAccountSavePreview:
+        """Preview FinTrader settings and pair follow changes without saving them."""
+        return self._service.data("POST", f"{account_path(acno)}/ftrd/settings/preview", body=command)
 
     def set_ftrd_pair_mode(
         self, acno: int, command: t.CmdFtrdPairMode, *, idempotency_key: Optional[str] = None

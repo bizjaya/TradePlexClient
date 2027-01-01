@@ -73,6 +73,22 @@ describe("server-sent events", () => {
   });
 });
 
+describe("account save previews", () => {
+  it("sends account, FinTrader settings and retune previews with the command fields", async () => {
+    const { calls, client } = recorder();
+    const choices = [{ PRNO: 7, Side: "BUY", Unticked: ["TPP"], Ticked: ["SLP"] }];
+    await client.copy.accounts.previewSettings(41, { ConfirmClose: true, PairChoices: choices });
+    await client.copy.accounts.previewFtrdSettings(41, { ConfirmClose: true, PairChoices: choices });
+    await client.copy.accounts.previewFtrdRetune(41, { PairChoices: choices });
+    expect(calls.map((call) => [call.method, call.url.pathname])).toEqual([
+      ["POST", "/v1/fxs/accounts/41/settings/preview"],
+      ["POST", "/v1/fxs/accounts/41/ftrd/settings/preview"],
+      ["POST", "/v1/fxs/accounts/41/ftrd/retune/preview"],
+    ]);
+    expect(calls[0]?.body).toMatchObject({ ConfirmClose: true, PairChoices: choices });
+  });
+});
+
 describe("routes", () => {
   it("carries the filters of cross-account lists", async () => {
     const { calls, client } = recorder(() => json([]));

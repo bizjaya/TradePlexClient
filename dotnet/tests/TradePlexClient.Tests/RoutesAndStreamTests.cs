@@ -68,6 +68,26 @@ public sealed class RoutesAndStreamTests
     }
 
     [Fact]
+    public async Task AccountSavePreviewsSendPairChoicesOnTheThreePreviewRoutes()
+    {
+        var handler = new Handler(_ => Json("{\"data\":{},\"code\":200,\"isOk\":true}"));
+        using var fin = new TradePlexClient(new TradePlexClientOptions("test"), handler);
+        var choices = new[] { new FxsAccountSaveChoice { PRNO = 7, Side = "BUY", Unticked = ["TPP"], Ticked = ["SLP"] } };
+
+        await fin.Copy.Accounts.PreviewSettingsAsync(41, new CmdApiFxsAcctPatch { ConfirmClose = true, PairChoices = choices });
+        await fin.Copy.Accounts.PreviewFtrdSettingsAsync(41, new CmdFtrdAutoSettings { ConfirmClose = true, PairChoices = choices });
+        await fin.Copy.Accounts.PreviewFtrdRetuneAsync(41, new CmdFtrdRetune { PairChoices = choices });
+
+        Assert.Equal(new[] {
+            "https://api.tradeplex.io/v1/fxs/accounts/41/settings/preview",
+            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd/settings/preview",
+            "https://api.tradeplex.io/v1/fxs/accounts/41/ftrd/retune/preview",
+        }, handler.Requests.Select(request => request.RequestUri!.AbsoluteUri));
+        Assert.Contains("\"ConfirmClose\":true", handler.Bodies[0]);
+        Assert.Contains("\"PairChoices\"", handler.Bodies[1]);
+    }
+
+    [Fact]
     public async Task StreamThatCannotOpenIsANetworkError()
     {
         var handler = new Handler(_ => throw new HttpRequestException("refused"));

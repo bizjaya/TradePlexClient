@@ -106,6 +106,12 @@ public sealed class AccountsResource
     public Task<DtoFxsAcct> GetSettingsAsync(long acno, CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoFxsAcct>("GET", Account(acno) + "/settings", cancellationToken: cancellationToken);
 
+    /// <summary>Previews account settings and pair follow changes without saving them.</summary>
+    public Task<DtoFxsAccountSavePreview> PreviewSettingsAsync(long acno, CmdApiFxsAcctPatch command,
+        CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoFxsAccountSavePreview>("POST", Account(acno) + "/settings/preview", command,
+            cancellationToken: cancellationToken);
+
     /// <summary>Reads the account FinTrader dashboard, including its settings, pairs, advice and decisions.</summary>
     public Task<DtoFtrdAuto> GetFtrdAsync(long acno, CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoFtrdAuto>("GET", Account(acno) + "/ftrd", cancellationToken: cancellationToken);
@@ -173,10 +179,22 @@ public sealed class AccountsResource
         string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoFtrdAuto>("POST", Account(acno) + "/ftrd/retune", command, idempotencyKey, cancellationToken);
 
+    /// <summary>Previews FinTrader retune changes without saving them.</summary>
+    public Task<DtoFxsAccountSavePreview> PreviewFtrdRetuneAsync(long acno, CmdFtrdRetune command,
+        CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoFxsAccountSavePreview>("POST", Account(acno) + "/ftrd/retune/preview", command,
+            cancellationToken: cancellationToken);
+
     /// <summary>Saves account FinTrader settings. Requires a stable Idempotency-Key.</summary>
     public Task<DtoFtrdAuto> SaveFtrdSettingsAsync(long acno, CmdFtrdAutoSettings command,
         string? idempotencyKey = null, CancellationToken cancellationToken = default) =>
         _http.SendAsync<DtoFtrdAuto>("POST", Account(acno) + "/ftrd/settings", command, idempotencyKey, cancellationToken);
+
+    /// <summary>Previews FinTrader settings and pair follow changes without saving them.</summary>
+    public Task<DtoFxsAccountSavePreview> PreviewFtrdSettingsAsync(long acno, CmdFtrdAutoSettings command,
+        CancellationToken cancellationToken = default) =>
+        _http.SendAsync<DtoFxsAccountSavePreview>("POST", Account(acno) + "/ftrd/settings/preview", command,
+            cancellationToken: cancellationToken);
 
     /// <summary>Sets one pair's FinTrader mode. Requires a stable Idempotency-Key.</summary>
     public Task<DtoFtrdAuto> SetFtrdPairModeAsync(long acno, CmdFtrdPairMode command,

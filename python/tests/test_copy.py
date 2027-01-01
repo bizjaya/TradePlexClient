@@ -103,6 +103,21 @@ def test_a_write_carries_a_fresh_idempotency_key_and_drops_null_fields(make_clie
     assert transport.last.headers["Idempotency-Key"] == "my-key"
 
 
+def test_account_save_previews_send_pair_choices(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}))
+    choices = [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}]
+    fin.copy.accounts.preview_settings(41, {"ACNO": 41, "ConfirmClose": True, "PairChoices": choices})
+    fin.copy.accounts.preview_ftrd_settings(41, {"ACNO": 41, "ConfirmClose": True, "PairChoices": choices})
+    fin.copy.accounts.preview_ftrd_retune(41, {"ACNO": 41, "PairChoices": choices})
+    assert [(request.method, path_of(request)) for request in transport.requests] == [
+        ("POST", "/v1/fxs/accounts/41/settings/preview"),
+        ("POST", "/v1/fxs/accounts/41/ftrd/settings/preview"),
+        ("POST", "/v1/fxs/accounts/41/ftrd/retune/preview"),
+    ]
+    assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
+
+
+
 def test_a_write_is_retried_on_5xx_with_the_same_key(make_client: MakeClient) -> None:
     fin, transport = make_client(reply({"message": "x"}, status=503), envelope({"Queued": True}))
     fin.copy.orders.make(1, {"SYM": "EURUSD"})
