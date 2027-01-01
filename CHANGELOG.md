@@ -2,7 +2,7 @@
 
 ## 0.32.0 (2027-01-02)
 
-- Refresh the public contract with the account-save confirmation and pair-choice fields, follow state, stop-loss check pairs, save preview data, and the new preview routes.
+- Refresh the public contract with the account-save confirmation and pair-choice fields, follow state, stop-loss check pairs, save preview data, the new preview routes, and activity counts.
 - Add account settings, PlexTrader settings and Retune preview calls in the .NET, TypeScript and Python clients.
 - Keep response data on API errors so a caller can read the stop-loss check pairs from a 409, then resend the command with ConfirmClose and TrPin.
 
