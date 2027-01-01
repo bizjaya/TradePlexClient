@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.32.0 (2027-01-02)
+
+- Refresh the public contract with the account-save confirmation and pair-choice fields, follow state, stop-loss check pairs, save preview data, and the new preview routes.
+- Add account settings, PlexTrader settings and Retune preview calls in the .NET, TypeScript and Python clients.
+- Keep response data on API errors so a caller can read the stop-loss check pairs from a 409, then resend the command with ConfirmClose and TrPin.
+
 ## 0.31.0 (2026-12-29)
 
 - TP624 Q239-A: the EA sync carries `ACCTMODE`, the terminal's own account trade mode (`DEMO`, `CONTEST` or `REAL`).
