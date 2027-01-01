@@ -265,6 +265,12 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("Values")]
         public DtoFtrdValues? Values { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("PairChoices")]
+        public System.Collections.Generic.ICollection<FxsAccountSaveChoice>? PairChoices { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ConfirmClose")]
+        public bool? ConfirmClose { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -442,6 +448,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ISNO")]
         public int? ISNO { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("PairChoices")]
+        public System.Collections.Generic.ICollection<FxsAccountSaveChoice>? PairChoices { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -550,7 +559,7 @@ namespace TradePlex
     {
 
         /// <summary>
-        /// Accept every undecided change of the answer; requires the Trading PIN.
+        /// Accept every undecided change of the answer; a member ACCEPT requires the Trading PIN.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("AcceptAll")]
         public bool? AcceptAll { get; set; } = default!;
@@ -611,6 +620,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdFtrdAutoSettings
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("PairChoices")]
+        public System.Collections.Generic.ICollection<FxsAccountSaveChoice>? PairChoices { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ConfirmClose")]
+        public bool? ConfirmClose { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("BDYNMV")]
         public int? BDYNMV { get; set; } = default!;
@@ -1016,6 +1031,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("TrPin")]
         public string? TrPin { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("PairChoices")]
+        public System.Collections.Generic.ICollection<FxsAccountSaveChoice>? PairChoices { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1358,8 +1376,8 @@ namespace TradePlex
     }
 
     /// <summary>
-    /// Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or more than the
-    /// <br/>            key's cap, is refused and nothing is saved.
+    /// Replace a partner key's watch list. Names are upper-cased and de-duplicated, and markets the pool cannot price
+    /// <br/>            are dropped; the reply lists the symbols saved. More than the key's cap is refused and nothing is saved.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class CmdPoolWatchEdit
@@ -3389,6 +3407,12 @@ namespace TradePlex
     public partial class DtoFtrdAuto
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("Reach")]
+        public System.Collections.Generic.ICollection<DtoFxsValueReach>? Reach { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("CeilingsProfile")]
         public bool? CeilingsProfile { get; set; } = default!;
 
@@ -3773,6 +3797,12 @@ namespace TradePlex
     public partial class DtoFtrdAutoPair
     {
 
+        /// <summary>
+        /// The pair number for pair-follow preview and reset on this account.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("PRNO")]
+        public long? PRNO { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("LimitDcaHold")]
         public string? LimitDcaHold { get; set; } = default!;
 
@@ -3805,9 +3835,6 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SellCanUndoTune")]
         public bool? SellCanUndoTune { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("DeferredAccountValueKeys")]
-        public System.Collections.Generic.ICollection<string>? DeferredAccountValueKeys { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("Values")]
         public DtoFtrdValues? Values { get; set; } = default!;
@@ -3925,6 +3952,18 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SellSlOff")]
         public int? SellSlOff { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FollowLine")]
+        public string? FollowLine { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValueCount")]
+        public int? FixedValueCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValues")]
+        public System.Collections.Generic.ICollection<DtoFxsFixedValue>? FixedValues { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("StoppedSideLines")]
+        public System.Collections.Generic.ICollection<string>? StoppedSideLines { get; set; } = default!;
 
     }
 
@@ -4235,6 +4274,150 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSaveCounts
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Pairs")]
+        public int? Pairs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SidesTakingNow")]
+        public int? SidesTakingNow { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ValuesKeptFixedHere")]
+        public int? ValuesKeptFixedHere { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SidesHoldingOrders")]
+        public int? SidesHoldingOrders { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("MethodsWaitingUntilFlat")]
+        public int? MethodsWaitingUntilFlat { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SlsWaitingForPin")]
+        public int? SlsWaitingForPin { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSavePair
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("SYM")]
+        public string? SYM { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PRNO")]
+        public long? PRNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sides")]
+        public System.Collections.Generic.ICollection<DtoFxsAccountSaveSide>? Sides { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FollowLine")]
+        public string? FollowLine { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSavePreview
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Pairs")]
+        public System.Collections.Generic.ICollection<DtoFxsAccountSavePair>? Pairs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Counts")]
+        public DtoFxsAccountSaveCounts? Counts { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Summary")]
+        public string? Summary { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSavePreviewResPonse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public DtoFxsAccountSavePreview? Data { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOk")]
+        public bool? IsOk { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.ICollection<string>? Errors { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("chksum")]
+        public string? Chksum { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSaveSide
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Side")]
+        public string? Side { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("HoldsOrders")]
+        public bool? HoldsOrders { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FollowLine")]
+        public string? FollowLine { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Values")]
+        public System.Collections.Generic.ICollection<DtoFxsAccountSaveValue>? Values { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Lines")]
+        public System.Collections.Generic.ICollection<string>? Lines { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SlWaitingForPin")]
+        public bool? SlWaitingForPin { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("OrderCount")]
+        public int? OrderCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Stopped")]
+        public bool? Stopped { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Heading")]
+        public string? Heading { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsAccountSaveValue
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Key")]
+        public string? Key { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Before")]
+        public string? Before { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("After")]
+        public string? After { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedHere")]
+        public bool? FixedHere { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Ticked")]
+        public bool? Ticked { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reason")]
+        public string? Reason { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("When")]
+        public string? When { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountValue")]
+        public string? AccountValue { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsAccountState
     {
 
@@ -4366,6 +4549,9 @@ namespace TradePlex
     public partial class DtoFxsAccountType
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("AccountMode")]
+        public string? AccountMode { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("MarginMode")]
         public string? MarginMode { get; set; } = default!;
 
@@ -4380,6 +4566,12 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsAcct
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Reach")]
+        public System.Collections.Generic.ICollection<DtoFxsValueReach>? Reach { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("RssLevel")]
         public double? RssLevel { get; set; } = default!;
@@ -4526,6 +4718,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("MARGIN_CCY")]
         public string? MARGIN_CCY { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ACCTMODE")]
+        public string? ACCTMODE { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("MARGMODE")]
         public string? MARGMODE { get; set; } = default!;
@@ -4816,6 +5011,9 @@ namespace TradePlex
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoFxsFadvAsk
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
 
         /// <summary>
         /// Sent from New bot's express Let AI choose plan.
@@ -5167,6 +5365,21 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("chksum")]
         public string? Chksum { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsFixedValue
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Key")]
+        public string? Key { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Value")]
+        public string? Value { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountValue")]
+        public string? AccountValue { get; set; } = default!;
 
     }
 
@@ -5829,6 +6042,9 @@ namespace TradePlex
     public partial class DtoFxsPair
     {
 
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("Removing")]
         public bool? Removing { get; set; } = default!;
 
@@ -6212,6 +6428,18 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("SyncMkAt")]
         public System.DateTimeOffset? SyncMkAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FollowLine")]
+        public string? FollowLine { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValueCount")]
+        public int? FixedValueCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValues")]
+        public System.Collections.Generic.ICollection<DtoFxsFixedValue>? FixedValues { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("StoppedSideLines")]
+        public System.Collections.Generic.ICollection<string>? StoppedSideLines { get; set; } = default!;
 
     }
 
@@ -6748,6 +6976,18 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("MARGIN_CCY")]
         public string? MARGIN_CCY { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("FollowLine")]
+        public string? FollowLine { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValueCount")]
+        public int? FixedValueCount { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedValues")]
+        public System.Collections.Generic.ICollection<DtoFxsFixedValue>? FixedValues { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("StoppedSideLines")]
+        public System.Collections.Generic.ICollection<string>? StoppedSideLines { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -6850,6 +7090,77 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("data")]
         public DtoFxsPreInfo? Data { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOk")]
+        public bool? IsOk { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.ICollection<string>? Errors { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("chksum")]
+        public string? Chksum { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsReachPair
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("PRNO")]
+        public long? PRNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SYM")]
+        public string? SYM { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Sides")]
+        public System.Collections.Generic.ICollection<string>? Sides { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// T709 incident (Q459-A): the answer to a save whose SL would close open trades at once and that the member has not
+    /// <br/>            confirmed (HTTP 409, in the reply's data): each side it would close trades on, with the trades and their P/L now. The member
+    /// <br/>            confirms by sending the same save again with ConfirmClose (and the Trading PIN, as every settings save).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsSlCheck
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Pairs")]
+        public System.Collections.Generic.ICollection<DtoFxsSlCheck>? Pairs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("ACNO")]
+        public long? ACNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SYM")]
+        public string? SYM { get; set; } = default!;
+
+        /// <summary>
+        /// "BUY SL 0.5% (hard, DCA Whole Side) would close 3 trades now, P/L -$1,234.56".
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Message")]
+        public string? Message { get; set; } = default!;
+
+        /// <summary>
+        /// One per side the change would close trades on: the new values, what the EA has (Sent*), the trades and P/L.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("Sides")]
+        public System.Collections.Generic.ICollection<FxsSlHold>? Sides { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsSlCheckResPonse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public DtoFxsSlCheck? Data { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public int? Code { get; set; } = default!;
@@ -7249,6 +7560,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("FtrdRefusals")]
         public int? FtrdRefusals { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -7327,6 +7641,9 @@ namespace TradePlex
         [System.Text.Json.Serialization.JsonPropertyName("ToFtrdAuto")]
         public bool? ToFtrdAuto { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public System.Collections.Generic.ICollection<DtoFxsAccountSaveSide>? AccountSave { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -7386,6 +7703,9 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("FtrdRefusals")]
         public int? FtrdRefusals { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("AccountSave")]
+        public DtoFxsAccountSavePreview? AccountSave { get; set; } = default!;
 
     }
 
@@ -8047,6 +8367,36 @@ namespace TradePlex
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoFxsValueReach
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("Key")]
+        public string? Key { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TotalPairs")]
+        public int? TotalPairs { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("TotalSides")]
+        public int? TotalSides { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PairsFollowing")]
+        public int? PairsFollowing { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SidesFollowing")]
+        public int? SidesFollowing { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("PairsFixedHere")]
+        public int? PairsFixedHere { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("SidesFixedHere")]
+        public int? SidesFixedHere { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("FixedPairs")]
+        public System.Collections.Generic.ICollection<DtoFxsReachPair>? FixedPairs { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DtoMemberAccount
     {
 
@@ -8444,6 +8794,51 @@ namespace TradePlex
 
         [System.Text.Json.Serialization.JsonPropertyName("At")]
         public System.DateTimeOffset? At { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// TP624 § 6.75: how many activity rows each Activity facet holds for the chosen account, range and search.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoMemberActivityCounts
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("All")]
+        public long? All { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Alerts")]
+        public long? Alerts { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Trades")]
+        public long? Trades { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Terminal")]
+        public long? Terminal { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DtoMemberActivityCountsResPonse
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("data")]
+        public DtoMemberActivityCounts? Data { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("isOk")]
+        public bool? IsOk { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("errors")]
+        public System.Collections.Generic.ICollection<string>? Errors { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("chksum")]
+        public string? Chksum { get; set; } = default!;
 
     }
 
@@ -9578,6 +9973,27 @@ namespace TradePlex
 
         [System.Runtime.Serialization.EnumMember(Value = @"HALT")]
         HALT = 3,
+
+    }
+
+    /// <summary>
+    /// A whole-pair untick is expanded by the screen into Unticked keys; no row state is stored or sent.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.7.1.0 (NJsonSchema v11.6.1.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FxsAccountSaveChoice
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("PRNO")]
+        public long? PRNO { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Side")]
+        public string? Side { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Unticked")]
+        public System.Collections.Generic.ICollection<string>? Unticked { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("Ticked")]
+        public System.Collections.Generic.ICollection<string>? Ticked { get; set; } = default!;
 
     }
 

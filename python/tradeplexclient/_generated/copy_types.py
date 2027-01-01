@@ -76,6 +76,8 @@ class CmdApiFxsAcctPatch(TypedDict, total=False):
     SigHot: "SigMins"
     TrPin: Optional[str]
     Values: "DtoFtrdValues"
+    PairChoices: Optional[List["FxsAccountSaveChoice"]]
+    ConfirmClose: bool
 
 class CmdApiFxsAdopt(TypedDict, total=False):
     """Press "Adopt open trades" for the account in the route. With Preview true, the reply shows what
@@ -138,6 +140,7 @@ class CmdApiFxsPreInfo(TypedDict, total=False):
 class CmdApiFxsStgApply(TypedDict, total=False):
     """Apply one of the member's strategies to the account in the route (preview or apply)."""
     ISNO: int
+    PairChoices: Optional[List["FxsAccountSaveChoice"]]
 
 class CmdApiWebhookSet(TypedDict, total=False):
     """The key's webhook: the HTTPS address (port 443 only) TradePlex POSTs to when the key's accounts
@@ -181,7 +184,7 @@ class CmdFadvAskPtch(TypedDict, total=False):
     PIN (on the member routes); a change left out of Changes stays undecided.
     """
     AcceptAll: bool
-    """Accept every undecided change of the answer; requires the Trading PIN."""
+    """Accept every undecided change of the answer; a member ACCEPT requires the Trading PIN."""
     ACNO: int
     AskId: Optional[str]
     Cancel: bool
@@ -203,6 +206,8 @@ class CmdFadvStgEdit(TypedDict, total=False):
     Settings: "DtoFadvStg"
 
 class CmdFtrdAutoSettings(TypedDict, total=False):
+    PairChoices: Optional[List["FxsAccountSaveChoice"]]
+    ConfirmClose: bool
     BDYNMV: Optional[int]
     SDYNMV: Optional[int]
     DynmPlay: Optional[str]
@@ -383,6 +388,7 @@ class CmdFtrdPairRules(TypedDict, total=False):
 class CmdFtrdRetune(TypedDict, total=False):
     ACNO: int
     TrPin: Optional[str]
+    PairChoices: Optional[List["FxsAccountSaveChoice"]]
 
 class CmdFxsCancelWaiting(TypedDict, total=False):
     Oid: int
@@ -521,9 +527,10 @@ class CmdMemberDemoMake(TypedDict, total=False):
     RiskAccepted: bool
 
 class CmdPoolWatchEdit(TypedDict, total=False):
-    """Replace a partner key's watch list. Names are upper-cased and de-duplicated; an unknown one, or
-    more than the
-    key's cap, is refused and nothing is saved.
+    """Replace a partner key's watch list. Names are upper-cased and de-duplicated, and markets the
+    pool cannot price
+    are dropped; the reply lists the symbols saved. More than the key's cap is refused and nothing
+    is saved.
     """
     Symbols: Optional[List[str]]
 
@@ -1234,6 +1241,8 @@ class DtoFleetAccountResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFtrdAuto(TypedDict, total=False):
+    Reach: Optional[List["DtoFxsValueReach"]]
+    AccountSave: "DtoFxsAccountSavePreview"
     CeilingsProfile: bool
     EntriesPaused: bool
     NewExitsDemoOnly: bool
@@ -1375,6 +1384,8 @@ class DtoFtrdAutoOutcome(TypedDict, total=False):
     """OPENED (PlexTrader opened the trade) or MANAGED (PlexTrader set its exits)."""
 
 class DtoFtrdAutoPair(TypedDict, total=False):
+    PRNO: int
+    """The pair number for pair-follow preview and reset on this account."""
     LimitDcaHold: Optional[str]
     BuyBehaviour: "FxsFtrdSideState"
     BuyBadge: "DtoFtrdSideBehaviour"
@@ -1386,7 +1397,6 @@ class DtoFtrdAutoPair(TypedDict, total=False):
     StanceSource: Optional[str]
     BuyCanUndoTune: bool
     SellCanUndoTune: bool
-    DeferredAccountValueKeys: Optional[List[str]]
     Values: "DtoFtrdValues"
     BuyEntryWait: Optional[str]
     SellEntryWait: Optional[str]
@@ -1450,6 +1460,10 @@ class DtoFtrdAutoPair(TypedDict, total=False):
     SL; Hand to PlexTrader hands them over.
     """
     SellSlOff: int
+    FollowLine: Optional[str]
+    FixedValueCount: int
+    FixedValues: Optional[List["DtoFxsFixedValue"]]
+    StoppedSideLines: Optional[List[str]]
 
 class DtoFtrdAutoPlaybook(TypedDict, total=False):
     Id: Optional[str]
@@ -1574,6 +1588,54 @@ class DtoFtrdValues(TypedDict, total=False):
     it.
     """
 
+class DtoFxsAccountSaveCounts(TypedDict, total=False):
+    Pairs: int
+    SidesTakingNow: int
+    ValuesKeptFixedHere: int
+    SidesHoldingOrders: int
+    MethodsWaitingUntilFlat: int
+    SlsWaitingForPin: int
+
+class DtoFxsAccountSavePair(TypedDict, total=False):
+    SYM: Optional[str]
+    PRNO: int
+    Sides: Optional[List["DtoFxsAccountSaveSide"]]
+    FollowLine: Optional[str]
+
+class DtoFxsAccountSavePreview(TypedDict, total=False):
+    Pairs: Optional[List["DtoFxsAccountSavePair"]]
+    Counts: "DtoFxsAccountSaveCounts"
+    Summary: Optional[str]
+
+class DtoFxsAccountSavePreviewResPonse(TypedDict, total=False):
+    data: "DtoFxsAccountSavePreview"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
+
+class DtoFxsAccountSaveSide(TypedDict, total=False):
+    Side: Optional[str]
+    HoldsOrders: bool
+    FollowLine: Optional[str]
+    Values: Optional[List["DtoFxsAccountSaveValue"]]
+    Lines: Optional[List[str]]
+    SlWaitingForPin: bool
+    OrderCount: int
+    Stopped: bool
+    Heading: Optional[str]
+
+class DtoFxsAccountSaveValue(TypedDict, total=False):
+    Key: Optional[str]
+    Before: Optional[str]
+    After: Optional[str]
+    FixedHere: bool
+    Ticked: bool
+    Reason: Optional[str]
+    When: Optional[str]
+    AccountValue: Optional[str]
+
 class DtoFxsAccountState(TypedDict, total=False):
     TerminalId: Optional[str]
     TERMID: Optional[str]
@@ -1628,6 +1690,7 @@ class DtoFxsAccountStateResPonse(TypedDict, total=False):
     chksum: Optional[str]
 
 class DtoFxsAccountType(TypedDict, total=False):
+    AccountMode: Optional[str]
     MarginMode: Optional[str]
     HedgeAllowed: bool
     FifoClose: bool
@@ -1635,6 +1698,8 @@ class DtoFxsAccountType(TypedDict, total=False):
 DtoFxsAcct = TypedDict(
     "DtoFxsAcct",
     {
+        "Reach": Optional[List["DtoFxsValueReach"]],
+        "AccountSave": "DtoFxsAccountSavePreview",
         "RssLevel": Optional[float],
         "RssVersion": Optional[int],
         "TradingLevel": float,
@@ -1678,6 +1743,7 @@ DtoFxsAcct = TypedDict(
         "IDLETERMSEEN": Optional[str],
         "BRKRNAME": Optional[str],
         "MARGIN_CCY": Optional[str],
+        "ACCTMODE": Optional[str],
         "MARGMODE": Optional[str],
         "ACCTHEDGE": bool,
         "ACCTFIFO": bool,
@@ -1783,6 +1849,7 @@ class DtoFxsFadvAsk(TypedDict, total=False):
     cost. A null field is left off
     the wire.
     """
+    AccountSave: "DtoFxsAccountSavePreview"
     NewBot: bool
     """Sent from New bot's express Let AI choose plan."""
     AddedSyms: Optional[List[str]]
@@ -1900,6 +1967,11 @@ class DtoFxsFadvAskResPonse(TypedDict, total=False):
     message: Optional[str]
     errors: Optional[List[str]]
     chksum: Optional[str]
+
+class DtoFxsFixedValue(TypedDict, total=False):
+    Key: Optional[str]
+    Value: Optional[str]
+    AccountValue: Optional[str]
 
 class DtoFxsOrdh(TypedDict, total=False):
     Id: Optional[str]
@@ -2113,6 +2185,7 @@ class DtoFxsOrdrResPonse(TypedDict, total=False):
 DtoFxsPair = TypedDict(
     "DtoFxsPair",
     {
+        "AccountSave": "DtoFxsAccountSavePreview",
         "Removing": bool,
         "RemovalBlocker": Optional[str],
         "AccountModes": "DtoPairAccountModes",
@@ -2238,6 +2311,10 @@ DtoFxsPair = TypedDict(
         "AIMeta": Optional[List[str]],
         "SyncDt": Optional[str],
         "SyncMkAt": Optional[str],
+        "FollowLine": Optional[str],
+        "FixedValueCount": int,
+        "FixedValues": Optional[List["DtoFxsFixedValue"]],
+        "StoppedSideLines": Optional[List[str]],
     },
     total=False,
 )
@@ -2424,6 +2501,10 @@ DtoFxsPreInfo = TypedDict(
         "PinSkipped": bool,
         "HasTrPin": bool,
         "MARGIN_CCY": Optional[str],
+        "FollowLine": Optional[str],
+        "FixedValueCount": int,
+        "FixedValues": Optional[List["DtoFxsFixedValue"]],
+        "StoppedSideLines": Optional[List[str]],
     },
     total=False,
 )
@@ -2460,6 +2541,30 @@ class DtoFxsPreInfoLeg(TypedDict, total=False):
 
 class DtoFxsPreInfoResPonse(TypedDict, total=False):
     data: "DtoFxsPreInfo"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
+
+class DtoFxsReachPair(TypedDict, total=False):
+    PRNO: int
+    SYM: Optional[str]
+    Sides: Optional[List[str]]
+
+class DtoFxsSlCheck(TypedDict, total=False):
+    Pairs: Optional[List["DtoFxsSlCheck"]]
+    ACNO: int
+    SYM: Optional[str]
+    Message: Optional[str]
+    """"BUY SL 0.5% (hard, DCA Whole Side) would close 3 trades now, P/L -$1,234.56"."""
+    Sides: Optional[List["FxsSlHold"]]
+    """One per side the change would close trades on: the new values, what the EA has (Sent*), the
+    trades and P/L.
+    """
+
+class DtoFxsSlCheckResPonse(TypedDict, total=False):
+    data: "DtoFxsSlCheck"
     code: int
     isOk: bool
     message: Optional[str]
@@ -2601,6 +2706,7 @@ class DtoFxsStgCascadeApplyResult(TypedDict, total=False):
     FtrdLimitsWritten: int
     FtrdPairModesChanged: int
     FtrdRefusals: int
+    AccountSave: "DtoFxsAccountSavePreview"
 
 class DtoFxsStgCascadeApplyResultResPonse(TypedDict, total=False):
     data: "DtoFxsStgCascadeApplyResult"
@@ -2632,6 +2738,7 @@ class DtoFxsStgCascadePair(TypedDict, total=False):
     Ftrd: Optional[List["DtoFxsStgCascadeChange"]]
     FtrdRefused: Optional[str]
     ToFtrdAuto: bool
+    AccountSave: Optional[List["DtoFxsAccountSaveSide"]]
 
 class DtoFxsStgCascadePreview(TypedDict, total=False):
     """What applying a strategy (a cascade) would change on one account. FtrdLimits lists the
@@ -2657,6 +2764,7 @@ class DtoFxsStgCascadePreview(TypedDict, total=False):
     AdviceTimeAlso: Optional[List[int]]
     FtrdAutoPairs: int
     FtrdRefusals: int
+    AccountSave: "DtoFxsAccountSavePreview"
 
 class DtoFxsStgCascadePreviewResPonse(TypedDict, total=False):
     data: "DtoFxsStgCascadePreview"
@@ -2877,6 +2985,16 @@ class DtoFxsSymbolSpecResPonse(TypedDict, total=False):
     errors: Optional[List[str]]
     chksum: Optional[str]
 
+class DtoFxsValueReach(TypedDict, total=False):
+    Key: Optional[str]
+    TotalPairs: int
+    TotalSides: int
+    PairsFollowing: int
+    SidesFollowing: int
+    PairsFixedHere: int
+    SidesFixedHere: int
+    FixedPairs: Optional[List["DtoFxsReachPair"]]
+
 class DtoMemberAccount(TypedDict, total=False):
     Ftrd: "DtoMemberFtrdSummary"
     ShareRole: "FxsShareRole"
@@ -3011,6 +3129,20 @@ class DtoMemberActivity(TypedDict, total=False):
     Detail: Optional[str]
     Level: Optional[str]
     At: str
+
+class DtoMemberActivityCounts(TypedDict, total=False):
+    All: int
+    Alerts: int
+    Trades: int
+    Terminal: int
+
+class DtoMemberActivityCountsResPonse(TypedDict, total=False):
+    data: "DtoMemberActivityCounts"
+    code: int
+    isOk: bool
+    message: Optional[str]
+    errors: Optional[List[str]]
+    chksum: Optional[str]
 
 class DtoMemberActivityResPaged(TypedDict, total=False):
     data: Optional[List["DtoMemberActivity"]]
@@ -3394,6 +3526,15 @@ used, and how many open sides strong readings oppose: FULL (Full: new trades may
 DEFEND (Defending: low margin, or most of the room used) or HALT (Halted). Any posture but FULL
 holds every DCA order.
 """
+
+class FxsAccountSaveChoice(TypedDict, total=False):
+    """A whole-pair untick is expanded by the screen into Unticked keys; no row state is stored or
+    sent.
+    """
+    PRNO: int
+    Side: Optional[str]
+    Unticked: Optional[List[str]]
+    Ticked: Optional[List[str]]
 
 FxsBeKind = Literal["NONE", "SIDE", "REVERSAL", "OWN"]
 

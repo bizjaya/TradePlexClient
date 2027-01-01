@@ -163,9 +163,17 @@ export class AccountsResource {
   retuneFtrd(acno: number, command: CopyDto<"CmdFtrdRetune">, options: FinRequestOptions = {}): Promise<D<"DtoFtrdAutoResPonse">> {
     return this.http.request("POST", `${accountPath(acno)}/ftrd/retune`, command, options);
   }
+  /** Previews FinTrader retune changes without saving them. */
+  previewFtrdRetune(acno: number, command: CopyDto<"CmdFtrdRetune">, options: FinRequestOptions = {}): Promise<D<"DtoFxsAccountSavePreviewResPonse">> {
+    return this.http.request("POST", `${accountPath(acno)}/ftrd/retune/preview`, command, options);
+  }
   /** Saves account FinTrader settings. Writes require options.idempotencyKey. */
   saveFtrdSettings(acno: number, command: CopyDto<"CmdFtrdAutoSettings">, options: FinRequestOptions = {}): Promise<D<"DtoFtrdAutoResPonse">> {
     return this.http.request("POST", `${accountPath(acno)}/ftrd/settings`, command, options);
+  }
+  /** Previews FinTrader settings and pair follow changes without saving them. */
+  previewFtrdSettings(acno: number, command: CopyDto<"CmdFtrdAutoSettings">, options: FinRequestOptions = {}): Promise<D<"DtoFxsAccountSavePreviewResPonse">> {
+    return this.http.request("POST", `${accountPath(acno)}/ftrd-auto/settings/preview`, command, options);
   }
   /** Sets one pair's FinTrader mode. Writes require options.idempotencyKey. */
   setFtrdPairMode(acno: number, command: CopyDto<"CmdFtrdPairMode">, options: FinRequestOptions = {}): Promise<D<"DtoFtrdAutoResPonse">> {
@@ -190,6 +198,10 @@ export class AccountsResource {
   /** Changes account settings. */
   patchSettings(acno: number, command: CopyDto<"CmdApiFxsAcctPatch">, options: FinRequestOptions = {}): Promise<D<"DtoFxsAcctResPonse">> {
     return this.http.request("PATCH", `${accountPath(acno)}/settings`, command, options);
+  }
+  /** Previews account settings and pair follow changes without saving them. */
+  previewSettings(acno: number, command: CopyDto<"CmdApiFxsAcctPatch">, options: FinRequestOptions = {}): Promise<D<"DtoFxsAccountSavePreviewResPonse">> {
+    return this.http.request("POST", `${accountPath(acno)}/settings/preview`, command, options);
   }
   /** Lists pairs for one account. */
   pairs(acno: number, page: FinPageQuery = {}, search?: string, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoFxsPair">>> {
@@ -357,6 +369,10 @@ export class FxResource {
   /** Lists activity across reachable accounts. */
   activity(query: FinFxsListQuery = {}, options: FinRequestOptions = {}): Promise<FinPage<CopyDto<"DtoMemberActivity">>> {
     return this.http.requestPage("GET", listPath("v1/fxs/activity", query), options);
+  }
+  /** Counts activity across reachable accounts in an optional date range and search. */
+  activityCounts(acno?: number, search?: string, days?: number, options: FinRequestOptions = {}): Promise<D<"DtoMemberActivityCountsResPonse">> {
+    return this.http.request("GET", queryPath("v1/fxs/activity/counts", undefined, { acno, search, days }), undefined, options);
   }
   /** HYBRID DCA proposals waiting for an answer across reachable accounts, newest first. */
   dca(acno?: number, options: FinRequestOptions = {}): Promise<D<"DtoFxsOrdrIReadOnlyListResPonse">> {

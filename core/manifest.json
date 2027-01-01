@@ -12,7 +12,23 @@
       "source": "dotnet/src/FinClient/Core/FinApiException.cs",
       "target": "dotnet/src/TradePlexClient/Core/FinApiException.cs",
       "sha256": "6872e072a6254c97093e91c1a561c7b10f767e917d716a73044082e493fc5f8b",
-      "portChanges": []
+      "portChanges": [
+        {
+          "at": 25,
+          "before": "",
+          "after": "    /// <summary>The response envelope's data, when the API returned it with an error.</summary>\n    public new JsonElement? Data { get; }\n\n"
+        },
+        {
+          "at": 46,
+          "before": "        string? error = null, string? lane = null, JsonElement? limit = null, string? catag = null, string? tier = null)\n",
+          "after": "        string? error = null, string? lane = null, JsonElement? limit = null, string? catag = null, string? tier = null,\n        JsonElement? data = null)\n"
+        },
+        {
+          "at": 52,
+          "before": "",
+          "after": "        Data = data;\n"
+        }
+      ]
     },
     {
       "source": "dotnet/src/FinClient/Core/FinClientOptions.cs",
@@ -70,7 +86,38 @@
       "source": "dotnet/src/FinClient/Core/FinHttpTransport.cs",
       "target": "dotnet/src/TradePlexClient/Core/FinHttpTransport.cs",
       "sha256": "4061e8a9e59b0da3f2c9c570c7fd5931fb5711309afb3017effa5a6bad4909d1",
-      "portChanges": []
+      "portChanges": [
+        {
+          "at": 397,
+          "before": "",
+          "after": "        JsonElement? data = null;\n"
+        },
+        {
+          "at": 409,
+          "before": "",
+          "after": "                if (root.TryGetProperty(\"data\", out var dataElement) && dataElement.ValueKind != JsonValueKind.Null)\n                    data = dataElement.Clone();\n"
+        },
+        {
+          "at": 413,
+          "before": "            errorCode: statusCode == 429 ? \"rate_limited\" : null, retryAfter: retryAfter);\n",
+          "after": "            errorCode: statusCode == 429 ? \"rate_limited\" : null, retryAfter: retryAfter, data: data);\n"
+        },
+        {
+          "at": 432,
+          "before": "        JsonElement? limit = null;\n",
+          "after": "        JsonElement? limit = null, data = null;\n"
+        },
+        {
+          "at": 458,
+          "before": "",
+          "after": "                if (root.TryGetProperty(\"data\", out var dataElement) && dataElement.ValueKind != JsonValueKind.Null)\n                    data = dataElement.Clone();\n"
+        },
+        {
+          "at": 463,
+          "before": "            error: error, lane: lane, limit: limit, catag: catag, tier: tier);\n",
+          "after": "            error: error, lane: lane, limit: limit, catag: catag, tier: tier, data: data);\n"
+        }
+      ]
     },
     {
       "source": "dotnet/src/FinClient/Core/FinPaging.cs",
@@ -126,6 +173,16 @@
       "sha256": "875164db8f86913c134b6bd166b48f9e562c8a603c03ebe720a476f5b7156055",
       "portChanges": [
         {
+          "at": 51,
+          "before": "",
+          "after": "        data: Any = None,\n"
+        },
+        {
+          "at": 63,
+          "before": "",
+          "after": "        self.data = data\n"
+        },
+        {
           "at": 123,
           "before": "\n\n",
           "after": ""
@@ -158,6 +215,11 @@
           "at": 50,
           "before": "        strict: bool = False,\n",
           "after": "        strict: bool = True,\n"
+        },
+        {
+          "at": 227,
+          "before": "        for key in (\"lane\", \"limit\", \"catag\", \"tier\"):\n",
+          "after": "        for key in (\"lane\", \"limit\", \"catag\", \"tier\", \"data\"):\n"
         }
       ]
     },
@@ -171,13 +233,40 @@
       "source": "typescript/src/api-error.ts",
       "target": "typescript/src/api-error.ts",
       "sha256": "6f62c5acd78eba6c271b70ddadba8596717af9fe7e9a34bb3d8d00838c09f2f4",
-      "portChanges": []
+      "portChanges": [
+        {
+          "at": 8,
+          "before": "",
+          "after": "  /** The response envelope's data, including typed refusal details such as closing SL pairs. */\n  data?: unknown;\n"
+        },
+        {
+          "at": 28,
+          "before": "",
+          "after": "  /** The response envelope's data, when the API returned it with an error. */\n  readonly data: unknown;\n"
+        },
+        {
+          "at": 55,
+          "before": "",
+          "after": "    this.data = details.data;\n"
+        }
+      ]
     },
     {
       "source": "typescript/src/http-transport.ts",
       "target": "typescript/src/http-transport.ts",
       "sha256": "0f5c69c155c91be87e5ffd5311e9aeb17a83158605d8adc7b90cd52e9068e57f",
-      "portChanges": []
+      "portChanges": [
+        {
+          "at": 127,
+          "before": "        { errorCode, retryAfterMs: serverWait });\n",
+          "after": "        { errorCode, retryAfterMs: serverWait, data: envelope?.data });\n"
+        },
+        {
+          "at": 375,
+          "before": "",
+          "after": "    data: body?.data,\n"
+        }
+      ]
     },
     {
       "source": "typescript/src/options.ts",

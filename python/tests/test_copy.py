@@ -103,6 +103,62 @@ def test_a_write_carries_a_fresh_idempotency_key_and_drops_null_fields(make_clie
     assert transport.last.headers["Idempotency-Key"] == "my-key"
 
 
+def test_account_save_previews_send_pair_choices(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}))
+    choices = [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}]
+    fin.copy.accounts.preview_settings(41, {"ACNO": 41, "ConfirmClose": True, "PairChoices": choices})
+    fin.copy.accounts.preview_ftrd_settings(41, {"ACNO": 41, "ConfirmClose": True, "PairChoices": choices})
+    fin.copy.accounts.preview_ftrd_retune(41, {"ACNO": 41, "PairChoices": choices})
+    assert [(request.method, path_of(request)) for request in transport.requests] == [
+        ("POST", "/v1/fxs/accounts/41/settings/preview"),
+        ("POST", "/v1/fxs/accounts/41/ftrd-auto/settings/preview"),
+        ("POST", "/v1/fxs/accounts/41/ftrd/retune/preview"),
+    ]
+    assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
+
+
+def test_strategy_preview_and_apply_send_pair_choices(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}), envelope({}))
+    choices = [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}]
+    command = {"ISNO": 42, "PairChoices": choices}
+    fin.copy.accounts.preview_strategy(41, command)
+    fin.copy.accounts.apply_strategy(41, command)
+    assert [(request.method, path_of(request)) for request in transport.requests] == [
+        ("POST", "/v1/fxs/accounts/41/strategy/preview"),
+        ("POST", "/v1/fxs/accounts/41/strategy/apply"),
+    ]
+    assert json.loads(transport.requests[0].body or b"")["PairChoices"] == choices
+    assert json.loads(transport.requests[1].body or b"")["PairChoices"] == choices
+
+
+def test_activity_counts_route_and_query(make_client: MakeClient) -> None:
+    fin, transport = make_client(envelope({}))
+    fin.copy.fx.activity_counts(acno=41, search="EUR", days=30)
+    assert path_of(transport.last) == "/v1/fxs/activity/counts"
+    assert query_of(transport.last) == {"acno": ["41"], "search": ["EUR"], "days": ["30"]}
+
+
+def test_sl_confirmation_conflict_keeps_pairs_and_resends_the_same_command(make_client: MakeClient) -> None:
+    pairs = [{"PRNO": 7, "SYM": "EURUSD", "Sides": [{"Side": "BUY", "Trades": 2}]}]
+    fin, transport = make_client(
+        reply({"data": {"Pairs": pairs}, "code": 409, "isOk": False,
+               "message": "Confirm closing trades.", "errors": []}, status=409),
+        envelope({}),
+    )
+    command = {
+        "ConfirmClose": False,
+        "PairChoices": [{"PRNO": 7, "Side": "BUY", "Unticked": ["TPP"], "Ticked": ["SLP"]}],
+    }
+    with pytest.raises(FinApiError) as raised:
+        fin.copy.accounts.patch_settings(41, command)
+    assert raised.value.status_code == 409
+    assert raised.value.data == {"Pairs": pairs}
+    command.update({"ConfirmClose": True, "TrPin": "1234"})
+    fin.copy.accounts.patch_settings(41, command)
+    assert json.loads(transport.requests[1].body or b"") == command
+
+
+
 def test_a_write_is_retried_on_5xx_with_the_same_key(make_client: MakeClient) -> None:
     fin, transport = make_client(reply({"message": "x"}, status=503), envelope({"Queued": True}))
     fin.copy.orders.make(1, {"SYM": "EURUSD"})

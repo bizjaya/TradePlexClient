@@ -351,6 +351,16 @@
   },
   {
     "method": "GET",
+    "path": "/v1/fxs/activity/counts",
+    "id": "ActivityCounts",
+    "response": "DtoMemberActivityCountsResPonse",
+    "group": "read-only",
+    "responseSchema": "DtoMemberActivityCountsResPonse",
+    "requestSchema": null,
+    "idempotencyRequired": false
+  },
+  {
+    "method": "GET",
     "path": "/v1/fxs/performance/window",
     "id": "PerformanceWindow",
     "response": "DtoFxsPerfWindowResPonse",
@@ -481,6 +491,16 @@
   },
   {
     "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd/retune/preview",
+    "id": "FtrdRetunePreview",
+    "response": "DtoFxsAccountSavePreviewResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountSavePreviewResPonse",
+    "requestSchema": "CmdFtrdRetune",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
     "path": "/v1/fxs/accounts/{acno}/ftrd/settings",
     "id": "FtrdSettings",
     "response": "DtoFtrdAutoResPonse",
@@ -488,6 +508,16 @@
     "responseSchema": "DtoFtrdAutoResPonse",
     "requestSchema": "CmdFtrdAutoSettings",
     "idempotencyRequired": true
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/ftrd-auto/settings/preview",
+    "id": "FtrdSettingsPreview",
+    "response": "DtoFxsAccountSavePreviewResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountSavePreviewResPonse",
+    "requestSchema": "CmdFtrdAutoSettings",
+    "idempotencyRequired": false
   },
   {
     "method": "POST",
@@ -556,6 +586,16 @@
     "response": "DtoFxsAcctResPonse",
     "group": "write",
     "responseSchema": "DtoFxsAcctResPonse",
+    "requestSchema": "CmdApiFxsAcctPatch",
+    "idempotencyRequired": false
+  },
+  {
+    "method": "POST",
+    "path": "/v1/fxs/accounts/{acno}/settings/preview",
+    "id": "SettingsPreview",
+    "response": "DtoFxsAccountSavePreviewResPonse",
+    "group": "write",
+    "responseSchema": "DtoFxsAccountSavePreviewResPonse",
     "requestSchema": "CmdApiFxsAcctPatch",
     "idempotencyRequired": false
   },
